@@ -8,6 +8,12 @@ export type LocalizedPathMap = Record<string, string>;
 export interface LocalizedAlternatesOptions {
   /** Explicit route equivalence allow-list. Dynamic slugs are never inferred. */
   localizedPaths?: LocalizedPathMap;
+  /**
+   * Opt in only for locale-independent route templates whose page content is
+   * localized by the active language dictionary (for example /about).
+   * Dynamic content routes must not enable this option.
+   */
+  includeAllActiveLocales?: boolean;
 }
 
 export function normalizeLocaleCode(value: string): string {
@@ -64,7 +70,13 @@ export function buildLocalizedAlternates(
   }
 
   const languages: Record<string, string> = {};
-  const paths = options.localizedPaths ?? {};
+  const paths: LocalizedPathMap = { ...(options.localizedPaths ?? {}) };
+  if (options.includeAllActiveLocales) {
+    for (const activeCode of activeByNormalized.values()) {
+      // The route template is shared by design; no slug substitution occurs.
+      paths[activeCode] ??= currentPath;
+    }
+  }
   for (const [configuredLocale, mappedPath] of Object.entries(paths)) {
     if (!LOCALE_PATTERN.test(configuredLocale)) continue;
     const activeCode = resolveActiveLocale(configuredLocale, activeByNormalized);
