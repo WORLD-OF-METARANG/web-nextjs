@@ -35,6 +35,7 @@ export async function generateMetadata({ params }: ArticlesPageProps) {
     ? "مقالات متاورس رنگ؛ تازه‌ترین مطالب آموزشی و تخصصی درباره فناوری، تجارت مجازی و اخبار توسعه دنیای متارنگ."
     : "Explore Metarang articles on technology, virtual commerce, science, and the latest developments in Iran’s national metaverse.",
       alternates: await getLocalizedAlternates(lang, "/articles", {
+        includeAllActiveLocales: true,
         localizedPaths: { fa: "/articles", en: "/articles" },
       }),
       openGraph: {
