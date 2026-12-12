@@ -137,6 +137,7 @@ export async function generateMetadata({ params }: NewsPageProps) {
           ? "آخرین اخبار و بروزرسانی‌های متاورس رنگ را در این صفحه دنبال کنید."
           : "Follow the latest news and updates of Metarang — Iran's first national metaverse.",
       alternates: await getLocalizedAlternates(lang, "/news", {
+        includeAllActiveLocales: true,
         localizedPaths: { fa: "/news", en: "/news" },
       }),
       openGraph: {
