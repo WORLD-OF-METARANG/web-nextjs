@@ -692,7 +692,6 @@ test.describe("public static route browser crawl @seo", () => {
               // by replacing the locale or reusing a slug.
               await runSeoCheck("dynamic-hreflang-no-guessed-equivalents", () => {
                 for (const alternate of alternateLinks) {
-                  if (normalizeHreflang(alternate.hreflang) === "x-default") continue;
                   expect(hreflangMatches(alternate.hreflang, language.code),
                     `${routeUrl} must not advertise an unverified dynamic translation for ${alternate.hreflang}`).toBe(true);
                   const alternateUrl = new URL(alternate.href);
