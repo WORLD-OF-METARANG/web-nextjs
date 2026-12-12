@@ -1,3 +1,4 @@
+import { getLocalizedAlternates } from "@/lib/seo/localized-metadata";
 // src/app/[lang]/news/categories/page.tsx
 
 import { Suspense } from "react";
@@ -67,7 +68,7 @@ export async function generateMetadata({
     return {
       title: lang === "fa" ? "دسته‌بندی اخبار | متاورس رنگ" : "News Categories | MetaRang",
       description: lang === "fa" ? "مرور دسته‌بندی‌ها و موضوعات اخبار متاورس رنگ." : "Browse news categories and topics published by MetaRang.",
-      alternates: { canonical: `https://metarang.com/${lang}/news/categories` },
+      alternates: await getLocalizedAlternates(lang, "/news/categories", { includeAllActiveLocales: true }),
       robots: { index: false, follow: false },
     };
   }
