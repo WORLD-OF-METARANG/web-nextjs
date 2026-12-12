@@ -666,25 +666,39 @@ test.describe("public static route browser crawl @seo", () => {
                 href: (element.getAttribute("href") || "").trim(),
               })),
             );
-            for (const activeLanguage of languages) {
-              await runSeoCheck(`hreflang-${activeLanguage.code}`, () => {
-                const matchingAlternates = alternateLinks.filter((item) =>
-                  hreflangMatches(item.hreflang, activeLanguage.code),
-                );
-                const alternate =
-                  matchingAlternates.find((item) =>
-                    normalizeHreflang(item.hreflang) === normalizeHreflang(activeLanguage.code),
-                  ) ?? matchingAlternates[0];
-                expect(
-                  matchingAlternates.length,
-                  `${routeUrl} must expose exactly one hreflang for active locale ${activeLanguage.code}`,
-                ).toBe(1);
-                expect(alternate, `${routeUrl} must expose hreflang for active locale ${activeLanguage.code}`).toBeTruthy();
-                expect(alternate!.href, `${routeUrl} hreflang ${activeLanguage.code} URL must be absolute`).toMatch(/^https?:\/\//);
-                const alternateUrl = new URL(alternate!.href);
-                const expectedAlternatePath = `/${activeLanguage.code}${routePath === "/" ? "" : routePath}`;
-                expect(normalizePath(alternateUrl.pathname), `${routeUrl} hreflang ${activeLanguage.code} must point to the matching localized route`)
-                  .toBe(normalizePath(expectedAlternatePath));
+            if (routeCase.type === "static") {
+              // Static route templates are localized by the active dictionary and
+              // share the same route path across every active locale.
+              for (const activeLanguage of languages) {
+                await runSeoCheck(`hreflang-${activeLanguage.code}`, () => {
+                  const matchingAlternates = alternateLinks.filter((item) =>
+                    hreflangMatches(item.hreflang, activeLanguage.code),
+                  );
+                  const alternate =
+                    matchingAlternates.find((item) =>
+                      normalizeHreflang(item.hreflang) === normalizeHreflang(activeLanguage.code),
+                    ) ?? matchingAlternates[0];
+                  expect(matchingAlternates.length, `${routeUrl} must expose exactly one hreflang for active locale ${activeLanguage.code}`).toBe(1);
+                  expect(alternate, `${routeUrl} must expose hreflang for active locale ${activeLanguage.code}`).toBeTruthy();
+                  expect(alternate!.href, `${routeUrl} hreflang ${activeLanguage.code} URL must be absolute`).toMatch(/^https?:\\/\\//);
+                  const alternateUrl = new URL(alternate!.href);
+                  const expectedAlternatePath = `/${activeLanguage.code}${routePath === "/" ? "" : routePath}`;
+                  expect(normalizePath(alternateUrl.pathname), `${routeUrl} hreflang ${activeLanguage.code} must point to the matching localized route`).toBe(normalizePath(expectedAlternatePath));
+                });
+              }
+            } else {
+              // Dynamic content records currently expose no translation-group
+              // identifier or locale-specific slug mapping. Never infer siblings
+              // by replacing the locale or reusing a slug.
+              await runSeoCheck("dynamic-hreflang-no-guessed-equivalents", () => {
+                for (const alternate of alternateLinks) {
+                  if (normalizeHreflang(alternate.hreflang) === "x-default") continue;
+                  expect(hreflangMatches(alternate.hreflang, language.code),
+                    `${routeUrl} must not advertise an unverified dynamic translation for ${alternate.hreflang}`).toBe(true);
+                  const alternateUrl = new URL(alternate.href);
+                  expect(normalizePath(alternateUrl.pathname),
+                    `${routeUrl} dynamic self hreflang must point to its own route`).toBe(normalizePath(routeUrl));
+                }
               });
             }
 
