@@ -1,3 +1,4 @@
+import { getLocalizedAlternates } from "@/lib/seo/localized-metadata";
 // app/[lang]/rand-id/hm/page.tsx
 
 import {
@@ -48,14 +49,7 @@ export async function generateMetadata({
       title: `${findByUniqueId(mainData, 1484)} | ${findByUniqueId(mainData, 148)}`,
       description:
        findByUniqueId(mainData, 1527).slice(0,155),
-      alternates: {
-        canonical: `https://metarang.com/${lang}/rand-id/hm`,
-        languages: {
-          "fa-IR": "https://metarang.com/fa/rand-id/hm",
-          "en-US": "https://metarang.com/en/rand-id/hm",
-          "x-default": "https://metarang.com/fa/rand-id/hm",
-        },
-      },
+      alternates: await getLocalizedAlternates(lang, "/rand-id/hm", { includeAllActiveLocales: true }),
       openGraph: {
         type: "website",
         title: `${findByUniqueId(mainData, 593)}| ${findByUniqueId(mainData, 148)}`,
