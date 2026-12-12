@@ -1,3 +1,4 @@
+import { getLocalizedAlternates } from "@/lib/seo/localized-metadata";
 // src/app/[lang]/articles/categories/page.tsx
 import { Suspense } from "react";
 import BreadCrumb from "@/components/shared/BreadCrumb";
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }: CategoriesPageProps) {
     return {
       title,
       description,
-      alternates: { canonical: fullPageUrl },
+      alternates: await getLocalizedAlternates(lang, "/articles/categories", { includeAllActiveLocales: true }),
       openGraph: {
         title,
         description,
