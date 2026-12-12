@@ -1,3 +1,4 @@
+import { getLocalizedAlternates } from "@/lib/seo/localized-metadata";
 // app/[lang]/levels/citizen/page.tsx
 
 import { Suspense } from "react";
@@ -45,7 +46,7 @@ export async function generateMetadata({
     return {
       title: `${findByUniqueId(mainData, 587)} | ${findByUniqueId(mainData, 148)}`,
       description,
-      alternates: { canonical: `https://metarang.com/${lang}/levels/citizen` },
+      alternates: await getLocalizedAlternates(lang, "/levels/citizen", { includeAllActiveLocales: true }),
       openGraph: {
         type: "website",
         title: findByUniqueId(mainData, 587),
