@@ -118,7 +118,8 @@ export async function generateMetadata({
 }: CalendarPageProps): Promise<Metadata> {
   const { lang } = await params;
   const localizedAlternates = await getLocalizedAlternates(lang, "/calendar", {
-    localizedPaths: { fa: "/calendar", en: "/calendar" },
+    includeAllActiveLocales: true,
+        localizedPaths: { fa: "/calendar", en: "/calendar" },
   });
   const canonicalUrl = localizedAlternates.canonical;
 
