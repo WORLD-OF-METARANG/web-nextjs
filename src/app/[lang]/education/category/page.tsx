@@ -1,3 +1,4 @@
+import { getLocalizedAlternates } from "@/lib/seo/localized-metadata";
 import dynamic from "next/dynamic";
 import { Suspense } from "react";
 
@@ -104,7 +105,7 @@ export async function generateMetadata({ params }: EducationCategoryAllProps) {
     return {
       title: findByUniqueId(mainData, 340),
       description: findByUniqueId(mainData, 340),
-      alternates: { canonical: `https://metarang.com/${lang}/education/category` },
+      alternates: await getLocalizedAlternates(lang, "/education/category", { includeAllActiveLocales: true }),
       openGraph: {
         type: "website",
         title: `${findByUniqueId(mainData, 340)} | ${findByUniqueId(mainData, 148)}`,
