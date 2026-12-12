@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: AboutPageProps) {
          ? "برای توسعه متاورس رنگ، نظرات و پیشنهادهای خود را با انجمن و دانشگاه متاورس ایران در میان بگذارید."
     : "Contact Metaverse Rang to share your ideas and suggestions with the Iranian Metaverse Association and University.",
       alternates: await getLocalizedAlternates(lang, "/contact", {
+        includeAllActiveLocales: true,
         localizedPaths: { fa: "/contact", en: "/contact" },
       }),
       openGraph: {
