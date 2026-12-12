@@ -29,6 +29,7 @@ export async function generateMetadata(
       title: `${findByUniqueId(mainData, 593)} | ${findByUniqueId(mainData, 148)}`,
       description,
       alternates: await getLocalizedAlternates(lang, "/citizens", {
+        includeAllActiveLocales: true,
         localizedPaths: { fa: "/citizens", en: "/citizens" },
       }),
       openGraph: {
