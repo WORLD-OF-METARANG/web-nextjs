@@ -14,6 +14,30 @@ describe("localized metadata", () => {
     });
   });
 
+  it("includes every active locale for explicitly shared static route templates", () => {
+    const result = buildLocalizedAlternates("ru", "/about", ["fa", "en", "ar", "ru", "zh", "ja", "tr"], {
+      includeAllActiveLocales: true,
+    });
+    expect(result.languages).toEqual({
+      fa: "https://metarang.com/fa/about",
+      en: "https://metarang.com/en/about",
+      ar: "https://metarang.com/ar/about",
+      ru: "https://metarang.com/ru/about",
+      zh: "https://metarang.com/zh/about",
+      ja: "https://metarang.com/ja/about",
+      tr: "https://metarang.com/tr/about",
+      "x-default": "https://metarang.com/fa/about",
+    });
+  });
+
+  it("does not include other locales for dynamic content unless explicit equivalents are provided", () => {
+    const result = buildLocalizedAlternates("fa", "/articles/categories/general/sample-article", ["fa", "en", "ar"]);
+    expect(result.languages).toEqual({
+      fa: "https://metarang.com/fa/articles/categories/general/sample-article",
+      "x-default": "https://metarang.com/fa/articles/categories/general/sample-article",
+    });
+  });
+
   it("maps a generic configured locale to one active regional locale", () => {
     const result = buildLocalizedAlternates("fa-IR", "/about", ["fa-IR", "en-US"], {
       localizedPaths: { fa: "/about", en: "/about" },
