@@ -680,7 +680,7 @@ test.describe("public static route browser crawl @seo", () => {
                     ) ?? matchingAlternates[0];
                   expect(matchingAlternates.length, `${routeUrl} must expose exactly one hreflang for active locale ${activeLanguage.code}`).toBe(1);
                   expect(alternate, `${routeUrl} must expose hreflang for active locale ${activeLanguage.code}`).toBeTruthy();
-                  expect(alternate!.href, `${routeUrl} hreflang ${activeLanguage.code} URL must be absolute`).toMatch(/^https?:\\/\\//);
+                  expect(alternate!.href, `${routeUrl} hreflang ${activeLanguage.code} URL must be absolute`).toMatch(/^https?:\/\//);
                   const alternateUrl = new URL(alternate!.href);
                   const expectedAlternatePath = `/${activeLanguage.code}${routePath === "/" ? "" : routePath}`;
                   expect(normalizePath(alternateUrl.pathname), `${routeUrl} hreflang ${activeLanguage.code} must point to the matching localized route`).toBe(normalizePath(expectedAlternatePath));
