@@ -59,7 +59,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
     const alternates = await getLocalizedAlternates(lang, "/", {
-      localizedPaths: { fa: "/", en: "/" },
+      includeAllActiveLocales: true,
+        localizedPaths: { fa: "/", en: "/" },
     });
 
     const title = findByUniqueId(mainData, 1457).slice(0, 145) || (lang === 'fa' ? "متاورس رنگ - پلتفرم واقعیت افزوده و متاورس ایرانی" : "Metaverse Rang - Iranian AR/VR & Metaverse Platform");
