@@ -122,6 +122,7 @@ export async function generateMetadata({ params }: CitizensPageProps) {
       title: await `${findByUniqueId(mainData, 165)} |  ${findByUniqueId(mainData, 148)}` ,
       description: await makeLessCharacter(),
       alternates: await getLocalizedAlternates(lang, "/education", {
+        includeAllActiveLocales: true,
         localizedPaths: { fa: "/education", en: "/education" },
       }),
       openGraph: {
