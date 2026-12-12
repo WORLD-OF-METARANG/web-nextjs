@@ -1,3 +1,4 @@
+import { getLocalizedAlternates } from "@/lib/seo/localized-metadata";
 import BreadCrumb from "@/components/shared/BreadCrumb";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
@@ -63,9 +64,7 @@ export async function generateMetadata({
       // final document title beyond the SEO crawl limit.
       title: { absolute: title },
       description,
-        alternates: {
-    canonical: url,
-  },
+        alternates: await getLocalizedAlternates(lang, "/whitepaper", { includeAllActiveLocales: true }),
       openGraph: {
         title,
         description,
