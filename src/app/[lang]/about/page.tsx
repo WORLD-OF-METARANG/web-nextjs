@@ -30,6 +30,7 @@ export async function generateMetadata({ params }: AboutPageProps) {
       description:
         findByUniqueId(mainData, 1557).slice(0, 155),
       alternates: await getLocalizedAlternates(lang, "/about", {
+        includeAllActiveLocales: true,
         localizedPaths: { fa: "/about", en: "/about" },
       }),
       openGraph: {
