@@ -30,6 +30,7 @@ export async function generateMetadata({
       : "View and verify the Electronic Trust Symbol of Metaverse Rang.",
 
     alternates: await getLocalizedAlternates(lang, "/enamad", {
+        includeAllActiveLocales: true,
         localizedPaths: { fa: "/enamad", en: "/enamad" },
       }),
 
