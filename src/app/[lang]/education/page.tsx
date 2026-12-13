@@ -105,9 +105,9 @@ export default async function CitizensPage({ params }: CitizensPageProps) {
 
 // SEO**
 export async function generateMetadata({ params }: CitizensPageProps) {
+  const resolvedParams = await params;
+  const { lang } = resolvedParams;
   try {
-    const resolvedParams = await params;
-    const { lang } = resolvedParams;
     const langData = await getTranslation(lang);
 
     const mainData = await getMainFile(langData);
