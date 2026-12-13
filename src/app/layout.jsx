@@ -1,43 +1,30 @@
 import "./../styles/global.css";
-
-// import { azarMehr } from "@/components/utils/fonts";
-// import { rokh } from "@/components/utils/fonts";
-// import useServerDarkMode from "src/hooks/use-server-dark-mode";
-// import ToastProvider from '../components/shared/toastProvider';
-// import { Suspense } from 'react';
-
+import { headers } from "next/headers";
+import { azarMehr, rokh } from "../fonts/localFonts";
 
 export const metadata = {
   metadataBase: new URL("https://metarang.com"),
-  // SEO** adding to all pages
-  openGraph: {
-    // type: 'website',
-  },
+  openGraph: {},
   other: {
     "google-site-verification": "lmf8kBJQgLHew_wXcxGQwJQWiOSFy8odEBRTLOoX7Q4",
   },
-
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
-}
-// : {
-//   children: React.ReactNode;
-//   params: { lang: any };
-// }
-) {
-  // const theme = useServerDarkMode();
+}) {
+  // The locale is forwarded by middleware so the document language is
+  // rendered correctly in the initial HTML response, not patched client-side.
+  const requestHeaders = await headers();
+  const lang = requestHeaders.get("x-metarang-locale") || "fa";
+
   return (
-    // <html className={theme}>
-    //   <body className={`${azarMehr.variable} ${rokh.variable} h-screen light-scrollbar dark:dark-scrollbar`}>
-    <>
-      {/* <ToastProvider /> */}
-        {/* <Suspense fallback={<div className="text-center text-[20px]">Loading...</div>}> */}
-          {children}
-        {/* </Suspense> */}
-    </>
-    //   </body>
-    // </html>
+    <html className="dark" lang={lang} suppressHydrationWarning>
+      <body
+        className={`${azarMehr.variable} ${rokh.variable} font-azarMehr h-screen light-scrollbar dark:dark-scrollbar`}
+      >
+        {children}
+      </body>
+    </html>
   );
 }
