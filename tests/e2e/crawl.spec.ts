@@ -513,7 +513,7 @@ test.describe("public static route browser crawl @seo", () => {
                 property: node.getAttribute("property"), content: node.getAttribute("content"),
               })),
             }));
-            console.log("[metadata-origin-probe] ${routeUrl}", JSON.stringify({
+            console.log(`[metadata-origin-probe] ${routeUrl}`, JSON.stringify({
               rawHeadHreflangCount: rawHreflang.length,
               rawHeadHreflang: rawHreflang,
               rawHeadOpenGraphCount: rawOpenGraph,
