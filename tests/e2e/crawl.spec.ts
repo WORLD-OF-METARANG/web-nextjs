@@ -678,7 +678,7 @@ test.describe("public static route browser crawl @seo", () => {
                     matchingAlternates.find((item) =>
                       normalizeHreflang(item.hreflang) === normalizeHreflang(activeLanguage.code),
                     ) ?? matchingAlternates[0];
-                  expect(matchingAlternates.length, `${routeUrl} must expose exactly one hreflang for active locale ${activeLanguage.code}`).toBe(1);
+                  expect(matchingAlternates.length, `${routeUrl} must expose exactly one hreflang for active locale ${activeLanguage.code}; found: ${JSON.stringify(matchingAlternates)}; all alternates: ${JSON.stringify(alternateLinks)}`).toBe(1);
                   expect(alternate, `${routeUrl} must expose hreflang for active locale ${activeLanguage.code}`).toBeTruthy();
                   expect(alternate!.href, `${routeUrl} hreflang ${activeLanguage.code} URL must be absolute`).toMatch(/^https?:\/\//);
                   const alternateUrl = new URL(alternate!.href);
