@@ -494,6 +494,7 @@ test.describe("public static route browser crawl @seo", () => {
           const metadataProbeRoutes = new Set([
             "/en/education",
             "/en/whitepaper",
+            "/ja/enamad",
             "/ru/news/categories",
             "/tr/calendar",
             "/tr/education/category",
