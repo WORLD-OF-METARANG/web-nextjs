@@ -23,9 +23,9 @@ interface ArticlesPageProps {
 }
 
 export async function generateMetadata({ params }: ArticlesPageProps) {
+  const resolvedParams = await params;
+  const { lang } = resolvedParams;
   try {
-    const resolvedParams = await params;
-    const { lang } = resolvedParams;
     const url = `${baseUrl}/${lang}/articles`;
 
     return {
@@ -68,7 +68,7 @@ export async function generateMetadata({ params }: ArticlesPageProps) {
     console.error("❌ Metadata error (LevelsPage):", error);
 
     return {
-      alternates: await getLocalizedAlternates(lang, "undefined", { includeAllActiveLocales: true }),
+      alternates: await getLocalizedAlternates(lang, "/articles", { includeAllActiveLocales: true }),
       title: "خطا",
       description: "مشکلی در بارگذاری صفحه رخ داده است",
     };
