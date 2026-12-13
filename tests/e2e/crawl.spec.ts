@@ -491,7 +491,15 @@ test.describe("public static route browser crawl @seo", () => {
           // browser's parsed DOM for one stable static route. This determines
           // whether duplicate metadata is emitted by the server or introduced
           // during browser parsing/hydration. Keep this probe read-only.
-          if (routeUrl === "/en/education") {
+          const metadataProbeRoutes = new Set([
+            "/en/education",
+            "/en/whitepaper",
+            "/ru/news/categories",
+            "/tr/calendar",
+            "/tr/education/category",
+            "/tr/news/categories",
+          ]);
+          if (metadataProbeRoutes.has(routeUrl)) {
             const rawHtml = await response!.text();
             const rawHead = rawHtml.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] || "";
             const rawHeadLinks = rawHead.match(/<link\b[^>]*>/gi) || [];
@@ -505,7 +513,7 @@ test.describe("public static route browser crawl @seo", () => {
                 property: node.getAttribute("property"), content: node.getAttribute("content"),
               })),
             }));
-            console.log("[metadata-origin-probe] /en/education", JSON.stringify({
+            console.log("[metadata-origin-probe] ${routeUrl}", JSON.stringify({
               rawHeadHreflangCount: rawHreflang.length,
               rawHeadHreflang: rawHreflang,
               rawHeadOpenGraphCount: rawOpenGraph,
