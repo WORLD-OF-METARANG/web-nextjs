@@ -31,8 +31,8 @@ export async function generateMetadata({
 }: {
   params: Promise<PageParams>;
 }) {
+  const { lang } = await params;
   try {
-    const { lang } = await params;
 
     const activeLanguages = await getLangArray();
     if (!activeLanguages.some((language: { code: string }) => language.code === lang)) {
