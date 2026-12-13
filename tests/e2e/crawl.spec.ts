@@ -487,6 +487,35 @@ test.describe("public static route browser crawl @seo", () => {
           expect(response!.status(), `${routeUrl} must return HTTP 200`).toBe(200);
           expect(response!.headers()["content-type"] || "").toContain("text/html");
 
+          // Diagnostic probe: compare the original HTTP document with the
+          // browser's parsed DOM for one stable static route. This determines
+          // whether duplicate metadata is emitted by the server or introduced
+          // during browser parsing/hydration. Keep this probe read-only.
+          if (routeUrl === "/en/education") {
+            const rawHtml = await response!.text();
+            const rawHead = rawHtml.match(/<head\\b[^>]*>([\\s\\S]*?)<\\/head>/i)?.[1] || "";
+            const rawHeadLinks = rawHead.match(/<link\\b[^>]*>/gi) || [];
+            const rawHreflang = rawHeadLinks.filter((tag) => /\\brel=["']alternate["']/i.test(tag) && /\\bhreflang=/i.test(tag));
+            const rawOpenGraph = (rawHead.match(/<meta\\b[^>]*\\bproperty=["']og:/gi) || []).length;
+            const browserSnapshot = await page.locator("head").evaluate((head) => ({
+              hreflang: Array.from(head.querySelectorAll('link[rel="alternate"][hreflang]')).map((node) => ({
+                lang: node.getAttribute("hreflang"), href: node.getAttribute("href"),
+              })),
+              openGraph: Array.from(head.querySelectorAll('meta[property^="og:"]')).map((node) => ({
+                property: node.getAttribute("property"), content: node.getAttribute("content"),
+              })),
+            }));
+            console.log("[metadata-origin-probe] /en/education", JSON.stringify({
+              rawHeadHreflangCount: rawHreflang.length,
+              rawHeadHreflang: rawHreflang,
+              rawHeadOpenGraphCount: rawOpenGraph,
+              browserHeadHreflangCount: browserSnapshot.hreflang.length,
+              browserHeadHreflang: browserSnapshot.hreflang,
+              browserHeadOpenGraphCount: browserSnapshot.openGraph.length,
+              browserHeadOpenGraph: browserSnapshot.openGraph,
+            }));
+          }
+
           const main = page.locator("main").first();
           // Check the shared page shell with bounded waits. textContent avoids
           // forcing a full layout pass for pages containing large maps/charts.
