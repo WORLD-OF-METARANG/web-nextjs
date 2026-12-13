@@ -493,6 +493,7 @@ test.describe("public static route browser crawl @seo", () => {
           // during browser parsing/hydration. Keep this probe read-only.
           const metadataProbeRoutes = new Set([
             "/en/education",
+            "/tr",
             "/en/whitepaper",
             "/ja/enamad",
             "/ru/news/categories",
