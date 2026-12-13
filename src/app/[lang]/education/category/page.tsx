@@ -96,9 +96,9 @@ export default async function EducationCategoryAll({ params }: EducationCategory
 
 // SEO**
 export async function generateMetadata({ params }: EducationCategoryAllProps) {
+  const resolvedParams = await params;
+  const { lang } = resolvedParams;
   try {
-    const resolvedParams = await params;
-    const { lang } = resolvedParams;
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
 
@@ -125,7 +125,7 @@ export async function generateMetadata({ params }: EducationCategoryAllProps) {
     console.error("❌ Metadata error (LevelsPage):", error);
 
     return {
-      alternates: await getLocalizedAlternates(lang, "undefined", { includeAllActiveLocales: true }),
+      alternates: await getLocalizedAlternates(lang, "/education/category", { includeAllActiveLocales: true }),
       title: "خطا",
       description: "مشکلی در بارگذاری صفحه رخ داده است",
     };
