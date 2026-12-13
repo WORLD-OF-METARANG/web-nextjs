@@ -493,10 +493,10 @@ test.describe("public static route browser crawl @seo", () => {
           // during browser parsing/hydration. Keep this probe read-only.
           if (routeUrl === "/en/education") {
             const rawHtml = await response!.text();
-            const rawHead = rawHtml.match(/<head\\b[^>]*>([\\s\\S]*?)<\\/head>/i)?.[1] || "";
-            const rawHeadLinks = rawHead.match(/<link\\b[^>]*>/gi) || [];
-            const rawHreflang = rawHeadLinks.filter((tag) => /\\brel=["']alternate["']/i.test(tag) && /\\bhreflang=/i.test(tag));
-            const rawOpenGraph = (rawHead.match(/<meta\\b[^>]*\\bproperty=["']og:/gi) || []).length;
+            const rawHead = rawHtml.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] || "";
+            const rawHeadLinks = rawHead.match(/<link\b[^>]*>/gi) || [];
+            const rawHreflang = rawHeadLinks.filter((tag) => /\brel=["']alternate["']/i.test(tag) && /\bhreflang=/i.test(tag));
+            const rawOpenGraph = (rawHead.match(/<meta\b[^>]*\bproperty=["']og:/gi) || []).length;
             const browserSnapshot = await page.locator("head").evaluate((head) => ({
               hreflang: Array.from(head.querySelectorAll('link[rel="alternate"][hreflang]')).map((node) => ({
                 lang: node.getAttribute("hreflang"), href: node.getAttribute("href"),
