@@ -47,9 +47,9 @@ export async function generateMetadata({
 }: {
   params: Promise<{ lang: string }>;
 }) {
+  const resolvedParams = await params;
+  const { lang } = resolvedParams;
   try {
-    const resolvedParams = await params;
-    const { lang } = resolvedParams;
     const url = `${baseUrl}/${lang}/whitepaper`;
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
