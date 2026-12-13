@@ -373,6 +373,10 @@ test.describe("public static route browser crawl @seo", () => {
     const context = await browser.newContext({
       baseURL: process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:5175",
       viewport: { width: 1280, height: 720 },
+      // Next.js streams metadata into <body> for regular browser user agents.
+      // SEO validation must emulate Googlebot, for which Next.js places the
+      // complete metadata in <head> before the document is delivered.
+      userAgent: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
     });
     await context.route("**/*", (route) => {
       const url = new URL(route.request().url());
@@ -520,7 +524,7 @@ test.describe("public static route browser crawl @seo", () => {
             )
             .not.toBe("");
           pageResult.title = title;
-          const descriptionLocator = page.locator('meta[name="description"]');
+          const descriptionLocator = page.locator('head meta[name="description"]');
           let description = "";
           await expect
             .poll(
@@ -558,7 +562,7 @@ test.describe("public static route browser crawl @seo", () => {
 
             // Run each SEO assertion independently. A short title must not hide
             // missing Open Graph tags, hreflang errors, or duplicate metadata.
-            const canonicalLocator = page.locator('link[rel="canonical"]');
+            const canonicalLocator = page.locator('head link[rel="canonical"]');
             const canonicalCount = await canonicalLocator.count();
             await runSeoCheck("canonical-count", () => {
               expect(canonicalCount, `${routeUrl} must render exactly one canonical link`).toBe(1);
@@ -633,7 +637,7 @@ test.describe("public static route browser crawl @seo", () => {
             const requiredOpenGraph = ["og:title", "og:description", "og:url", "og:type", "og:image"];
             let ogUrl: URL | null = null;
             for (const property of requiredOpenGraph) {
-              const locator = page.locator(`meta[property="${property}"]`);
+              const locator = page.locator(`head meta[property="${property}"]`);
               const count = await locator.count();
               await runSeoCheck(`open-graph-${property}-count`, () => {
                 expect(count, `${routeUrl} must render exactly one ${property}`).toBe(1);
@@ -660,7 +664,11 @@ test.describe("public static route browser crawl @seo", () => {
               });
             }
 
-            const alternateLinks = await page.locator('link[rel="alternate"][hreflang]').evaluateAll((elements) =>
+            const bodyAlternateCount = await page.locator('body link[rel="alternate"][hreflang]').count();
+            await runSeoCheck("hreflang-head-placement", () => {
+              expect(bodyAlternateCount, `${routeUrl} must not place hreflang links in the body`).toBe(0);
+            });
+            const alternateLinks = await page.locator('head link[rel="alternate"][hreflang]').evaluateAll((elements) =>
               elements.map((element) => ({
                 hreflang: (element.getAttribute("hreflang") || "").trim().toLowerCase(),
                 href: (element.getAttribute("href") || "").trim(),
