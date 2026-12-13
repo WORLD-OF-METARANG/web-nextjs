@@ -506,6 +506,9 @@ test.describe("public static route browser crawl @seo", () => {
             const rawHead = rawHtml.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] || "";
             const rawHeadLinks = rawHead.match(/<link\b[^>]*>/gi) || [];
             const rawHreflang = rawHeadLinks.filter((tag) => /\brel=["']alternate["']/i.test(tag) && /\bhreflang=/i.test(tag));
+            const rawDocumentHreflang = rawHtml.match(/<link\b(?=[^>]*\brel=["\']alternate["\'])(?=[^>]*\bhreflang=)[^>]*>/gi) || [];
+            const rawAfterHead = rawHtml.split(/<\/head>/i)[1] || "";
+            const rawAfterHeadHreflang = rawAfterHead.match(/<link\b(?=[^>]*\brel=["\']alternate["\'])(?=[^>]*\bhreflang=)[^>]*>/gi) || [];
             const rawOpenGraph = (rawHead.match(/<meta\b[^>]*\bproperty=["']og:/gi) || []).length;
             const browserSnapshot = await page.locator("head").evaluate((head) => ({
               hreflang: Array.from(head.querySelectorAll('link[rel="alternate"][hreflang]')).map((node) => ({
@@ -517,6 +520,9 @@ test.describe("public static route browser crawl @seo", () => {
             }));
             console.log(`[metadata-origin-probe] ${routeUrl}`, JSON.stringify({
               rawHeadHreflangCount: rawHreflang.length,
+              rawDocumentHreflangCount: rawDocumentHreflang.length,
+              rawAfterHeadHreflangCount: rawAfterHeadHreflang.length,
+              rawAfterHeadHreflang: rawAfterHeadHreflang,
               rawHeadHreflang: rawHreflang,
               rawHeadOpenGraphCount: rawOpenGraph,
               browserHeadHreflangCount: browserSnapshot.hreflang.length,
