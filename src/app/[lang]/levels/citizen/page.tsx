@@ -31,8 +31,8 @@ export async function generateMetadata({
 }: {
   params: Promise<PageParams>;
 }) {
+  const { lang } = await params;
   try {
-    const { lang } = await params;
 
     // توجه: generateMetadata جدا از خود صفحه اجرا می‌شه، پس اینجا
     // getAllLevels همچنان لازمه (مستقل از LevelsContent).
