@@ -53,6 +53,7 @@ export async function generateMetadata({ params }: AboutPageProps) {
     console.error("❌ Metadata error (LevelsPage):", error);
 
     return {
+      alternates: await getLocalizedAlternates(lang, "undefined", { includeAllActiveLocales: true }),
       title: "خطا",
       description: "مشکلی در بارگذاری صفحه رخ داده است",
     };

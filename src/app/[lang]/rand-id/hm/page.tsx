@@ -68,6 +68,7 @@ export async function generateMetadata({
   } catch (error) {
     console.error("❌ Metadata error (Rond HM Page):", error);
     return {
+      alternates: await getLocalizedAlternates(lang, "/rand-id/hm", { includeAllActiveLocales: true }),
       title: "خطا",
       description: "مشکلی در بارگذاری اطلاعات صفحه رخ داده است",
       robots: { index: false, follow: false },

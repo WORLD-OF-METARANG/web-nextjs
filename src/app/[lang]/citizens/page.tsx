@@ -49,6 +49,7 @@ export async function generateMetadata(
     };
   } catch (e) {
     return {
+      alternates: await getLocalizedAlternates(lang, "undefined", { includeAllActiveLocales: true }),
       title: "خطا",
       description: "مشکلی در بارگذاری صفحه رخ داده است",
     };

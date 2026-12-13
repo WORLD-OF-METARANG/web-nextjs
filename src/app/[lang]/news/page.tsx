@@ -178,6 +178,7 @@ export async function generateMetadata({ params }: NewsPageProps) {
   } catch (error) {
     console.error("❌ Metadata error (NewsPage):", error);
     return {
+      alternates: await getLocalizedAlternates(lang, "/news", { includeAllActiveLocales: true }),
       title: "خطا",
       description: "مشکلی در بارگذاری صفحه رخ داده است",
       robots: { index: false, follow: false },

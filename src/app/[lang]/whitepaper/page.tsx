@@ -92,6 +92,7 @@ export async function generateMetadata({
     console.error("❌ Metadata error (LevelsPage):", error);
 
     return {
+      alternates: await getLocalizedAlternates(lang, "/whitepaper", { includeAllActiveLocales: true }),
       title: "خطا",
       description: "مشکلی در بارگذاری صفحه رخ داده است",
     };

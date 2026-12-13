@@ -144,6 +144,7 @@ export async function generateMetadata({ params }: CitizensPageProps) {
     console.error("❌ Metadata error (LevelsPage):", error);
 
     return {
+      alternates: await getLocalizedAlternates(lang, "/education", { includeAllActiveLocales: true }),
       title: "خطا",
       description: "مشکلی در بارگذاری صفحه رخ داده است",
     };

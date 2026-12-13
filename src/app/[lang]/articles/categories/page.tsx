@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: CategoriesPageProps) {
     return {
       title: lang === "fa" ? "دسته‌بندی مقالات | متاورس رنگ" : "Article Categories | MetaRang",
       description: lang === "fa" ? "مرور دسته‌بندی‌ها و موضوعات مقالات متاورس رنگ." : "Browse article categories and topics published by MetaRang.",
-      alternates: { canonical: `https://metarang.com/${lang}/articles/categories` },
+      alternates: await getLocalizedAlternates(lang, "/articles/categories", { includeAllActiveLocales: true }),
       robots: { index: false, follow: false },
     };
   }

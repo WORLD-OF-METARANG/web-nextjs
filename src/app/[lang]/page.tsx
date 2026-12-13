@@ -111,6 +111,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   } catch (error) {
     console.error("Metadata error:", error);
     return {
+      alternates: await getLocalizedAlternates(lang, "/", { includeAllActiveLocales: true }),
       title: lang === 'fa' ? "خطا در بارگذاری" : "Loading Error",
       description: "مشکلی رخ داده است",
     };

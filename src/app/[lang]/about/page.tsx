@@ -55,6 +55,7 @@ export async function generateMetadata({ params }: AboutPageProps) {
   } catch (error) {
     console.error("❌ Metadata error (AboutPage):", error);
     return {
+      alternates: await getLocalizedAlternates(lang, "undefined", { includeAllActiveLocales: true }),
       title: "خطا",
       description: "مشکلی در بارگذاری صفحه رخ داده است",
     };

@@ -40,9 +40,7 @@ export async function generateMetadata({
       title,
       description,
 
-      alternates: {
-        canonical: fullPageUrl,
-      },
+      alternates: await getLocalizedAlternates(lang, "/news/categories", { includeAllActiveLocales: true }),
 
       openGraph: {
         title,

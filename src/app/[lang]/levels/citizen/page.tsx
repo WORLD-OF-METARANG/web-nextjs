@@ -66,6 +66,7 @@ export async function generateMetadata({
   } catch (error) {
     console.error("❌ Metadata error (LevelsPage):", error);
     return {
+      alternates: await getLocalizedAlternates(lang, "/levels/citizen", { includeAllActiveLocales: true }),
       title: "خطا",
       description: "مشکلی در بارگذاری صفحه رخ داده است",
     };

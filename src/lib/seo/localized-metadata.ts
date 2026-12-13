@@ -102,9 +102,19 @@ export async function getLocalizedAlternates(
   pathname: string,
   options: LocalizedAlternatesOptions = {},
 ) {
-  const activeLanguages = await getLangArray();
-  const activeLocales = activeLanguages
-    .map((language: { code?: string | null } | null | undefined) => language?.code)
-    .filter((code: string | null | undefined): code is string => typeof code === "string");
+  let activeLocales: string[];
+  try {
+    const activeLanguages = await getLangArray();
+    activeLocales = activeLanguages
+      .map((language: { code?: string | null } | null | undefined) => language?.code)
+      .filter((code: string | null | undefined): code is string => typeof code === "string");
+  } catch (error) {
+    // Fail closed: if the language API is unavailable, emit only the current
+    // locale rather than inventing cross-language equivalents.
+    console.error("[SEO] Failed to load active locales for hreflang:", error);
+    activeLocales = [currentLocale];
+  }
+
+  if (activeLocales.length === 0) activeLocales = [currentLocale];
   return buildLocalizedAlternates(currentLocale, pathname, activeLocales, options);
 }
