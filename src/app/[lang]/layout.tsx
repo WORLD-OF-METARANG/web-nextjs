@@ -1,7 +1,6 @@
 // src/app/[lang]/layout.tsx
 import '../../styles/colors-auto.css'
 import Script from "next/script";
-import { azarMehr, rokh } from "../../fonts/localFonts";
 import ToastProvider from "../../components/shared/toastProvider";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -47,19 +46,15 @@ export default async function LangLayout({
 
   if (langArray.length === 0) {
     return (
-      <html lang="fa">
-        <body>
-          <Suspense fallback={<div className="min-h-screen" />}>
-            <CustomErrorPage
-              error={{
-                name: "TranslationServiceUnavailable",
-                message: "Unable to load the active language list from the translation API.",
-                stack: null,
-              }}
-            />
-          </Suspense>
-        </body>
-      </html>
+      <Suspense fallback={<div className="min-h-screen" />}>
+        <CustomErrorPage
+          error={{
+            name: "TranslationServiceUnavailable",
+            message: "Unable to load the active language list from the translation API.",
+            stack: null,
+          }}
+        />
+      </Suspense>
     );
   }
 
@@ -110,14 +105,7 @@ export default async function LangLayout({
      * ---------------------------------------------------------- */
 
     return (
-      <html
-        className="dark"
-        lang={lang}
-        suppressHydrationWarning
-      >
-        <body
-          className={`${azarMehr.variable} ${rokh.variable} font-azarMehr h-screen light-scrollbar dark:dark-scrollbar`}
-        >
+      <>
           <Script
             id="sidebar-state-init"
             strategy="beforeInteractive"
@@ -212,8 +200,7 @@ export default async function LangLayout({
               />
             </a>
           </main>
-        </body>
-      </html>
+      </>
     );
   } catch (error) {
     const serializedError = {
@@ -239,15 +226,9 @@ export default async function LangLayout({
     );
 
     return (
-      <html lang={lang}>
-        <body>
-          <Suspense fallback={<div className="min-h-screen" />}>
-            <CustomErrorPage
-              error={serializedError}
-            />
-          </Suspense>
-        </body>
-      </html>
+      <Suspense fallback={<div className="min-h-screen" />}>
+        <CustomErrorPage error={serializedError} />
+      </Suspense>
     );
   }
 }
