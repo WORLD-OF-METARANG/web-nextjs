@@ -22,9 +22,23 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(url, 301);
   }
 
-  return NextResponse.next();
+  // Forward the URL locale to the root layout so it can render the
+  // correct <html lang> attribute in server HTML.
+  const requestHeaders = new Headers(request.headers);
+  const localeMatch = pathname.match(/^\/([a-z]{2})(?:\/|$)/);
+  if (localeMatch) {
+    requestHeaders.set("x-metarang-locale", localeMatch[1]);
+  } else {
+    requestHeaders.delete("x-metarang-locale");
+  }
+
+  return NextResponse.next({
+    request: {
+      headers: requestHeaders,
+    },
+  });
 }
 
 export const config = {
-  matcher: ["/:lang/news/:path*", "/:lang/citizens/:id*"],
+  matcher: ["/:lang/:path*"],
 };
