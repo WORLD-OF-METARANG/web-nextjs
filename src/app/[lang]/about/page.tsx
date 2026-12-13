@@ -22,9 +22,9 @@ interface AboutPageProps {
 export async function generateMetadata({ params }: AboutPageProps) {
   const resolvedParams = await params;
   const { lang } = resolvedParams;
-      const [langData] = await Promise.all([getTranslation(lang)]);
-    const mainData = await getMainFile(langData);
   try {
+    const [langData] = await Promise.all([getTranslation(lang)]);
+    const mainData = await getMainFile(langData);
     return {
       title: lang.toLowerCase() === "fa" ? "درباره ما | متارنگ" : "About Us | Metarang",
       description:
