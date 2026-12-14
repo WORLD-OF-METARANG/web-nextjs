@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:5175";
 const mockApiURL = process.env.PLAYWRIGHT_MOCK_API_URL || "http://127.0.0.1:9999";
+process.env.PLAYWRIGHT_MOCK_API_URL = mockApiURL;
 
 // Playwright requires webServer.env to contain strings only. Node's
 // process.env typing permits undefined values, so filter them once here.
@@ -47,7 +48,9 @@ export default defineConfig({
         },
       },
       ...(process.env.PLAYWRIGHT_BASE_URL ? [] : [{
-        command: process.env.CI ? "npm run start" : "npm run build && npm run start",
+        command: process.env.CI
+          ? "node scripts/start-playwright-standalone.mjs"
+          : "npm run build && node scripts/start-playwright-standalone.mjs",
         url: baseURL,
         // Keep application APIs and translation dictionaries on local fixtures.
         reuseExistingServer: false,
@@ -55,12 +58,17 @@ export default defineConfig({
         env: {
           ...inheritedEnv,
           NODE_ENV: "production",
+          HOSTNAME: "127.0.0.1",
+          PORT: "5175",
           PLAYWRIGHT_E2E: "true",
           // Guard server-side fetch calls: local mocks and translation dictionary
           // URLs are allowed; external application APIs are blocked.
           NODE_OPTIONS: [process.env.NODE_OPTIONS, "--import=./scripts/e2e-network-guard.mjs"].filter(Boolean).join(" "),
           NEXT_PUBLIC_API_BASE_URL: mockApiURL,
           NEXT_PUBLIC_ADMIN_API_BASE_URL: mockApiURL,
+          FIRSTPAGE_VIDEO_BASE_URL: `${mockApiURL}/metarang/firstpage`,
+          NEXT_PUBLIC_MAP_TILES_URL: `${mockApiURL}/tiles/{z}/{x}/{y}.mvt`,
+          NEXT_PUBLIC_MAP_GLYPHS_URL: `${mockApiURL}/fonts/{fontstack}/{range}`,
           NEXT_PUBLIC_SUPABASE_URL: mockApiURL,
           NEXT_PUBLIC_SUPABASE_ANON_KEY: "playwright-local-mock-anon-key",
           INTERNAL_GO_SERVICE_URL: mockApiURL,
