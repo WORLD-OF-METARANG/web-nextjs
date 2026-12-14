@@ -501,10 +501,14 @@ test.describe("public static route browser crawl @seo", () => {
               node instanceof Element &&
               (node.matches('link[rel="alternate"][hreflang]') ||
                 node.matches('meta[property^="og:"], meta[name="description"], meta[name^="twitter:"]'));
+            const nodePrototype = Node.prototype as unknown as Record<
+              string,
+              (this: Node, ...args: any[]) => any
+            >;
             for (const method of ["appendChild", "insertBefore", "replaceChild"] as const) {
-              const original = Node.prototype[method];
-              Node.prototype[method] = function (...args: never[]) {
-                const node = args[0] as unknown as Node;
+              const original = nodePrototype[method];
+              nodePrototype[method] = function (this: Node, ...args: any[]) {
+                const node = args[0] as Node;
                 if (this.nodeName === "HEAD" || isMetadataNode(node)) {
                   trace.push({
                     method,
@@ -516,7 +520,7 @@ test.describe("public static route browser crawl @seo", () => {
                   });
                 }
                 return original.apply(this, args);
-              } as typeof original;
+              };
             }
             const observer = new MutationObserver((records) => {
               for (const record of records) {
