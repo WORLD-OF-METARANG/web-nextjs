@@ -179,6 +179,8 @@ jobs:
       - name: Write Phase 1 GitHub Actions summary
         if: always()
         env:
+          TYPECHECK_STATUS: ${{ steps.typecheck.outcome || 'skipped' }}
+          LINT_STATUS: ${{ steps.lint.outcome || 'skipped' }}
           UNIT_STATUS: ${{ steps.test-unit.outcome || 'skipped' }}
           INTEGRATION_STATUS: ${{ steps.test-integration.outcome || 'skipped' }}
           COVERAGE_STATUS: ${{ steps.test-coverage.outcome || 'skipped' }}
