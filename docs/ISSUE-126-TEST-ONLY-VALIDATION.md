@@ -46,11 +46,12 @@ The issue text also mentions FCP and TTI below 300 ms. TTI is not a current Ligh
 
 This validates existing page output; it does not implement a JSON-LD registry or alter page schemas. The current `staging` branch does not contain the central `src/schemas/json-ld` registry files expected by the legacy #219 tests. Registry architecture/generation therefore remains a separate dependency and is not recreated inside this test-only branch.
 
-## Known product-side blocker observed in initial CI
+## Initial TypeScript CI finding and correction
 
-The first full `npx tsc --noEmit` run reported unresolved imports for numerous existing public assets referenced by application files, including SVGs under `public/svg/education`, `public/svg/level`, `public/svg/whitepaper`, and other `public/svg` paths, plus `public/firstpage/teams.jpg`.
+The first standalone `npx tsc --noEmit` run happened before Next.js generated `next-env.d.ts`. That file supplies Next.js declarations for non-code imports such as images and stylesheets. The referenced SVG/PNG/JPG files were confirmed to exist in the `staging` tree; the initial TS2307 messages therefore did not establish missing product assets.
 
-Those are application-source references, not test defects. They are intentionally not changed or excluded by this PR. The initial run also caught a duplicate route-inventory import introduced by the test change; that test-only defect was removed in a subsequent commit and must be confirmed by the rerun.
+The workflow now runs `npx next typegen` before `npx tsc --noEmit`, following the Next.js 16 CI type-checking sequence. The first run also caught a duplicate route-inventory import introduced by the test change; that test-only defect was removed. The latest CI rerun must confirm both corrections.
+
 
 ## CI gates
 
