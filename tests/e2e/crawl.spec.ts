@@ -843,17 +843,50 @@ test.describe("public static route browser crawl @seo", () => {
       }
     }
 
+    const addDuplicateMetadataFailures = (
+      locale: string,
+      field: "document title" | "meta description" | "canonical URL",
+      value: string,
+      routes: string[],
+    ) => {
+      const reason = `Duplicate ${field} "${value}" appears on ${routes.length} routes.`;
+      // Emit one machine-addressable failure per affected URL. Aggregating
+      // several routes into one comma-separated route string breaks page-level
+      // failure counts and can leave those pages incorrectly marked as passed.
+      for (const route of routes) {
+        failures.push({ locale, route, stage: "seo-metadata", reason });
+        const pageResult = pageResults.find(
+          (page) => page.locale === locale && page.route === route,
+        );
+        if (pageResult) {
+          pageResult.outcome = "failed";
+          pageResult.reason = pageResult.reason
+            ? `${pageResult.reason} | ${reason}`
+            : reason;
+        }
+      }
+    };
+
     for (const [locale, metadata] of metadataByLocale) {
       for (const [value, routes] of metadata.titles) {
-        if (routes.length > 1) failures.push({ locale, route: routes.join(", "), stage: "seo-metadata", reason: `Duplicate document title "${value}" appears on ${routes.length} routes.` });
+        if (routes.length > 1) addDuplicateMetadataFailures(locale, "document title", value, routes);
       }
       for (const [value, routes] of metadata.descriptions) {
-        if (routes.length > 1) failures.push({ locale, route: routes.join(", "), stage: "seo-metadata", reason: `Duplicate meta description "${value}" appears on ${routes.length} routes.` });
+        if (routes.length > 1) addDuplicateMetadataFailures(locale, "meta description", value, routes);
       }
       for (const [value, routes] of metadata.canonicals) {
-        if (routes.length > 1) failures.push({ locale, route: routes.join(", "), stage: "seo-metadata", reason: `Duplicate canonical URL "${value}" appears on ${routes.length} routes.` });
+        if (routes.length > 1) addDuplicateMetadataFailures(locale, "canonical URL", value, routes);
       }
     }
+
+    const fullyChecked = checked.filter(({ locale, route }) =>
+      !pageResults.some(
+        (page) =>
+          page.locale === locale &&
+          page.route === `/${locale}${route === "/" ? "" : route}` &&
+          page.outcome === "failed",
+      ),
+    );
 
     await context.close();
 
@@ -912,7 +945,7 @@ test.describe("public static route browser crawl @seo", () => {
       dynamicRouteCount: dynamicPublicRoutes.length,
       routeCountPerLanguage: uniqueRouteCount,
       expectedPageCount: languages.length * publicRoutes.length,
-      checkedCount: checked.length,
+      checkedCount: fullyChecked.length,
       schemaValidatedPageCount: pageResults.filter((result) => result.schemaCount > 0).length,
       schemaScriptCount: pageResults.reduce((total, result) => total + result.schemaCount, 0),
       schemaRoutePatternCount: new Set(pageResults.map((result) => result.schemaPattern).filter(Boolean)).size,
@@ -920,7 +953,7 @@ test.describe("public static route browser crawl @seo", () => {
       axeScanAttemptCount,
       axeScannedPageCount,
       accessibilityViolationCount,
-      checked,
+      checked: fullyChecked,
       pageResults,
       dictionaryChecks,
       failures,
@@ -946,7 +979,7 @@ test.describe("public static route browser crawl @seo", () => {
     };
     console.log(`Languages: ${languages.map(({ code }) => code).join(", ")} | Routes per language: ${publicRoutes.length} (static: ${staticPublicRoutes.length}, dynamic: ${dynamicPublicRoutes.length})`);
     console.log(`Stage summary | ${stageNames.map(formatStageSummary).join(" | ")}`);
-    console.log(`Page summary | Attempted: ${pageResults.length} | Fully passed: ${checked.length} | With one or more issues: ${pageResults.length - checked.length} | JSON-LD validated pages: ${pageResults.filter((result) => result.schemaCount > 0).length} | JSON-LD scripts: ${pageResults.reduce((total, result) => total + result.schemaCount, 0)} | axe scans completed: ${axeScannedPageCount}/${pageResults.length} (attempted: ${axeScanAttemptCount})`);
+    console.log(`Page summary | Attempted: ${pageResults.length} | Fully passed: ${fullyChecked.length} | With one or more issues: ${pageResults.length - fullyChecked.length} | JSON-LD validated pages: ${pageResults.filter((result) => result.schemaCount > 0).length} | JSON-LD scripts: ${pageResults.reduce((total, result) => total + result.schemaCount, 0)} | axe scans completed: ${axeScannedPageCount}/${pageResults.length} (attempted: ${axeScanAttemptCount})`);
     for (const result of pageResults) {
       const status = result.status === null ? "NO RESPONSE" : String(result.status);
       const suffix = result.outcome === "passed"

@@ -13,6 +13,8 @@ The Isolated Test Suite is **not yet passing**. The latest run completed with a 
 
 The crawl executed all 47 configured route patterns (15 static and 32 dynamic) for seven active locales, producing 329 locale/route page checks. All 329 pages returned a renderable page and were processed by the schema and accessibility checks. However, all 329 page records were marked failed overall because each page had one or more SEO metadata findings. This is not equivalent to 329 broken pages.
 
+The crawl report also had a page-accounting defect: duplicate metadata was emitted as one aggregated failure with a comma-separated route field, after per-page outcomes had already been assigned. That could undercount affected pages and leave duplicate-only pages marked as passed. The test-only change now emits one failure per affected URL, updates the matching page result, and derives the fully-passed list after uniqueness checks. The new accounting must be verified by the next CI artifact.
+
 ### Latest run summary
 
 | Area | Result |
@@ -132,12 +134,12 @@ The mock server's source currently contains only checked-in `public/lang/en.json
 ## 5. Confirmed test/CI implementation gaps
 
 1. **TypeScript type-check:** added as `npm run typecheck` and a required isolated-workflow step. Its first CI result is pending; do not mark it passing until the workflow reports success.
-2. **Lint:** replaced the obsolete `next lint` command with the ESLint CLI, added the official Next.js flat Core Web Vitals + TypeScript config, and made lint a required isolated-workflow step. Its first CI result is pending; existing product findings must be documented, not auto-fixed.
-3. **Issue reference in crawl diagnostics:** two diagnostic messages incorrectly referred to Issue #125. These are corrected in the associated test-only change so future failure messages identify Issue #126.
-4. **Route coverage statement:** the test inventory is 47 route patterns, not 60+ patterns. It produces 329 locale/route URLs for seven locales. Documentation must state both numbers and not claim 60+ distinct route patterns.
-5. **Language source consistency:** the SEO crawl discovers production active locales, while schema/mock configuration has a separately pinned locale list. A deterministic consistency check is needed; do not silently drop newly active locales.
-6. **Final gate:** the inspected workflow explicitly requires the available test/build steps to succeed, including SEO, Schema, and Schema Beacon. Keep the gate strict; do not convert failures to success or treat skipped required suites as passing.
-7. **Pull request target:** the current PR #219 targets `staging`, while Issue #126 describes the pipeline running on `dev`. Confirm the intended integration target before merge; do not retarget or merge without explicit repository workflow confirmation.
+3. **Lint:** replaced the obsolete `next lint` command with the ESLint CLI, added the official Next.js flat Core Web Vitals + TypeScript config, and made lint a required isolated-workflow step. Its first CI result is pending; existing product findings must be documented, not auto-fixed.
+4. **Issue reference in crawl diagnostics:** two diagnostic messages incorrectly referred to Issue #125. These are corrected in the associated test-only change so future failure messages identify Issue #126.
+5. **Route coverage statement:** the test inventory is 47 route patterns, not 60+ patterns. It produces 329 locale/route URLs for seven locales. Documentation must state both numbers and not claim 60+ distinct route patterns.
+6. **Language source consistency:** the SEO crawl discovers production active locales, while schema/mock configuration has a separately pinned locale list. A deterministic consistency check is needed; do not silently drop newly active locales.
+7. **Final gate:** the inspected workflow explicitly requires the available test/build steps to succeed, including SEO, Schema, and Schema Beacon. Keep the gate strict; do not convert failures to success or treat skipped required suites as passing.
+8. **Pull request target:** the current PR #219 targets `staging`, while Issue #126 describes the pipeline running on `dev`. Confirm the intended integration target before merge; do not retarget or merge without explicit repository workflow confirmation.
 
 ## 6. Issue #126 acceptance-criteria tracking
 
