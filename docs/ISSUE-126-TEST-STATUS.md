@@ -145,7 +145,7 @@ The first CI run after this change must verify the snapshot preparation, local S
 | --- | --- | --- |
 | GitHub Actions workflow | Isolated workflow exists and runs multiple suites | Partial |
 | PR-triggered TypeScript type-check | Dedicated `tsc --noEmit` script and required workflow step added; first CI result pending | Implemented; validation pending |
-| PR-triggered lint | ESLint CLI, Next.js flat config, and required workflow step added; first CI result pending | Implemented; validation pending |
+| PR-triggered lint | ESLint CLI, Next.js flat config, required workflow step, and vendor/config-specific scope rules added; first run exposed product-code findings | Implemented; product findings documented and re-validation pending |
 | Test build | Production build passes | Implemented; keep regression gate |
 | Crawl 60+ static/dynamic pages | 47 route patterns × 7 active locales = 329 URLs | Implemented for current inventory; confirm route inventory completeness |
 | Title presence/uniqueness/length | Presence, uniqueness and max 70 checks exist; no minimum gate by explicit project decision | Partial; verify all report outputs |

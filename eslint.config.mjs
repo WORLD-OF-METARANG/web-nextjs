@@ -5,6 +5,10 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    files: ["next.config.js", ".lighthouserc.cjs"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
   globalIgnores([
     ".next/**",
     "out/**",
@@ -15,6 +19,7 @@ const eslintConfig = defineConfig([
     "schema-validation/**",
     "phase-1-results/**",
     "test-results/**",
+    "public/maplibre/**",
   ]),
 ]);
 
