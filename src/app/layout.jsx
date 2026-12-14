@@ -20,6 +20,24 @@ export default async function RootLayout({
 
   return (
     <html className="dark" lang={lang} suppressHydrationWarning>
+      <head>
+        <script
+          id="sidebar-state-init"
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                var v = localStorage.getItem('sidebarClosed');
+                document.documentElement.setAttribute(
+                  'data-sidebar-state',
+                  v === 'false' ? 'open' : 'closed'
+                );
+              } catch (e) {
+                document.documentElement.setAttribute('data-sidebar-state', 'closed');
+              }
+            `,
+          }}
+        />
+      </head>
       <body
         className={`${azarMehr.variable} ${rokh.variable} font-azarMehr h-screen light-scrollbar dark:dark-scrollbar`}
       >
