@@ -8,6 +8,7 @@ on:
     branches:
       - dev
       - main
+      - staging
   workflow_dispatch:
 
 permissions:
@@ -51,6 +52,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Run TypeScript type check
+        id: typecheck
+        run: npx tsc --noEmit
+
+      - name: Run ESLint
+        id: lint
+        run: npm run lint
+
       - name: Prepare isolated environment from .env.example
         run: |
           cp .env.example .env.local
@@ -72,6 +81,7 @@ jobs:
         run: npm run test:coverage
 
       - name: Verify and summarize scoped MSW handler coverage
+        id: verify-coverage
         run: |
           test -s coverage/coverage-summary.json
           test -s coverage/index.html
@@ -151,10 +161,33 @@ jobs:
           SECURITY_STATUS: ${{ steps.test-security.outcome || 'skipped' }}
         run: node scripts/write-phase-1-summary.mjs
 
-      - name: Fail workflow if any test suite failed
+      - name: Fail workflow if any required quality gate failed or was skipped
         if: always()
+        env:
+          TYPECHECK_STATUS: ${{ steps.typecheck.outcome }}
+          LINT_STATUS: ${{ steps.lint.outcome }}
+          UNIT_STATUS: ${{ steps.test-unit.outcome }}
+          INTEGRATION_STATUS: ${{ steps.test-integration.outcome }}
+          COVERAGE_STATUS: ${{ steps.test-coverage.outcome }}
+          COVERAGE_VERIFY_STATUS: ${{ steps.verify-coverage.outcome }}
+          BUILD_STATUS: ${{ steps.build.outcome }}
+          PLAYWRIGHT_INSTALL_STATUS: ${{ steps.playwright-install.outcome }}
+          E2E_STATUS: ${{ steps.test-e2e.outcome }}
+          UI_STATUS: ${{ steps.test-ui.outcome }}
+          FORMS_STATUS: ${{ steps.test-forms.outcome }}
+          SECURITY_STATUS: ${{ steps.test-security.outcome }}
+          SEO_BUILD_STATUS: ${{ steps.build-seo-translations.outcome }}
+          SEO_STATUS: ${{ steps.test-seo.outcome }}
         run: |
-          if [ "${{ steps.test-e2e.outcome }}" = "failure" ]; then exit 1; fi
+          failed=0
+          for gate in TYPECHECK_STATUS LINT_STATUS UNIT_STATUS INTEGRATION_STATUS COVERAGE_STATUS COVERAGE_VERIFY_STATUS BUILD_STATUS PLAYWRIGHT_INSTALL_STATUS E2E_STATUS UI_STATUS FORMS_STATUS SECURITY_STATUS SEO_BUILD_STATUS SEO_STATUS; do
+            status="${!gate}"
+            if [ "$status" != "success" ]; then
+              echo "::error title=Required quality gate failed::$gate ended with '${status:-missing}'"
+              failed=1
+            fi
+          done
+          exit "$failed"
 
       - name: Upload code coverage report
         if: always()
