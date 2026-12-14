@@ -105,11 +105,17 @@ export function auditSeoDocument(snapshot: SeoDocumentSnapshot): string[] {
     }
   }
 
-  if (snapshot.jsonLdScripts.length === 0) {
+  errors.push(...auditJsonLdScripts(snapshot.jsonLdScripts));
+
+  return errors;
+}
+
+export function auditJsonLdScripts(scripts: string[]): string[] {
+  const errors: string[] = [];
+  if (scripts.length === 0) {
     errors.push("No application/ld+json script was found.");
   }
-  snapshot.jsonLdScripts.forEach((source, index) => validateJsonLdScript(source, index, errors));
-
+  scripts.forEach((source, index) => validateJsonLdScript(source, index, errors));
   return errors;
 }
 
