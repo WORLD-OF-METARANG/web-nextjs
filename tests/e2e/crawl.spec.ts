@@ -556,10 +556,10 @@ test.describe("public static route browser crawl @seo", () => {
               hreflangCount: document.head.querySelectorAll('link[rel="alternate"][hreflang]').length,
               openGraphCount: document.head.querySelectorAll('meta[property^="og:"]').length,
             }));
-            const firstRawHead = firstAttemptRawHtml?.match(/<head\\b[^>]*>([\\s\\S]*?)<\\/head>/i)?.[1] || "";
+            const firstRawHead = firstAttemptRawHtml?.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] || "";
             console.log(`[metadata-first-attempt] ${routeUrl}`, JSON.stringify({
-              rawHreflangCount: (firstRawHead.match(/<link\\b[^>]*\\brel=["']alternate["'][^>]*\\bhreflang=/gi) || []).length,
-              rawOpenGraphCount: (firstRawHead.match(/<meta\\b[^>]*\\bproperty=["']og:/gi) || []).length,
+              rawHreflangCount: (firstRawHead.match(/<link\b[^>]*\brel=["']alternate["'][^>]*\bhreflang=/gi) || []).length,
+              rawOpenGraphCount: (firstRawHead.match(/<meta\b[^>]*\bproperty=["']og:/gi) || []).length,
               ...firstAttemptHead,
             }));
           }
