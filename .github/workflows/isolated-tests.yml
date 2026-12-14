@@ -83,6 +83,7 @@ jobs:
         run: npm run test:coverage
 
       - name: Verify and summarize scoped MSW handler coverage
+        id: verify-coverage
         if: always() && steps.test-coverage.outcome == 'success'
         run: |
           test -s coverage/coverage-summary.json
@@ -190,6 +191,10 @@ jobs:
         env:
           INSTALL_STATUS: ${{ steps.install.outcome || 'skipped' }}
           ENV_STATUS: ${{ steps.prepare-env.outcome || 'skipped' }}
+          MOCK_STATUS: ${{ steps.start-mock.outcome || 'skipped' }}
+          PLAYWRIGHT_STATUS: ${{ steps.playwright-install.outcome || 'skipped' }}
+          SEO_BUILD_STATUS: ${{ steps.build-seo-translations.outcome || 'skipped' }}
+          VERIFY_COVERAGE_STATUS: ${{ steps.verify-coverage.outcome || 'skipped' }}
           UNIT_STATUS: ${{ steps.test-unit.outcome || 'skipped' }}
           INTEGRATION_STATUS: ${{ steps.test-integration.outcome || 'skipped' }}
           COVERAGE_STATUS: ${{ steps.test-coverage.outcome || 'skipped' }}
@@ -215,6 +220,7 @@ jobs:
             test-unit
             test-integration
             test-coverage
+            verify-coverage
             prepare-translations
             start-mock
             build
@@ -238,6 +244,7 @@ jobs:
               test-unit) outcome="${{ steps.test-unit.outcome || 'skipped' }}" ;;
               test-integration) outcome="${{ steps.test-integration.outcome || 'skipped' }}" ;;
               test-coverage) outcome="${{ steps.test-coverage.outcome || 'skipped' }}" ;;
+              verify-coverage) outcome="${{ steps.verify-coverage.outcome || 'skipped' }}" ;;
               prepare-translations) outcome="${{ steps.prepare-translations.outcome || 'skipped' }}" ;;
               start-mock) outcome="${{ steps.start-mock.outcome || 'skipped' }}" ;;
               build) outcome="${{ steps.build.outcome || 'skipped' }}" ;;

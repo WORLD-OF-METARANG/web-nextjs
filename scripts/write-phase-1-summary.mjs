@@ -5,8 +5,11 @@ if (!summaryPath) throw new Error("GITHUB_STEP_SUMMARY is not available.");
 
 const suites = [
   ["Dependency installation", process.env.INSTALL_STATUS],
+  ["Coverage artifact verification", process.env.VERIFY_COVERAGE_STATUS],
   ["Environment preparation", process.env.ENV_STATUS],
   ["Translation snapshot", process.env.TRANSLATIONS_STATUS],
+  ["Local API mock", process.env.MOCK_STATUS],
+  ["Playwright browser installation", process.env.PLAYWRIGHT_STATUS],
   ["Unit tests", process.env.UNIT_STATUS],
   ["Integration tests", process.env.INTEGRATION_STATUS],
   ["MSW coverage", process.env.COVERAGE_STATUS],
@@ -14,6 +17,7 @@ const suites = [
   ["E2E core", process.env.E2E_STATUS],
   ["UI tests", process.env.UI_STATUS],
   ["Contact form tests", process.env.FORMS_STATUS],
+  ["SEO build", process.env.SEO_BUILD_STATUS],
   ["SEO / Crawl", process.env.SEO_STATUS],
   ["JSON-LD / Schema validation", process.env.SCHEMA_STATUS],
   ["Schema Beacon", process.env.SCHEMA_BEACON_STATUS],
