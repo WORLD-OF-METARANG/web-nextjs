@@ -1,74 +1,39 @@
 import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import { expect, test } from "@playwright/test";
+import routeInventory from "../fixtures/seo-route-inventory.json";
+import { auditSeoDocument, findDuplicateTitles } from "../../src/test/seo-metadata-audit";
 
 const translationAdminApiURL = (process.env.PLAYWRIGHT_TRANSLATION_API_URL || "https://admin.metarang.com").replace(/\/$/, "");
 
 /**
- * Static public routes discovered from page.tsx files under src/app/[lang].
- * Dynamic-segment routes are listed separately with fixture-backed parameters.
+ * Test-only route inventory shared by the locale crawl and Lighthouse matrix.
  */
-const staticPublicRoutes = [
-  "/",
-  "/about",
-  "/articles",
-  "/articles/categories",
-  "/calendar",
-  "/citizens",
-  "/contact",
-  "/education",
-  "/education/category",
-  "/enamad",
-  "/levels/citizen",
-  "/news",
-  "/news/categories",
-  "/rand-id/hm",
-  "/whitepaper",
-] as const;
+type PublicRoute = {
+  path: string;
+  type: "static" | "dynamic";
+  pattern: string;
+  lighthouse: boolean;
+};
 
-/**
- * Representative valid dynamic URLs. Their IDs/slugs are backed by the local
- * API fixtures in scripts/mock-api-server.mjs; route patterns are discovered
- * from page.tsx files under src/app/[lang].
- */
-const dynamicPublicRoutes = [
-  "/articles/categories/general",
-  "/articles/categories/general/sample-article",
-  "/calendar/1",
-  "/citizens/hm-2000001",
-  "/citizens/hm-2000001/buildings",
-  "/citizens/hm-2000001/referral",
-  "/citizens/hm-2000001/summary",
-  "/citizens/hm-2000001/wallet",
-  "/education/category/general",
-  "/education/category/general/basics",
-  "/education/category/general/basics/1",
-  "/levels/citizen/citizen-baguette/general-info",
-  "/levels/citizen/reporter-baguette/general-info",
-  "/levels/citizen/participation-baguette/general-info",
-  "/levels/citizen/developer-baguette/general-info",
-  "/levels/citizen/inspector-baguette/general-info",
-  "/levels/citizen/businessman-baguette/general-info",
-  "/levels/citizen/lawyer-baguette/general-info",
-  "/levels/citizen/city-council-baguette/general-info",
-  "/levels/citizen/the-mayor-baguette/general-info",
-  "/levels/citizen/governor-baguette/general-info",
-  "/levels/citizen/minister-baguette/general-info",
-  "/levels/citizen/judge-baguette/general-info",
-  "/levels/citizen/legislator-baguette/general-info",
-  "/levels/citizen/citizen-baguette/licenses",
-  "/levels/citizen/citizen-baguette/gem",
-  "/levels/citizen/citizen-baguette/gift",
-  "/levels/citizen/citizen-baguette/prize",
-  "/news/categories/general",
-  "/news/categories/general/sample-news",
-  "/versions",
-  "/versions/1.0",
-] as const;
 
-const publicRoutes = [
-  ...staticPublicRoutes.map((path) => ({ path, type: "static" as const })),
-  ...dynamicPublicRoutes.map((path) => ({ path, type: "dynamic" as const })),
-];
+
+const publicRoutes = routeInventory.routes as PublicRoute[];
+const staticPublicRoutes = publicRoutes.filter((route) => route.type === "static");
+const dynamicPublicRoutes = publicRoutes.filter((route) => route.type === "dynamic");
+
+type AxeViolation = {
+  id: string;
+  impact: string | null;
+  help: string;
+  nodes: Array<{ target: string[] }>;
+};
+type AxeRuntime = {
+  run: (
+    context: Document,
+    options: { runOnly: { type: "tag"; values: string[] } },
+  ) => Promise<{ violations: AxeViolation[] }>;
+};
 
 type ApiLanguage = {
   code: string;
@@ -179,7 +144,7 @@ test.describe("public static route browser crawl @seo", () => {
     browser,
     request,
   }) => {
-    test.setTimeout(15 * 60_000);
+    test.setTimeout(25 * 60_000);
 
     const { languages, failures } = await getApiLanguages(request);
     const uniqueRouteCount = new Set(publicRoutes.map(({ path }) => path)).size;
@@ -225,6 +190,7 @@ test.describe("public static route browser crawl @seo", () => {
       routeType: "static" | "dynamic";
       title: string;
     }> = [];
+    const crawledTitles: Array<{ locale: string; route: string; title: string }> = [];
     const pageResults: CrawlPageResult[] = [];
     const dictionaryChecks: Array<{ locale: string; url: string; ok: boolean; reason?: string }> = [];
     const dictionaryContentByLocale = new Map<string, string>();
@@ -433,33 +399,80 @@ test.describe("public static route browser crawl @seo", () => {
             )
             .not.toBe("");
           pageResult.title = title;
+          crawledTitles.push({ locale: language.code, route: routePath, title });
+          const titleCount = await page.locator("head > title").count();
           const descriptionLocator = page.locator('meta[name="description"]');
-          const description = (await descriptionLocator.count()) > 0
-            ? await descriptionLocator.first().getAttribute("content")
-            : null;
+          const descriptionCount = await descriptionLocator.count();
+          const description = descriptionCount > 0
+            ? (await descriptionLocator.first().getAttribute("content")) || ""
+            : "";
           const canonicalLocator = page.locator('link[rel="canonical"]');
-          const canonical = (await canonicalLocator.count()) > 0
-            ? await canonicalLocator.first().getAttribute("href")
-            : null;
+          const canonicalUrls = await canonicalLocator.evaluateAll((elements) =>
+            elements.map((element) => element.getAttribute("href") || ""),
+          );
+          const openGraphEntries = await page.locator('meta[property^="og:"]').evaluateAll((elements) =>
+            elements.map((element) => [
+              element.getAttribute("property") || "",
+              element.getAttribute("content") || "",
+            ] as const),
+          );
+          const openGraph = Object.fromEntries(openGraphEntries);
+          const headings = await page.locator("h1, h2, h3, h4, h5, h6").evaluateAll((elements) =>
+            elements.map((element) => element.tagName),
+          );
+          const hreflangLinks = await page.locator('link[rel="alternate"][hreflang]').evaluateAll((elements) =>
+            elements.map((element) => ({
+              language: element.getAttribute("hreflang") || "",
+              href: element.getAttribute("href") || "",
+            })),
+          );
+          const jsonLdScripts = await page.locator('script[type="application/ld+json"]').evaluateAll((elements) =>
+            elements.map((element) => element.textContent || ""),
+          );
 
-          expect(mainText, `${routeUrl} must render non-empty main content`).not.toBe("");
-          expect(title, `${routeUrl} must have a document title`).not.toBe("");
-          expect(title.length, `${routeUrl} title must be at most 70 characters`).toBeLessThanOrEqual(70);
-          expect(description?.trim(), `${routeUrl} must have a meta description`).toBeTruthy();
-          expect(
-            description!.trim().length,
-            `${routeUrl} meta description must be at most 160 characters`,
-          ).toBeLessThanOrEqual(160);
+          expect(mainText, routeUrl + " must render non-empty main content").not.toBe("");
+          const pageAuditIssues = auditSeoDocument({
+            title,
+            titleCount,
+            description,
+            descriptionCount,
+            canonicalUrls,
+            openGraph,
+            headings,
+            jsonLdScripts,
+            hreflangLinks,
+            expectedLocales: languages.map((activeLanguage) => activeLanguage.code),
+          });
+
+          await page.addScriptTag({ path: path.resolve("node_modules/axe-core/axe.min.js") });
+          const axeResults = await page.evaluate(async () => {
+            const axe = (window as unknown as { axe?: AxeRuntime }).axe;
+            if (!axe) throw new Error("axe-core did not initialize in the page.");
+            return axe.run(document, {
+              runOnly: {
+                type: "tag",
+                values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+              },
+            });
+          });
+          if (axeResults.violations.length > 0) {
+            const details = axeResults.violations.slice(0, 8).map((violation) => {
+              const target = violation.nodes[0]?.target?.join(", ") || "no target";
+              return violation.id + " (" + (violation.impact || "unknown") + "): " + violation.help + " [" + target + "]";
+            });
+            pageAuditIssues.push(
+              "axe-core reported " + axeResults.violations.length + " WCAG violation(s): " + details.join(" | "),
+            );
+          }
+          if (pageAuditIssues.length > 0) {
+            throw new Error(pageAuditIssues.map((issue) => "[SEO/A11Y] " + issue).join(" | "));
+          }
           await expect(page.locator("html")).toHaveAttribute("lang", language.code);
           if (language.direction === "rtl" || language.direction === "ltr") {
             await expect(main).toHaveAttribute("dir", language.direction);
           }
 
-          if (canonical) {
-            expect(canonical, `${routeUrl} canonical URL must be absolute`).toMatch(/^https?:\/\//);
-          }
-
-          expect(jsErrors, `${routeUrl} must not throw uncaught JavaScript errors`).toEqual([]);
+          expect(jsErrors, routeUrl + " must not throw uncaught JavaScript errors").toEqual([]);
           checked.push({
             locale: language.code,
             route: routePath,
@@ -485,6 +498,27 @@ test.describe("public static route browser crawl @seo", () => {
     }
 
     await context.close();
+
+    const duplicateTitles = findDuplicateTitles(crawledTitles);
+    for (const duplicate of duplicateTitles) {
+      const reason = 'Duplicate document title "' + duplicate.title + '" in locale "' + duplicate.locale + '" across routes: ' + duplicate.routes.join(", ") + ".";
+      failures.push({
+        locale: duplicate.locale,
+        route: duplicate.routes.join(", "),
+        stage: "page-crawl",
+        reason,
+      });
+      for (const route of duplicate.routes) {
+        const fullRoute = "/" + duplicate.locale + (route === "/" ? "" : route);
+        const result = pageResults.find((item) => item.locale === duplicate.locale && item.route === fullRoute);
+        if (result) {
+          result.outcome = "failed";
+          result.reason = reason;
+        }
+        const checkedIndex = checked.findIndex((item) => item.locale === duplicate.locale && item.route === route);
+        if (checkedIndex >= 0) checked.splice(checkedIndex, 1);
+      }
+    }
 
     for (const url of blockedExternalApiRequests) {
       failures.push({

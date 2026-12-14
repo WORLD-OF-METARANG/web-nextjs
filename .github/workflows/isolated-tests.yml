@@ -8,6 +8,7 @@ on:
     branches:
       - dev
       - main
+      - staging
   workflow_dispatch:
 
 permissions:
@@ -21,7 +22,7 @@ jobs:
   test:
     name: Unit, integration and browser tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 60
 
     env:
       CI: true
@@ -49,35 +50,60 @@ jobs:
           cache: npm
 
       - name: Install dependencies
+        id: install-dependencies
         run: npm ci
 
+      - name: Generate Next.js TypeScript declarations
+        id: typegen
+        if: always() && steps.install-dependencies.outcome == 'success'
+        run: npx next typegen
+
+      - name: Run TypeScript type check
+        id: typecheck
+        if: always() && steps.typegen.outcome == 'success'
+        run: npx tsc --noEmit
+
+      - name: Run ESLint
+        id: lint
+        if: always() && steps.install-dependencies.outcome == 'success'
+        run: npm run lint
+
       - name: Prepare isolated environment from .env.example
+        if: always() && steps.install-dependencies.outcome == 'success'
         run: |
           cp .env.example .env.local
           test -s .env.local
 
       - name: Run unit tests
         id: test-unit
+        if: always() && steps.install-dependencies.outcome == 'success'
         run: npm run test:unit
 
       - name: Run integration tests
         id: test-integration
+        if: always() && steps.install-dependencies.outcome == 'success'
         run: npm run test:integration
 
       - name: Install the matching Vitest V8 coverage provider
+        if: always() && steps.install-dependencies.outcome == 'success'
         run: npm install --no-save @vitest/coverage-v8@4.1.12
 
       - name: Generate Phase 1 MSW handler coverage report
         id: test-coverage
+        if: always() && steps.install-dependencies.outcome == 'success'
         run: npm run test:coverage
 
       - name: Verify and summarize scoped MSW handler coverage
+        id: verify-coverage
+        if: always() && steps.test-coverage.outcome == 'success'
         run: |
           test -s coverage/coverage-summary.json
           test -s coverage/index.html
           node -e "const t=require('./coverage/coverage-summary.json').total; for (const k of ['statements','branches','functions','lines']) console.log('MSW handlers — ' + k + ': ' + t[k].covered + '/' + t[k].total + ' (' + t[k].pct + '%)')"
 
       - name: Start translation and application API mock
+        id: mock-api
+        if: always() && steps.install-dependencies.outcome == 'success'
         run: |
           node scripts/mock-api-server.mjs > /tmp/metarang-mock-api.log 2>&1 &
           for attempt in {1..30}; do
@@ -93,25 +119,28 @@ jobs:
 
       - name: Verify production build with mock environment
         id: build
+        if: always() && steps.mock-api.outcome == 'success'
         run: npm run build
 
       - name: Install Playwright Chromium
         id: playwright-install
+        if: always() && steps.install-dependencies.outcome == 'success'
         run: npx playwright install --with-deps chromium
 
       - name: Run untagged end-to-end tests
         id: test-e2e
+        if: always() && steps.build.outcome == 'success' && steps.playwright-install.outcome == 'success'
         run: npm run test:e2e:core
         continue-on-error: true
 
       - name: Run dedicated page UI tests
         id: test-ui
-        if: success()
+        if: always() && steps.build.outcome == 'success' && steps.playwright-install.outcome == 'success'
         run: npm run test:ui
 
       - name: Run dedicated contact form tests
         id: test-forms
-        if: success()
+        if: always() && steps.build.outcome == 'success' && steps.playwright-install.outcome == 'success'
         run: npm run test:forms
 
       - name: Run dedicated security tests
@@ -137,9 +166,27 @@ jobs:
         if: always() && steps.build-seo-translations.outcome == 'success'
         run: npm run test:seo
 
+      - name: Run dedicated JSON-LD and Schema.org validation
+        id: test-schema
+        if: always() && steps.build-seo-translations.outcome == 'success' && steps.playwright-install.outcome == 'success'
+        run: npm run test:schema:all
+
+      - name: Run schema-beacon Google rich-result checks
+        id: schema-beacon
+        if: always() && steps.test-schema.outcome != 'skipped' && hashFiles('schema-validation/schema-beacon-input/**/*.html') != ''
+        uses: MrLouisWright/schema-beacon@ead927fc9a180876b96b1bb626c87246c7eb2de7
+        with:
+          path: schema-validation/schema-beacon-input
+          fail-on: high
+          json: schema-validation/schema-beacon-report.json
+          job-summary: true
+
       - name: Write Phase 1 GitHub Actions summary
         if: always()
         env:
+          TYPEGEN_STATUS: ${{ steps.typegen.outcome || 'skipped' }}
+          TYPECHECK_STATUS: ${{ steps.typecheck.outcome || 'skipped' }}
+          LINT_STATUS: ${{ steps.lint.outcome || 'skipped' }}
           UNIT_STATUS: ${{ steps.test-unit.outcome || 'skipped' }}
           INTEGRATION_STATUS: ${{ steps.test-integration.outcome || 'skipped' }}
           COVERAGE_STATUS: ${{ steps.test-coverage.outcome || 'skipped' }}
@@ -148,13 +195,41 @@ jobs:
           UI_STATUS: ${{ steps.test-ui.outcome || 'skipped' }}
           FORMS_STATUS: ${{ steps.test-forms.outcome || 'skipped' }}
           SEO_STATUS: ${{ steps.test-seo.outcome || 'skipped' }}
+          SCHEMA_STATUS: ${{ steps.test-schema.outcome || 'skipped' }}
+          SCHEMA_BEACON_STATUS: ${{ steps.schema-beacon.outcome || 'skipped' }}
           SECURITY_STATUS: ${{ steps.test-security.outcome || 'skipped' }}
         run: node scripts/write-phase-1-summary.mjs
 
-      - name: Fail workflow if any test suite failed
+      - name: Fail workflow if any required quality gate failed or was skipped
         if: always()
+        env:
+          TYPEGEN_STATUS: ${{ steps.typegen.outcome }}
+          TYPECHECK_STATUS: ${{ steps.typecheck.outcome }}
+          LINT_STATUS: ${{ steps.lint.outcome }}
+          UNIT_STATUS: ${{ steps.test-unit.outcome }}
+          INTEGRATION_STATUS: ${{ steps.test-integration.outcome }}
+          COVERAGE_STATUS: ${{ steps.test-coverage.outcome }}
+          COVERAGE_VERIFY_STATUS: ${{ steps.verify-coverage.outcome }}
+          BUILD_STATUS: ${{ steps.build.outcome }}
+          PLAYWRIGHT_INSTALL_STATUS: ${{ steps.playwright-install.outcome }}
+          E2E_STATUS: ${{ steps.test-e2e.outcome }}
+          UI_STATUS: ${{ steps.test-ui.outcome }}
+          FORMS_STATUS: ${{ steps.test-forms.outcome }}
+          SECURITY_STATUS: ${{ steps.test-security.outcome }}
+          SEO_BUILD_STATUS: ${{ steps.build-seo-translations.outcome }}
+          SEO_STATUS: ${{ steps.test-seo.outcome }}
+          SCHEMA_STATUS: ${{ steps.test-schema.outcome }}
+          SCHEMA_BEACON_STATUS: ${{ steps.schema-beacon.outcome }}
         run: |
-          if [ "${{ steps.test-e2e.outcome }}" = "failure" ]; then exit 1; fi
+          failed=0
+          for gate in TYPEGEN_STATUS TYPECHECK_STATUS LINT_STATUS UNIT_STATUS INTEGRATION_STATUS COVERAGE_STATUS COVERAGE_VERIFY_STATUS BUILD_STATUS PLAYWRIGHT_INSTALL_STATUS E2E_STATUS UI_STATUS FORMS_STATUS SECURITY_STATUS SEO_BUILD_STATUS SEO_STATUS SCHEMA_STATUS SCHEMA_BEACON_STATUS; do
+            status="${!gate}"
+            if [ "$status" != "success" ]; then
+              echo "::error title=Required quality gate failed::$gate ended with '${status:-missing}'"
+              failed=1
+            fi
+          done
+          exit "$failed"
 
       - name: Upload code coverage report
         if: always()
@@ -174,5 +249,14 @@ jobs:
             playwright-report/
             test-results/
             phase-1-results/
+            schema-validation/
           if-no-files-found: ignore
           retention-days: 7
+
+  lighthouse:
+    name: Lighthouse Performance Tests
+    needs: test
+    # Run after the complete SEO and schema suites have finished, even when
+    # they report product failures, so Lighthouse diagnostics are still collected.
+    if: always() && needs.test.result != 'cancelled'
+    uses: ./.github/workflows/lighthouse-performance.yml

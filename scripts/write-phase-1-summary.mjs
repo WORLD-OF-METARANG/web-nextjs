@@ -4,6 +4,9 @@ const summaryPath = process.env.GITHUB_STEP_SUMMARY;
 if (!summaryPath) throw new Error("GITHUB_STEP_SUMMARY is not available.");
 
 const suites = [
+  ["Next.js type generation", process.env.TYPEGEN_STATUS],
+  ["TypeScript type check", process.env.TYPECHECK_STATUS],
+  ["ESLint", process.env.LINT_STATUS],
   ["Unit tests", process.env.UNIT_STATUS],
   ["Integration tests", process.env.INTEGRATION_STATUS],
   ["MSW coverage", process.env.COVERAGE_STATUS],
@@ -12,6 +15,8 @@ const suites = [
   ["UI tests", process.env.UI_STATUS],
   ["Contact form tests", process.env.FORMS_STATUS],
   ["SEO / Crawl", process.env.SEO_STATUS],
+  ["JSON-LD / Schema.org validation", process.env.SCHEMA_STATUS],
+  ["Google Rich Results (Schema Beacon)", process.env.SCHEMA_BEACON_STATUS],
   ["Security tests", process.env.SECURITY_STATUS],
 ];
 const normalize = (value) => value || "skipped";
