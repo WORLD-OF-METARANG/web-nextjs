@@ -24,7 +24,11 @@
     "test:crawl": "playwright test -c playwright.translation.config.ts tests/e2e/crawl.spec.ts",
     "test:ui": "playwright test --grep @ui",
     "test:forms": "playwright test --grep @forms",
-    "test:lighthouse": "node scripts/prepare-lighthouse-matrix.mjs && node scripts/run-lighthouse-ci.mjs"
+    "test:lighthouse": "node scripts/prepare-lighthouse-matrix.mjs && node scripts/run-lighthouse-ci.mjs",
+    "test:schema": "vitest run src/test/seo-metadata-audit.test.ts",
+    "test:schema:e2e": "playwright test -c playwright.translation.config.ts tests/e2e/schema.spec.ts",
+    "test:schema:offline": "node scripts/schemaorg-validation.mjs",
+    "test:schema:all": "npm run test:schema && npm run test:schema:e2e && npm run test:schema:offline"
   },
   "overrides": {
     "minimatch": "^11.0.8",
@@ -120,7 +124,9 @@
     "typescript": "^5.9.3",
     "vite": "6.4.5",
     "vitest": "4.1.12",
-    "webpack-bundle-analyzer": "^4.10.2"
+    "webpack-bundle-analyzer": "^4.10.2",
+    "@schemaorg-rs/wasm": "0.3.0",
+    "axe-core": "4.14.0"
   },
   "browserslist": {
     "production": [
