@@ -119,7 +119,7 @@ export function findDuplicateTitles(
   const owners = new Map<string, { locale: string; title: string; routes: string[] }>();
   for (const entry of entries) {
     const title = entry.title.trim().normalize("NFC");
-    const key = `${entry.locale.toLowerCase()}\u0000${title.toLocaleLowerCase(entry.locale)}`;
+    const key = `${entry.locale.toLowerCase()}\u0000${title.toLowerCase()}`;
     const existing = owners.get(key);
     if (existing) existing.routes.push(entry.route);
     else owners.set(key, { locale: entry.locale, title, routes: [entry.route] });
