@@ -1,6 +1,6 @@
 import http from "node:http";
 import { readFile, readdir } from "node:fs/promises";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
 const host = "127.0.0.1";
 const port = Number(process.env.MOCK_API_PORT || 9999);
@@ -8,11 +8,22 @@ const port = Number(process.env.MOCK_API_PORT || 9999);
 const languageCodePattern = /^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/;
 const rtlLanguageCodes = new Set(["ar", "fa", "he", "ps", "ur"]);
 const languageNames = { ar: "العربية", en: "English", fa: "فارسی", ru: "Русский", zh: "中文" };
-const dictionaryDirectory = join(process.cwd(), "public", "lang");
+const dictionaryDirectory = process.env.MOCK_DICTIONARY_DIR
+  ? resolve(process.env.MOCK_DICTIONARY_DIR)
+  : join(process.cwd(), "public", "lang");
 const localEnvContent = await readFile(join(process.cwd(), ".env.local"), "utf8").catch(() => "");
 const localLanguageSetting = localEnvContent.match(/^\s*MOCK_ACTIVE_LANGUAGES\s*=\s*(.*?)\s*$/m)?.[1];
 const configuredLanguageCodes = (process.env.MOCK_ACTIVE_LANGUAGES || localLanguageSetting || "fa,en,ar,ru,zh")
   .split(",").map((code) => code.trim()).filter((code) => languageCodePattern.test(code));
+let translationMetadata = null;
+if (process.env.MOCK_TRANSLATION_METADATA_FILE) {
+  const metadataContent = await readFile(resolve(process.env.MOCK_TRANSLATION_METADATA_FILE), "utf8");
+  const parsedMetadata = JSON.parse(metadataContent);
+  if (!Array.isArray(parsedMetadata)) {
+    throw new Error("MOCK_TRANSLATION_METADATA_FILE must contain an array of active language records.");
+  }
+  translationMetadata = parsedMetadata;
+}
 let dictionaryFileCodes = [];
 try {
   dictionaryFileCodes = (await readdir(dictionaryDirectory))
@@ -20,15 +31,22 @@ try {
     .map((file) => file.slice(0, -5))
     .filter((code) => languageCodePattern.test(code));
 } catch {
-  // Configured locales still work through the English dictionary fallback.
+  // Missing fixture directories are reported when the mock serves a dictionary.
 }
-const activeLanguageCodes = [...new Set([...configuredLanguageCodes, ...dictionaryFileCodes])];
-const translationLanguages = activeLanguageCodes.map((code) => ({
-  code,
-  direction: rtlLanguageCodes.has(code.split("-")[0].toLowerCase()) ? "rtl" : "ltr",
-  file_url: `http://${host}:${port}/lang/${code}.json`,
-  name: languageNames[code] || code,
-}));
+const activeLanguageCodes = translationMetadata
+  ? translationMetadata.map(({ code }) => code)
+  : [...new Set([...configuredLanguageCodes, ...dictionaryFileCodes])];
+const translationLanguages = translationMetadata
+  ? translationMetadata.map((language) => ({
+      ...language,
+      file_url: `http://${host}:${port}/lang/${language.code}.json`,
+    }))
+  : activeLanguageCodes.map((code) => ({
+      code,
+      direction: rtlLanguageCodes.has(code.split("-")[0].toLowerCase()) ? "rtl" : "ltr",
+      file_url: `http://${host}:${port}/lang/${code}.json`,
+      name: languageNames[code] || code,
+    }));
 
 const englishDictionaryPath = join(dictionaryDirectory, "en.json");
 async function readLanguageDictionary(code) {
@@ -36,6 +54,8 @@ async function readLanguageDictionary(code) {
     return await readFile(join(dictionaryDirectory, `${code}.json`), "utf8");
   } catch (error) {
     if (error?.code !== "ENOENT") throw error;
+    // A CI snapshot must never silently replace a missing locale with English.
+    if (process.env.MOCK_DICTIONARY_DIR) throw error;
     return readFile(englishDictionaryPath, "utf8");
   }
 }

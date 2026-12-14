@@ -83,9 +83,13 @@ jobs:
           test -s coverage/index.html
           node -e "const t=require('./coverage/coverage-summary.json').total; for (const k of ['statements','branches','functions','lines']) console.log('MSW handlers — ' + k + ': ' + t[k].covered + '/' + t[k].total + ' (' + t[k].pct + '%)')"
 
+      - name: Snapshot active production translations for isolated tests
+        id: prepare-translations
+        run: node scripts/prepare-ci-translations.mjs
+
       - name: Start translation and application API mock
         run: |
-          MOCK_ACTIVE_LANGUAGES="$SCHEMA_EXPECTED_ACTIVE_LOCALES" node scripts/mock-api-server.mjs > /tmp/metarang-mock-api.log 2>&1 &
+          node scripts/mock-api-server.mjs > /tmp/metarang-mock-api.log 2>&1 &
           for attempt in {1..30}; do
             if curl --fail --silent http://127.0.0.1:9999/health > /dev/null; then
               echo "Mock API is ready."
@@ -142,15 +146,11 @@ jobs:
         if: always() && steps.build.outcome == 'success' && steps.playwright-install.outcome == 'success'
         run: npm run test:security
 
-      - name: Build SEO app with production translations and mocked application APIs
+      - name: Build SEO app with snapshot-backed local translations and mocked application APIs
         id: build-seo-translations
-        # Locale dictionaries are consumed during Next.js prerendering. Build
-        # this dedicated SEO artifact with the real Admin translation API,
-        # while NEXT_PUBLIC_API_BASE_URL and all other application APIs remain
-        # pointed at the local mock server from the job-level environment.
+        # Active locale metadata and dictionaries are fetched once by the
+        # preparation step, then served locally for deterministic SSR and crawl.
         if: always() && steps.build.outcome == 'success' && steps.playwright-install.outcome == 'success'
-        env:
-          TRANSLATION_ADMIN_API_BASE_URL: https://admin.metarang.com
         run: npm run build
 
       - name: Run dedicated SEO tests

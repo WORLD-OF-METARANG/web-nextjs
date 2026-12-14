@@ -8,7 +8,7 @@ import {
 } from "../../src/schemas/json-ld/registry";
 import routeManifest from "../../src/schemas/json-ld/index.manifest.json";
 
-const translationAdminApiURL = (process.env.PLAYWRIGHT_TRANSLATION_API_URL || "https://admin.metarang.com").replace(/\/$/, "");
+const translationAdminApiURL = (process.env.PLAYWRIGHT_TRANSLATION_API_URL || process.env.TRANSLATION_ADMIN_API_BASE_URL || "https://admin.metarang.com").replace(/\/$/, "");
 
 /**
  * Static public routes discovered from page.tsx files under src/app/[lang].

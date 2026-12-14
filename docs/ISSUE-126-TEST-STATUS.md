@@ -123,13 +123,11 @@ The findings repeat across locales. The affected selectors and axe failure summa
 
 ## 4. Translation and environment reliability
 
-The latest artifact reports seven active locales: `ar, zh, en, ja, fa, ru, tr`. All seven production translation dictionary URLs returned valid JSON in the crawl's dictionary preflight.
+The latest artifact reports seven active locales: `ar, zh, en, ja, fa, ru, tr`. All seven production translation dictionary URLs returned valid JSON in the crawl's dictionary preflight, but the build log also recorded intermittent timeouts against the external translation API and a locale dictionary URL.
 
-However, the workflow's SEO-specific build explicitly sets `TRANSLATION_ADMIN_API_BASE_URL=https://admin.metarang.com`, and the build log records timeout/retry failures against the production translation API and a locale dictionary URL. The successful crawl preflight does not erase this observed intermittent dependency.
+A test-only snapshot path has now been added: `scripts/prepare-ci-translations.mjs` fetches the active locale metadata and dictionaries once, validates the exact locale matrix against `SCHEMA_EXPECTED_ACTIVE_LOCALES`, rejects missing/invalid dictionaries and English-identical non-English dictionaries, and exports local mock settings to subsequent CI steps. The mock server can serve those snapshot files and metadata; with the snapshot directory configured, it refuses to fall back to English. The SEO build and Playwright crawl now use the local mock URLs rather than repeatedly contacting the production Admin API.
 
-The mock server's source currently contains only checked-in `public/lang/en.json` and `public/lang/fa.json`; for configured locales without a local dictionary, it falls back to English. Therefore, switching the SEO suite blindly to the mock would risk validating fabricated locale coverage or silently accepting English fallback. Do not remove locales or weaken the dictionary-identity check to make CI green.
-
-**Required follow-up:** design a deterministic translation test fixture strategy that preserves the seven-locale coverage contract and proves locale-specific dictionary identity. Until valid locale fixtures exist, clearly classify external translation availability as an environment dependency rather than masking it.
+The first CI run after this change must verify the snapshot preparation, local SSR translation fetches, and all seven locale crawls. If the single snapshot operation cannot reach the Admin API, the job should fail early with a clear environment-preparation error; it must not silently reduce the locale matrix or substitute English.
 
 ## 5. Confirmed test/CI implementation gaps
 
