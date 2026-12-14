@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "source": "tests/fixtures/seo-route-inventory.json",
+  "lighthouseLocales": [
+    "fa",
+    "en"
+  ],
+  "deviceProfiles": [
+    "mobile",
+    "desktop"
+  ],
+  "routes": [
+    {
+      "path": "/",
+      "type": "static",
+      "pattern": "/",
+      "lighthouse": true
+    },
+    {
+      "path": "/about",
+      "type": "static",
+      "pattern": "/about",
+      "lighthouse": true
+    },
+    {
+      "path": "/articles",
+      "type": "static",
+      "pattern": "/articles",
+      "lighthouse": true
+    },
+    {
+      "path": "/articles/categories",
+      "type": "static",
+      "pattern": "/articles/categories",
+      "lighthouse": true
+    },
+    {
+      "path": "/calendar",
+      "type": "static",
+      "pattern": "/calendar",
+      "lighthouse": true
+    },
+    {
+      "path": "/citizens",
+      "type": "static",
+      "pattern": "/citizens",
+      "lighthouse": true
+    },
+    {
+      "path": "/contact",
+      "type": "static",
+      "pattern": "/contact",
+      "lighthouse": true
+    },
+    {
+      "path": "/education",
+      "type": "static",
+      "pattern": "/education",
+      "lighthouse": true
+    },
+    {
+      "path": "/education/category",
+      "type": "static",
+      "pattern": "/education/category",
+      "lighthouse": true
+    },
+    {
+      "path": "/enamad",
+      "type": "static",
+      "pattern": "/enamad",
+      "lighthouse": true
+    },
+    {
+      "path": "/levels/citizen",
+      "type": "static",
+      "pattern": "/levels/citizen",
+      "lighthouse": true
+    },
+    {
+      "path": "/news",
+      "type": "static",
+      "pattern": "/news",
+      "lighthouse": true
+    },
+    {
+      "path": "/news/categories",
+      "type": "static",
+      "pattern": "/news/categories",
+      "lighthouse": true
+    },
+    {
+      "path": "/rand-id/hm",
+      "type": "static",
+      "pattern": "/rand-id/hm",
+      "lighthouse": true
+    },
+    {
+      "path": "/whitepaper",
+      "type": "static",
+      "pattern": "/whitepaper",
+      "lighthouse": true
+    },
+    {
+      "path": "/articles/categories/general",
+      "type": "dynamic",
+      "pattern": "/articles/categories/[category]",
+      "lighthouse": true
+    },
+    {
+      "path": "/articles/categories/general/sample-article",
+      "type": "dynamic",
+      "pattern": "/articles/categories/[category]/[slug]",
+      "lighthouse": true
+    },
+    {
+      "path": "/calendar/1",
+      "type": "dynamic",
+      "pattern": "/calendar/[id]",
+      "lighthouse": true
+    },
+    {
+      "path": "/citizens/hm-2000001",
+      "type": "dynamic",
+      "pattern": "/citizens/[id]",
+      "lighthouse": true
+    },
+    {
+      "path": "/citizens/hm-2000001/buildings",
+      "type": "dynamic",
+      "pattern": "/citizens/[id]/buildings",
+      "lighthouse": true
+    },
+    {
+      "path": "/citizens/hm-2000001/referral",
+      "type": "dynamic",
+      "pattern": "/citizens/[id]/referral",
+      "lighthouse": true
+    },
+    {
+      "path": "/citizens/hm-2000001/summary",
+      "type": "dynamic",
+      "pattern": "/citizens/[id]/summary",
+      "lighthouse": true
+    },
+    {
+      "path": "/citizens/hm-2000001/wallet",
+      "type": "dynamic",
+      "pattern": "/citizens/[id]/wallet",
+      "lighthouse": true
+    },
+    {
+      "path": "/education/category/general",
+      "type": "dynamic",
+      "pattern": "/education/category/[category]",
+      "lighthouse": true
+    },
+    {
+      "path": "/education/category/general/basics",
+      "type": "dynamic",
+      "pattern": "/education/category/[category]/[subcategory]",
+      "lighthouse": true
+    },
+    {
+      "path": "/education/category/general/basics/1",
+      "type": "dynamic",
+      "pattern": "/education/category/[category]/[subcategory]/[videoId]",
+      "lighthouse": true
+    },
+    {
+      "path": "/levels/citizen/citizen-baguette/general-info",
+      "type": "dynamic",
+      "pattern": "/levels/citizen/[levelName]/[tabs]",
+      "lighthouse": true
+    },
+    {
+      "path": "/levels/citizen/reporter-baguette/general-info",
+      "type": "dynamic",
+      "pattern": "/levels/citizen/[levelName]/[tabs]",
+      "lighthouse": true
+    },
+    {
+      "path": "/levels/citizen/participation-baguette/general-info",
+      "type": "dynamic",
+      "pattern": "/levels/citizen/[levelName]/[tabs]",
+      "lighthouse": true
+    },
+    {
+      "path": "/levels/citizen/developer-baguette/general-info",
+      "type": "dynamic",
+      "pattern": "/levels/citizen/[levelName]/[tabs]",
+      "lighthouse": true
+    },
+    {
+      "path": "/levels/citizen/inspector-baguette/general-info",
+      "type": "dynamic",
+      "pattern": "/levels/citizen/[levelName]/[tabs]",
+      "lighthouse": true
+    },
+    {
+      "path": "/levels/citizen/businessman-baguette/general-info",
+      "type": "dynamic",
+      "pattern": "/levels/citizen/[levelName]/[tabs]",
+      "lighthouse": true
+    },
+    {
+      "path": "/levels/citizen/lawyer-baguette/general-info",
+      "type": "dynamic",
+      "pattern": "/levels/citizen/[levelName]/[tabs]",
+      "lighthouse": true
+    },
+    {
+      "path": "/levels/citizen/city-council-baguette/general-info",
+      "type": "dynamic",
+      "pattern": "/levels/citizen/[levelName]/[tabs]",
+      "lighthouse": true
+    },
+    {
+      "path": "/levels/citizen/the-mayor-baguette/general-info",
+      "type": "dynamic",
+      "pattern": "/levels/citizen/[levelName]/[tabs]",
+      "lighthouse": true
+    },
+    {
+      "path": "/levels/citizen/governor-baguette/general-info",
+      "type": "dynamic",
+      "pattern": "/levels/citizen/[levelName]/[tabs]",
+      "lighthouse": true
+    },
+    {
+      "path": "/levels/citizen/minister-baguette/general-info",
+      "type": "dynamic",
+      "pattern": "/levels/citizen/[levelName]/[tabs]",
+      "lighthouse": true
+    },
+    {
+      "path": "/levels/citizen/judge-baguette/general-info",
+      "type": "dynamic",
+      "pattern": "/levels/citizen/[levelName]/[tabs]",
+      "lighthouse": true
+    },
+    {
+      "path": "/levels/citizen/legislator-baguette/general-info",
+      "type": "dynamic",
+      "pattern": "/levels/citizen/[levelName]/[tabs]",
+      "lighthouse": true
+    },
+    {
+      "path": "/levels/citizen/citizen-baguette/licenses",
+      "type": "dynamic",
+      "pattern": "/levels/citizen/[levelName]/[tabs]",
+      "lighthouse": true
+    },
+    {
+      "path": "/levels/citizen/citizen-baguette/gem",
+      "type": "dynamic",
+      "pattern": "/levels/citizen/[levelName]/[tabs]",
+      "lighthouse": true
+    },
+    {
+      "path": "/levels/citizen/citizen-baguette/gift",
+      "type": "dynamic",
+      "pattern": "/levels/citizen/[levelName]/[tabs]",
+      "lighthouse": true
+    },
+    {
+      "path": "/levels/citizen/citizen-baguette/prize",
+      "type": "dynamic",
+      "pattern": "/levels/citizen/[levelName]/[tabs]",
+      "lighthouse": true
+    },
+    {
+      "path": "/news/categories/general",
+      "type": "dynamic",
+      "pattern": "/news/categories/[category]",
+      "lighthouse": true
+    },
+    {
+      "path": "/news/categories/general/sample-news",
+      "type": "dynamic",
+      "pattern": "/news/categories/[category]/[slug]",
+      "lighthouse": true
+    },
+    {
+      "path": "/versions",
+      "type": "dynamic",
+      "pattern": "/versions/[[...versions]]",
+      "lighthouse": true
+    },
+    {
+      "path": "/versions/1.0",
+      "type": "dynamic",
+      "pattern": "/versions/[[...versions]]",
+      "lighthouse": true
+    }
+  ]
+}
