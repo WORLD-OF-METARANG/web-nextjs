@@ -439,33 +439,117 @@ test.describe("public static route browser crawl @seo", () => {
         let currentStage: CrawlFailure["stage"] = "page-crawl";
 
         let streamingParentNodeErrors = 0;
+        const hydrationErrors: string[] = [];
+        const metadataProbeRoutes = new Set([
+          "/en/education",
+          "/tr",
+          "/en/whitepaper",
+          "/ja/enamad",
+          "/ru/news/categories",
+          "/tr/calendar",
+          "/tr/education/category",
+          "/tr/news/categories",
+        ]);
+        const isMetadataProbeRoute = metadataProbeRoutes.has(routeUrl);
         const onPageError = (error: Error) => {
           const message = error.message || String(error);
           const stack = error.stack || message;
 
           // Retry only React Fizz's known transient streaming-segment signature.
-          // Other parentNode errors and all unrelated JS errors remain fatal.
+          // Keep the error visible: it may explain a post-hydration head mutation.
           if (
             /Cannot read properties of null \(reading ['"]parentNode['"]\)/i.test(message) &&
             /\$RS(?:\s|\(|@)/.test(stack)
           ) {
             streamingParentNodeErrors += 1;
+            if (isMetadataProbeRoute) {
+              console.error(`[metadata-react-fizz-error] ${routeUrl}`, stack);
+            }
             return;
           }
 
-          // React #418 remains separately non-blocking for this crawl.
-          if (/Minified React error #418(?:;|$)/.test(message)) return;
+          // React #418 was previously swallowed. Record it for correlation with
+          // metadata duplication while preserving the existing non-blocking policy.
+          if (/Minified React error #418(?:;|$)/.test(message)) {
+            hydrationErrors.push(stack);
+            console.error(`[metadata-react-hydration-error] ${routeUrl}`, stack);
+            return;
+          }
 
           // Preserve the browser stack so locale-specific runtime failures can be traced to the owning chunk/component.
           jsErrors.push(stack);
         };
         page.on("pageerror", onPageError);
+        if (isMetadataProbeRoute) {
+          page.on("console", (message) => {
+            if (message.type() === "error") {
+              console.error(`[metadata-browser-console-error] ${routeUrl}`, message.text());
+            }
+          });
+          // Trace who inserts or replaces metadata nodes in <head>. This is
+          // diagnostic-only and does not change application DOM or metadata.
+          await page.addInitScript(() => {
+            const trace: Array<Record<string, unknown>> = [];
+            Object.defineProperty(window, "__metadataHeadTrace", {
+              configurable: false,
+              enumerable: false,
+              value: trace,
+            });
+            const isMetadataNode = (node: unknown) =>
+              node instanceof Element &&
+              (node.matches('link[rel="alternate"][hreflang]') ||
+                node.matches('meta[property^="og:"], meta[name="description"], meta[name^="twitter:"]'));
+            for (const method of ["appendChild", "insertBefore", "replaceChild"] as const) {
+              const original = Node.prototype[method];
+              Node.prototype[method] = function (...args: never[]) {
+                const node = args[0] as unknown as Node;
+                if (this.nodeName === "HEAD" || isMetadataNode(node)) {
+                  trace.push({
+                    method,
+                    target: this.nodeName,
+                    node: node instanceof Element ? node.outerHTML : node.nodeName,
+                    readyState: document.readyState,
+                    time: performance.now(),
+                    stack: new Error().stack,
+                  });
+                }
+                return original.apply(this, args);
+              } as typeof original;
+            }
+            const observer = new MutationObserver((records) => {
+              for (const record of records) {
+                if (record.target === document.head || record.target.parentNode === document.head) {
+                  for (const node of Array.from(record.addedNodes)) {
+                    if (isMetadataNode(node)) {
+                      trace.push({
+                        method: "mutation-observer",
+                        node: (node as Element).outerHTML,
+                        readyState: document.readyState,
+                        time: performance.now(),
+                      });
+                    }
+                  }
+                }
+              }
+            });
+            observer.observe(document, { childList: true, subtree: true });
+          });
+        }
 
         try {
           let response = await page.goto(routeUrl, {
             waitUntil: "domcontentloaded",
             timeout: 45_000,
           });
+
+          if (isMetadataProbeRoute) {
+            const initialHead = await page.locator("head").evaluate((head) => ({
+              readyState: document.readyState,
+              hreflangCount: head.querySelectorAll('link[rel="alternate"][hreflang]').length,
+              openGraphCount: head.querySelectorAll('meta[property^="og:"]').length,
+            }));
+            console.log(`[metadata-head-stage] ${routeUrl} after-domcontentloaded`, JSON.stringify(initialHead));
+          }
 
           // Let React's streamed segments settle. If the exact transient $RS
           // parentNode signature occurred, reload this URL once before checks.
@@ -491,17 +575,14 @@ test.describe("public static route browser crawl @seo", () => {
           // browser's parsed DOM for one stable static route. This determines
           // whether duplicate metadata is emitted by the server or introduced
           // during browser parsing/hydration. Keep this probe read-only.
-          const metadataProbeRoutes = new Set([
-            "/en/education",
-            "/tr",
-            "/en/whitepaper",
-            "/ja/enamad",
-            "/ru/news/categories",
-            "/tr/calendar",
-            "/tr/education/category",
-            "/tr/news/categories",
-          ]);
-          if (metadataProbeRoutes.has(routeUrl)) {
+          if (isMetadataProbeRoute) {
+            const headTrace = await page.evaluate(() => ({
+              trace: (window as Window & { __metadataHeadTrace?: Array<Record<string, unknown>> }).__metadataHeadTrace ?? [],
+              readyState: document.readyState,
+              hreflangCount: document.head.querySelectorAll('link[rel="alternate"][hreflang]').length,
+              openGraphCount: document.head.querySelectorAll('meta[property^="og:"]').length,
+            }));
+            console.log(`[metadata-head-mutations] ${routeUrl}`, JSON.stringify(headTrace));
             const rawHtml = await response!.text();
             const rawHead = rawHtml.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] || "";
             const rawHeadLinks = rawHead.match(/<link\b[^>]*>/gi) || [];
