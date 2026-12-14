@@ -1,12 +1,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import routeInventory from "../fixtures/seo-route-inventory.json";
 import { auditSeoDocument, findDuplicateTitles } from "../../src/test/seo-metadata-audit";
 
 const translationAdminApiURL = (process.env.PLAYWRIGHT_TRANSLATION_API_URL || "https://admin.metarang.com").replace(/\/$/, "");
 
 /**
- * Static public routes discovered from page.tsx files under src/app/[lang].
- * Dynamic-segment routes are listed separately with fixture-backed parameters.
+ * Test-only route inventory shared by the locale crawl and Lighthouse matrix.
  */
 type PublicRoute = {
   path: string;
@@ -176,6 +176,7 @@ test.describe("public static route browser crawl @seo", () => {
       routeType: "static" | "dynamic";
       title: string;
     }> = [];
+    const crawledTitles: Array<{ locale: string; route: string; title: string }> = [];
     const pageResults: CrawlPageResult[] = [];
     const dictionaryChecks: Array<{ locale: string; url: string; ok: boolean; reason?: string }> = [];
     const dictionaryContentByLocale = new Map<string, string>();
@@ -384,6 +385,7 @@ test.describe("public static route browser crawl @seo", () => {
             )
             .not.toBe("");
           pageResult.title = title;
+          crawledTitles.push({ locale: language.code, route: routePath, title });
           const titleCount = await page.locator("head > title").count();
           const descriptionLocator = page.locator('meta[name="description"]');
           const descriptionCount = await descriptionLocator.count();
@@ -454,9 +456,7 @@ test.describe("public static route browser crawl @seo", () => {
 
     await context.close();
 
-    const duplicateTitles = findDuplicateTitles(
-      checked.map(({ locale, route, title }) => ({ locale, route, title })),
-    );
+    const duplicateTitles = findDuplicateTitles(crawledTitles);
     for (const duplicate of duplicateTitles) {
       const reason = 'Duplicate document title "' + duplicate.title + '" in locale "' + duplicate.locale + '" across routes: ' + duplicate.routes.join(", ") + ".";
       failures.push({
@@ -472,6 +472,8 @@ test.describe("public static route browser crawl @seo", () => {
           result.outcome = "failed";
           result.reason = reason;
         }
+        const checkedIndex = checked.findIndex((item) => item.locale === duplicate.locale && item.route === route);
+        if (checkedIndex >= 0) checked.splice(checkedIndex, 1);
       }
     }
 
