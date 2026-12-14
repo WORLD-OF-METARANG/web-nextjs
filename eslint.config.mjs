@@ -6,7 +6,7 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    files: ["next.config.js", ".lighthouserc.cjs"],
+    files: ["next.config.js", "tailwind.config.js", ".lighthouserc.cjs"],
     rules: { "@typescript-eslint/no-require-imports": "off" },
   },
   globalIgnores([

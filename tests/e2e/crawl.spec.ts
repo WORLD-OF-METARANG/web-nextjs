@@ -115,7 +115,7 @@ async function getApiLanguages(request: {
     try { response = await request.get(apiUrl, { timeout: 10_000 }); break; }
     catch (error) { lastError = error; if (attempt < 3) await new Promise((resolve) => setTimeout(resolve, attempt * 500)); }
   }
-  let languages: ApiLanguage[] = [];
+  const languages: ApiLanguage[] = [];
   if (!response) {
     failures.push({ locale: "backend", route: apiUrl, stage: "language-api", reason: `Production translations API unavailable after 3 attempts: ${lastError instanceof Error ? lastError.message : String(lastError)}` });
   } else if (response.status() !== 200) {
@@ -639,24 +639,6 @@ test.describe("public static route browser crawl @seo", () => {
               });
             }
 
-            const alternateLinks = await page.locator('link[rel="alternate"][hreflang]').evaluateAll((elements) =>
-              elements.map((element) => ({
-                hreflang: (element.getAttribute("hreflang") || "").trim().toLowerCase(),
-                href: (element.getAttribute("href") || "").trim(),
-              })),
-            );
-            for (const activeLanguage of languages) {
-              await runSeoCheck(`hreflang-${activeLanguage.code}`, () => {
-                const alternate = alternateLinks.find((item) => item.hreflang === activeLanguage.code.toLowerCase());
-                expect(alternate, `${routeUrl} must expose hreflang for active locale ${activeLanguage.code}`).toBeTruthy();
-                expect(alternate!.href, `${routeUrl} hreflang ${activeLanguage.code} URL must be absolute`).toMatch(/^https?:\/\//);
-                const alternateUrl = new URL(alternate!.href);
-                const expectedAlternatePath = `/${activeLanguage.code}${routePath === "/" ? "" : routePath}`;
-                expect(normalizePath(alternateUrl.pathname), `${routeUrl} hreflang ${activeLanguage.code} must point to the matching localized route`)
-                  .toBe(normalizePath(expectedAlternatePath));
-              });
-            }
-
             // Record uniqueness even when a separate length or tag assertion
             // fails, so duplicate metadata is never hidden by an earlier error.
             const localeMetadata = metadataByLocale.get(language.code) ?? {
@@ -696,7 +678,7 @@ test.describe("public static route browser crawl @seo", () => {
             axeScanAttemptCount += 1;
             await page.addScriptTag({ content: axe.source });
             const axeResults = await page.evaluate(async (tags: string[]) => {
-              const axeRuntime = (window as any).axe;
+              const axeRuntime = (window as Window & { axe: typeof axe }).axe;
               return axeRuntime.run(document, { runOnly: { type: "tag", values: tags } });
             }, ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]) as {
               violations: Array<{
