@@ -23,7 +23,8 @@
     "test:e2e:install": "playwright install chromium",
     "test:crawl": "playwright test -c playwright.translation.config.ts tests/e2e/crawl.spec.ts",
     "test:ui": "playwright test --grep @ui",
-    "test:forms": "playwright test --grep @forms"
+    "test:forms": "playwright test --grep @forms",
+    "test:lighthouse": "node scripts/prepare-lighthouse-matrix.mjs && node scripts/run-lighthouse-ci.mjs"
   },
   "overrides": {
     "minimatch": "^11.0.8",
