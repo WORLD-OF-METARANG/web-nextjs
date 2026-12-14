@@ -53,9 +53,14 @@ jobs:
         id: install-dependencies
         run: npm ci
 
+      - name: Generate Next.js TypeScript declarations
+        id: typegen
+        if: always() && steps.install-dependencies.outcome == 'success'
+        run: npx next typegen
+
       - name: Run TypeScript type check
         id: typecheck
-        if: always() && steps.install-dependencies.outcome == 'success'
+        if: always() && steps.typegen.outcome == 'success'
         run: npx tsc --noEmit
 
       - name: Run ESLint
@@ -179,6 +184,7 @@ jobs:
       - name: Write Phase 1 GitHub Actions summary
         if: always()
         env:
+          TYPEGEN_STATUS: ${{ steps.typegen.outcome || 'skipped' }}
           TYPECHECK_STATUS: ${{ steps.typecheck.outcome || 'skipped' }}
           LINT_STATUS: ${{ steps.lint.outcome || 'skipped' }}
           UNIT_STATUS: ${{ steps.test-unit.outcome || 'skipped' }}
@@ -197,6 +203,7 @@ jobs:
       - name: Fail workflow if any required quality gate failed or was skipped
         if: always()
         env:
+          TYPEGEN_STATUS: ${{ steps.typegen.outcome }}
           TYPECHECK_STATUS: ${{ steps.typecheck.outcome }}
           LINT_STATUS: ${{ steps.lint.outcome }}
           UNIT_STATUS: ${{ steps.test-unit.outcome }}
@@ -215,7 +222,7 @@ jobs:
           SCHEMA_BEACON_STATUS: ${{ steps.schema-beacon.outcome }}
         run: |
           failed=0
-          for gate in TYPECHECK_STATUS LINT_STATUS UNIT_STATUS INTEGRATION_STATUS COVERAGE_STATUS COVERAGE_VERIFY_STATUS BUILD_STATUS PLAYWRIGHT_INSTALL_STATUS E2E_STATUS UI_STATUS FORMS_STATUS SECURITY_STATUS SEO_BUILD_STATUS SEO_STATUS SCHEMA_STATUS SCHEMA_BEACON_STATUS; do
+          for gate in TYPEGEN_STATUS TYPECHECK_STATUS LINT_STATUS UNIT_STATUS INTEGRATION_STATUS COVERAGE_STATUS COVERAGE_VERIFY_STATUS BUILD_STATUS PLAYWRIGHT_INSTALL_STATUS E2E_STATUS UI_STATUS FORMS_STATUS SECURITY_STATUS SEO_BUILD_STATUS SEO_STATUS SCHEMA_STATUS SCHEMA_BEACON_STATUS; do
             status="${!gate}"
             if [ "$status" != "success" ]; then
               echo "::error title=Required quality gate failed::$gate ended with '${status:-missing}'"
