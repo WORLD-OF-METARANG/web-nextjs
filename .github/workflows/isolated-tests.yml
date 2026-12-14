@@ -267,6 +267,17 @@ jobs:
             fi
           done
 
+      - name: Upload ESLint findings report
+        if: always() && hashFiles('.tmp/eslint-report.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: eslint-findings-report
+          path: |
+            .tmp/eslint-report.json
+            .tmp/eslint-summary.md
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Upload code coverage report
         if: always()
         uses: actions/upload-artifact@v4
