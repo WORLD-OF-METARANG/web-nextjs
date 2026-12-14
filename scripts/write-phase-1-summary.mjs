@@ -32,9 +32,14 @@ const statusLabel = (value) => ({
   cancelled: "⏹ لغو شد",
   skipped: "⚪ اجرا نشد",
 }[normalize(value)] || normalize(value));
-const failures = suites.filter(([, status]) => normalize(status) === "failure").length;
+const failures = suites.filter(([, status]) => ["failure", "cancelled"].includes(normalize(status))).length;
 const skipped = suites.filter(([, status]) => normalize(status) === "skipped").length;
-const overall = failures > 0 ? "❌ ناموفق" : skipped > 0 ? "⚠️ ناقص (برخی مراحل اجرا نشد)" : "✅ موفق";
+const unknown = suites.filter(([, status]) => !["success", "failure", "cancelled", "skipped"].includes(normalize(status))).length;
+const overall = failures > 0
+  ? "❌ ناموفق"
+  : skipped > 0 || unknown > 0
+    ? "⚠️ ناقص (برخی مراحل اجرا نشد یا وضعیت نامشخص بود)"
+    : "✅ موفق";
 
 let coverage = null;
 if (existsSync("coverage/coverage-summary.json")) {
