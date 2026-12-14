@@ -72,6 +72,7 @@ const dynamicPublicRoutes = [
   "/versions/1.0",
 ] as const;
 
+// Diagnostic A/B: compare React hydration with the locale-level beforeInteractive script removed.
 // Keep this investigation strictly scoped to static routes. Dynamic route
 // hreflang validation is deferred until the static implementation is stable.
 const publicRoutes = staticPublicRoutes.map((path) => ({
