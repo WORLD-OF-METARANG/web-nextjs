@@ -209,7 +209,7 @@ test.describe("public static route browser crawl @seo", () => {
           locale: requiredLocale,
           route: "required-languages",
           stage: "language-api",
-          reason: `Issue #125 requires the ${requiredLocale} language to be included in the crawl.`,
+          reason: `Issue #126 requires the ${requiredLocale} language to be included in the crawl.`,
         });
       }
     }
@@ -220,7 +220,7 @@ test.describe("public static route browser crawl @seo", () => {
         locale: "all",
         route: "crawl-coverage",
         stage: "language-api",
-        reason: `Issue #125 requires more than 60 distinct URLs; discovered ${expectedPageCount} from ${languages.length} unique active language(s) and ${uniqueRouteCount} unique routes.`,
+        reason: `Issue #126 requires more than 60 distinct URLs; discovered ${expectedPageCount} from ${languages.length} unique active language(s) and ${uniqueRouteCount} unique routes.`,
       });
     }
     const allowedTranslationFiles = new Set(
