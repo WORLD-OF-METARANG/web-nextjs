@@ -18,7 +18,7 @@ For isolated local setup, copy `.env.example` to `.env.local`. Keep real product
 | `npm run test:unit:watch` | Run Vitest in watch mode |
 | `npm run test:integration` | Run Vitest tests under `src/app`, `src/components`, and `src/test` (API route tests, utility integration tests, MSW API contracts, and available RTL tests) |
 | `npm run test:e2e` | Run Playwright browser tests |
-| `npm run test:seo` | Run tests tagged `@seo`, including the locale-aware route crawl |
+| `npm run test:seo` | Run tests tagged `@seo`, including the locale-aware route crawl; Title must be present and no longer than 70 Unicode code points, and meta description must be present and no longer than 160 Unicode code points (there is no minimum-length gate) |
 | `npm run test:crawl` | Run the translation-aware public route crawl directly |
 | `npm run test:security` | Run tests tagged `@security` |
 | `npm run test:e2e:ui` | Open the Playwright UI runner |

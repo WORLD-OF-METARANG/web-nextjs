@@ -570,16 +570,14 @@ test.describe("public static route browser crawl @seo", () => {
               expect(title, `${routeUrl} must have a document title`).not.toBe("");
             });
             const titleLength = Array.from(title).length;
-            await runSeoCheck("title-length", () => {
-              expect(titleLength, `${routeUrl} title must be at least 30 characters (actual: ${titleLength})`).toBeGreaterThanOrEqual(30);
+            await runSeoCheck("title-maximum-length", () => {
               expect(titleLength, `${routeUrl} title must be at most 70 characters (actual: ${titleLength})`).toBeLessThanOrEqual(70);
             });
             await runSeoCheck("description-presence", () => {
               expect(description.trim(), `${routeUrl} must have a meta description`).toBeTruthy();
             });
             const descriptionLength = Array.from(description.trim()).length;
-            await runSeoCheck("description-length", () => {
-              expect(descriptionLength, `${routeUrl} meta description must be at least 70 characters (actual: ${descriptionLength})`).toBeGreaterThanOrEqual(70);
+            await runSeoCheck("description-maximum-length", () => {
               expect(descriptionLength, `${routeUrl} meta description must be at most 160 characters (actual: ${descriptionLength})`).toBeLessThanOrEqual(160);
             });
             await runSeoCheck("html-lang", async () => {

@@ -181,7 +181,44 @@ jobs:
       - name: Fail workflow if any test suite failed
         if: always()
         run: |
-          if [ "${{ steps.test-e2e.outcome }}" = "failure" ] || [ "${{ steps.test-schema.outcome }}" = "failure" ] || [ "${{ steps.schema-beacon.outcome }}" = "failure" ]; then exit 1; fi
+          required_steps=(
+            test-unit
+            test-integration
+            test-coverage
+            build
+            playwright-install
+            test-e2e
+            test-ui
+            test-forms
+            test-security
+            build-seo-translations
+            test-seo
+            test-schema
+            schema-beacon
+          )
+
+          for step in "${required_steps[@]}"; do
+            case "$step" in
+              test-unit) outcome="${{ steps.test-unit.outcome || 'skipped' }}" ;;
+              test-integration) outcome="${{ steps.test-integration.outcome || 'skipped' }}" ;;
+              test-coverage) outcome="${{ steps.test-coverage.outcome || 'skipped' }}" ;;
+              build) outcome="${{ steps.build.outcome || 'skipped' }}" ;;
+              playwright-install) outcome="${{ steps.playwright-install.outcome || 'skipped' }}" ;;
+              test-e2e) outcome="${{ steps.test-e2e.outcome || 'skipped' }}" ;;
+              test-ui) outcome="${{ steps.test-ui.outcome || 'skipped' }}" ;;
+              test-forms) outcome="${{ steps.test-forms.outcome || 'skipped' }}" ;;
+              test-security) outcome="${{ steps.test-security.outcome || 'skipped' }}" ;;
+              build-seo-translations) outcome="${{ steps.build-seo-translations.outcome || 'skipped' }}" ;;
+              test-seo) outcome="${{ steps.test-seo.outcome || 'skipped' }}" ;;
+              test-schema) outcome="${{ steps.test-schema.outcome || 'skipped' }}" ;;
+              schema-beacon) outcome="${{ steps.schema-beacon.outcome || 'skipped' }}" ;;
+            esac
+            echo "Required suite $step: $outcome"
+            if [ "$outcome" != "success" ]; then
+              echo "Required suite $step did not succeed."
+              exit 1
+            fi
+          done
 
       - name: Upload code coverage report
         if: always()
