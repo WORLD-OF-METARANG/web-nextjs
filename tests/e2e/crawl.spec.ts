@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { auditSeoDocument, findDuplicateTitles } from "../../src/test/seo-metadata-audit";
 
 const translationAdminApiURL = (process.env.PLAYWRIGHT_TRANSLATION_API_URL || "https://admin.metarang.com").replace(/\/$/, "");
 
@@ -433,34 +434,50 @@ test.describe("public static route browser crawl @seo", () => {
             )
             .not.toBe("");
           pageResult.title = title;
+          const titleCount = await page.locator("head > title").count();
           const descriptionLocator = page.locator('meta[name="description"]');
-          const description = (await descriptionLocator.count()) > 0
-            ? await descriptionLocator.first().getAttribute("content")
-            : null;
+          const descriptionCount = await descriptionLocator.count();
+          const description = descriptionCount > 0
+            ? (await descriptionLocator.first().getAttribute("content")) || ""
+            : "";
           const canonicalLocator = page.locator('link[rel="canonical"]');
-          const canonical = (await canonicalLocator.count()) > 0
-            ? await canonicalLocator.first().getAttribute("href")
-            : null;
+          const canonicalUrls = await canonicalLocator.evaluateAll((elements) =>
+            elements.map((element) => element.getAttribute("href") || ""),
+          );
+          const openGraphEntries = await page.locator('meta[property^="og:"]').evaluateAll((elements) =>
+            elements.map((element) => [
+              element.getAttribute("property") || "",
+              element.getAttribute("content") || "",
+            ] as const),
+          );
+          const openGraph = Object.fromEntries(openGraphEntries);
+          const headings = await page.locator("h1, h2, h3, h4, h5, h6").evaluateAll((elements) =>
+            elements.map((element) => element.tagName),
+          );
+          const jsonLdScripts = await page.locator('script[type="application/ld+json"]').evaluateAll((elements) =>
+            elements.map((element) => element.textContent || ""),
+          );
 
-          expect(mainText, `${routeUrl} must render non-empty main content`).not.toBe("");
-          expect(title, `${routeUrl} must have a document title`).not.toBe("");
-          expect(title.length, `${routeUrl} title must be at most 70 characters`).toBeLessThanOrEqual(70);
-          expect(description?.trim(), `${routeUrl} must have a meta description`).toBeTruthy();
-          expect(
-            description!.trim().length,
-            `${routeUrl} meta description must be at most 160 characters`,
-          ).toBeLessThanOrEqual(160);
+          expect(mainText, routeUrl + " must render non-empty main content").not.toBe("");
+          const seoIssues = auditSeoDocument({
+            title,
+            titleCount,
+            description,
+            descriptionCount,
+            canonicalUrls,
+            openGraph,
+            headings,
+            jsonLdScripts,
+          });
+          if (seoIssues.length > 0) {
+            throw new Error(seoIssues.map((issue) => "[SEO] " + issue).join(" | "));
+          }
           await expect(page.locator("html")).toHaveAttribute("lang", language.code);
           if (language.direction === "rtl" || language.direction === "ltr") {
             await expect(main).toHaveAttribute("dir", language.direction);
           }
 
-          if (canonical) {
-            expect(canonical, `${routeUrl} canonical URL must be absolute`).toMatch(/^https?:\/\//);
-          }
-
-          expect(jsErrors, `${routeUrl} must not throw uncaught JavaScript errors`).toEqual([]);
-          checked.push({
+          expect(jsErrors, routeUrl + " must not throw uncaught JavaScript errors").toEqual([]);          checked.push({
             locale: language.code,
             route: routePath,
             routeType: routeCase.type,
@@ -485,6 +502,27 @@ test.describe("public static route browser crawl @seo", () => {
     }
 
     await context.close();
+
+    const duplicateTitles = findDuplicateTitles(
+      checked.map(({ locale, route, title }) => ({ locale, route, title })),
+    );
+    for (const duplicate of duplicateTitles) {
+      const reason = 'Duplicate document title "' + duplicate.title + '" in locale "' + duplicate.locale + '" across routes: ' + duplicate.routes.join(", ") + ".";
+      failures.push({
+        locale: duplicate.locale,
+        route: duplicate.routes.join(", "),
+        stage: "page-crawl",
+        reason,
+      });
+      for (const route of duplicate.routes) {
+        const fullRoute = "/" + duplicate.locale + (route === "/" ? "" : route);
+        const result = pageResults.find((item) => item.locale === duplicate.locale && item.route === fullRoute);
+        if (result) {
+          result.outcome = "failed";
+          result.reason = reason;
+        }
+      }
+    }
 
     for (const url of blockedExternalApiRequests) {
       failures.push({
