@@ -15,6 +15,7 @@ For isolated local setup, copy `.env.example` to `.env.local`. Keep real product
 | Command | Purpose |
 | --- | --- |
 | `npm run typecheck` | Run TypeScript compiler checks with `tsc --noEmit` |
+| `npm run lint` | Run ESLint using the Next.js Core Web Vitals and TypeScript flat configurations |
 | `npm run test:unit` | Run the complete Vitest suite |
 | `npm run test:unit:watch` | Run Vitest in watch mode |
 | `npm run test:integration` | Run Vitest tests under `src/app`, `src/components`, and `src/test` (API route tests, utility integration tests, MSW API contracts, and available RTL tests) |
