@@ -1,4 +1,5 @@
 import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import { expect, test } from "@playwright/test";
 import routeInventory from "../fixtures/seo-route-inventory.json";
 import { auditSeoDocument, findDuplicateTitles } from "../../src/test/seo-metadata-audit";
@@ -20,6 +21,19 @@ import routeInventory from "../fixtures/seo-route-inventory.json";
 const publicRoutes = routeInventory.routes as PublicRoute[];
 const staticPublicRoutes = publicRoutes.filter((route) => route.type === "static");
 const dynamicPublicRoutes = publicRoutes.filter((route) => route.type === "dynamic");
+
+type AxeViolation = {
+  id: string;
+  impact: string | null;
+  help: string;
+  nodes: Array<{ target: string[] }>;
+};
+type AxeRuntime = {
+  run: (
+    context: Document,
+    options: { runOnly: { type: "tag"; values: string[] } },
+  ) => Promise<{ violations: AxeViolation[] }>;
+};
 
 type ApiLanguage = {
   code: string;
@@ -411,7 +425,7 @@ test.describe("public static route browser crawl @seo", () => {
           );
 
           expect(mainText, routeUrl + " must render non-empty main content").not.toBe("");
-          const seoIssues = auditSeoDocument({
+          const pageAuditIssues = auditSeoDocument({
             title,
             titleCount,
             description,
@@ -421,8 +435,29 @@ test.describe("public static route browser crawl @seo", () => {
             headings,
             jsonLdScripts,
           });
-          if (seoIssues.length > 0) {
-            throw new Error(seoIssues.map((issue) => "[SEO] " + issue).join(" | "));
+
+          await page.addScriptTag({ path: path.resolve("node_modules/axe-core/axe.min.js") });
+          const axeResults = await page.evaluate(async () => {
+            const axe = (window as unknown as { axe?: AxeRuntime }).axe;
+            if (!axe) throw new Error("axe-core did not initialize in the page.");
+            return axe.run(document, {
+              runOnly: {
+                type: "tag",
+                values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+              },
+            });
+          });
+          if (axeResults.violations.length > 0) {
+            const details = axeResults.violations.slice(0, 8).map((violation) => {
+              const target = violation.nodes[0]?.target?.join(", ") || "no target";
+              return violation.id + " (" + (violation.impact || "unknown") + "): " + violation.help + " [" + target + "]";
+            });
+            pageAuditIssues.push(
+              "axe-core reported " + axeResults.violations.length + " WCAG violation(s): " + details.join(" | "),
+            );
+          }
+          if (pageAuditIssues.length > 0) {
+            throw new Error(pageAuditIssues.map((issue) => "[SEO/A11Y] " + issue).join(" | "));
           }
           await expect(page.locator("html")).toHaveAttribute("lang", language.code);
           if (language.direction === "rtl" || language.direction === "ltr") {
