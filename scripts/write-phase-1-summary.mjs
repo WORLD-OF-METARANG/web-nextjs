@@ -12,6 +12,7 @@ const suites = [
   ["UI tests", process.env.UI_STATUS],
   ["Contact form tests", process.env.FORMS_STATUS],
   ["SEO / Crawl", process.env.SEO_STATUS],
+  ["JSON-LD / Schema.org / Google Rich Results", process.env.SCHEMA_STATUS],
   ["Security tests", process.env.SECURITY_STATUS],
 ];
 const normalize = (value) => value || "skipped";
