@@ -4,6 +4,9 @@ const summaryPath = process.env.GITHUB_STEP_SUMMARY;
 if (!summaryPath) throw new Error("GITHUB_STEP_SUMMARY is not available.");
 
 const suites = [
+  ["Dependency installation", process.env.INSTALL_STATUS],
+  ["Environment preparation", process.env.ENV_STATUS],
+  ["Translation snapshot", process.env.TRANSLATIONS_STATUS],
   ["Unit tests", process.env.UNIT_STATUS],
   ["Integration tests", process.env.INTEGRATION_STATUS],
   ["MSW coverage", process.env.COVERAGE_STATUS],

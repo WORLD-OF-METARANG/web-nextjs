@@ -54,10 +54,12 @@ jobs:
           cache: npm
 
       - name: Install dependencies
+        id: install
         run: npm ci
 
 
       - name: Prepare isolated environment from .env.example
+        id: prepare-env
         run: |
           cp .env.example .env.local
           test -s .env.local
@@ -68,16 +70,20 @@ jobs:
 
       - name: Run integration tests
         id: test-integration
+        if: always() && steps.install.outcome == 'success'
         run: npm run test:integration
 
       - name: Install the matching Vitest V8 coverage provider
+        if: always() && steps.install.outcome == 'success'
         run: npm install --no-save @vitest/coverage-v8@4.1.12
 
       - name: Generate Phase 1 MSW handler coverage report
         id: test-coverage
+        if: always() && steps.install.outcome == 'success'
         run: npm run test:coverage
 
       - name: Verify and summarize scoped MSW handler coverage
+        if: always() && steps.test-coverage.outcome == 'success'
         run: |
           test -s coverage/coverage-summary.json
           test -s coverage/index.html
@@ -85,9 +91,12 @@ jobs:
 
       - name: Snapshot active production translations for isolated tests
         id: prepare-translations
+        if: always() && steps.install.outcome == 'success'
         run: node scripts/prepare-ci-translations.mjs
 
       - name: Start translation and application API mock
+        id: start-mock
+        if: always() && steps.prepare-translations.outcome == 'success'
         run: |
           node scripts/mock-api-server.mjs > /tmp/metarang-mock-api.log 2>&1 &
           for attempt in {1..30}; do
@@ -103,6 +112,7 @@ jobs:
 
       - name: Verify production build with mock environment
         id: build
+        if: always() && steps.start-mock.outcome == 'success'
         run: npm run build
 
       - name: Run TypeScript type-check
@@ -117,6 +127,7 @@ jobs:
 
       - name: Install Playwright Chromium
         id: playwright-install
+        if: always() && steps.build.outcome == 'success'
         run: npx playwright install --with-deps chromium
 
       - name: Resolve Chromium executable for Lighthouse
@@ -126,17 +137,18 @@ jobs:
 
       - name: Run untagged end-to-end tests
         id: test-e2e
+        if: always() && steps.build.outcome == 'success' && steps.playwright-install.outcome == 'success'
         run: npm run test:e2e:core
         continue-on-error: true
 
       - name: Run dedicated page UI tests
         id: test-ui
-        if: success()
+        if: always() && steps.build.outcome == 'success' && steps.playwright-install.outcome == 'success'
         run: npm run test:ui
 
       - name: Run dedicated contact form tests
         id: test-forms
-        if: success()
+        if: always() && steps.build.outcome == 'success' && steps.playwright-install.outcome == 'success'
         run: npm run test:forms
 
       - name: Run dedicated security tests
@@ -176,6 +188,8 @@ jobs:
       - name: Write Phase 1 GitHub Actions summary
         if: always()
         env:
+          INSTALL_STATUS: ${{ steps.install.outcome || 'skipped' }}
+          ENV_STATUS: ${{ steps.prepare-env.outcome || 'skipped' }}
           UNIT_STATUS: ${{ steps.test-unit.outcome || 'skipped' }}
           INTEGRATION_STATUS: ${{ steps.test-integration.outcome || 'skipped' }}
           COVERAGE_STATUS: ${{ steps.test-coverage.outcome || 'skipped' }}
@@ -186,6 +200,7 @@ jobs:
           SEO_STATUS: ${{ steps.test-seo.outcome || 'skipped' }}
           SCHEMA_STATUS: ${{ steps.test-schema.outcome == 'failure' && 'failure' || steps.schema-beacon.outcome || steps.test-schema.outcome || 'skipped' }}
           SECURITY_STATUS: ${{ steps.test-security.outcome || 'skipped' }}
+          TRANSLATIONS_STATUS: ${{ steps.prepare-translations.outcome || 'skipped' }}
           TYPECHECK_STATUS: ${{ steps.test-typecheck.outcome || 'skipped' }}
           LINT_STATUS: ${{ steps.test-lint.outcome || 'skipped' }}
         run: node scripts/write-phase-1-summary.mjs
@@ -194,9 +209,13 @@ jobs:
         if: always()
         run: |
           required_steps=(
+            install
+            prepare-env
             test-unit
             test-integration
             test-coverage
+            prepare-translations
+            start-mock
             build
             playwright-install
             test-e2e
@@ -213,9 +232,13 @@ jobs:
 
           for step in "${required_steps[@]}"; do
             case "$step" in
+              install) outcome="${{ steps.install.outcome || 'skipped' }}" ;;
+              prepare-env) outcome="${{ steps.prepare-env.outcome || 'skipped' }}" ;;
               test-unit) outcome="${{ steps.test-unit.outcome || 'skipped' }}" ;;
               test-integration) outcome="${{ steps.test-integration.outcome || 'skipped' }}" ;;
               test-coverage) outcome="${{ steps.test-coverage.outcome || 'skipped' }}" ;;
+              prepare-translations) outcome="${{ steps.prepare-translations.outcome || 'skipped' }}" ;;
+              start-mock) outcome="${{ steps.start-mock.outcome || 'skipped' }}" ;;
               build) outcome="${{ steps.build.outcome || 'skipped' }}" ;;
               playwright-install) outcome="${{ steps.playwright-install.outcome || 'skipped' }}" ;;
               test-e2e) outcome="${{ steps.test-e2e.outcome || 'skipped' }}" ;;
