@@ -176,97 +176,97 @@
       "path": "/levels/citizen/reporter-baguette/general-info",
       "type": "dynamic",
       "pattern": "/levels/citizen/[levelName]/[tabs]",
-      "lighthouse": true
+      "lighthouse": false
     },
     {
       "path": "/levels/citizen/participation-baguette/general-info",
       "type": "dynamic",
       "pattern": "/levels/citizen/[levelName]/[tabs]",
-      "lighthouse": true
+      "lighthouse": false
     },
     {
       "path": "/levels/citizen/developer-baguette/general-info",
       "type": "dynamic",
       "pattern": "/levels/citizen/[levelName]/[tabs]",
-      "lighthouse": true
+      "lighthouse": false
     },
     {
       "path": "/levels/citizen/inspector-baguette/general-info",
       "type": "dynamic",
       "pattern": "/levels/citizen/[levelName]/[tabs]",
-      "lighthouse": true
+      "lighthouse": false
     },
     {
       "path": "/levels/citizen/businessman-baguette/general-info",
       "type": "dynamic",
       "pattern": "/levels/citizen/[levelName]/[tabs]",
-      "lighthouse": true
+      "lighthouse": false
     },
     {
       "path": "/levels/citizen/lawyer-baguette/general-info",
       "type": "dynamic",
       "pattern": "/levels/citizen/[levelName]/[tabs]",
-      "lighthouse": true
+      "lighthouse": false
     },
     {
       "path": "/levels/citizen/city-council-baguette/general-info",
       "type": "dynamic",
       "pattern": "/levels/citizen/[levelName]/[tabs]",
-      "lighthouse": true
+      "lighthouse": false
     },
     {
       "path": "/levels/citizen/the-mayor-baguette/general-info",
       "type": "dynamic",
       "pattern": "/levels/citizen/[levelName]/[tabs]",
-      "lighthouse": true
+      "lighthouse": false
     },
     {
       "path": "/levels/citizen/governor-baguette/general-info",
       "type": "dynamic",
       "pattern": "/levels/citizen/[levelName]/[tabs]",
-      "lighthouse": true
+      "lighthouse": false
     },
     {
       "path": "/levels/citizen/minister-baguette/general-info",
       "type": "dynamic",
       "pattern": "/levels/citizen/[levelName]/[tabs]",
-      "lighthouse": true
+      "lighthouse": false
     },
     {
       "path": "/levels/citizen/judge-baguette/general-info",
       "type": "dynamic",
       "pattern": "/levels/citizen/[levelName]/[tabs]",
-      "lighthouse": true
+      "lighthouse": false
     },
     {
       "path": "/levels/citizen/legislator-baguette/general-info",
       "type": "dynamic",
       "pattern": "/levels/citizen/[levelName]/[tabs]",
-      "lighthouse": true
+      "lighthouse": false
     },
     {
       "path": "/levels/citizen/citizen-baguette/licenses",
       "type": "dynamic",
       "pattern": "/levels/citizen/[levelName]/[tabs]",
-      "lighthouse": true
+      "lighthouse": false
     },
     {
       "path": "/levels/citizen/citizen-baguette/gem",
       "type": "dynamic",
       "pattern": "/levels/citizen/[levelName]/[tabs]",
-      "lighthouse": true
+      "lighthouse": false
     },
     {
       "path": "/levels/citizen/citizen-baguette/gift",
       "type": "dynamic",
       "pattern": "/levels/citizen/[levelName]/[tabs]",
-      "lighthouse": true
+      "lighthouse": false
     },
     {
       "path": "/levels/citizen/citizen-baguette/prize",
       "type": "dynamic",
       "pattern": "/levels/citizen/[levelName]/[tabs]",
-      "lighthouse": true
+      "lighthouse": false
     },
     {
       "path": "/news/categories/general",
@@ -290,7 +290,7 @@
       "path": "/versions/1.0",
       "type": "dynamic",
       "pattern": "/versions/[[...versions]]",
-      "lighthouse": true
+      "lighthouse": false
     }
   ]
 }
