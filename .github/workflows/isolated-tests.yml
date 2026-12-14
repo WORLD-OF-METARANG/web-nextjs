@@ -70,16 +70,16 @@ jobs:
 
       - name: Run integration tests
         id: test-integration
-        if: always() && steps.install.outcome == 'success'
+        if: always() && steps.install.outcome == 'success' && steps.prepare-env.outcome == 'success'
         run: npm run test:integration
 
       - name: Install the matching Vitest V8 coverage provider
-        if: always() && steps.install.outcome == 'success'
+        if: always() && steps.install.outcome == 'success' && steps.prepare-env.outcome == 'success'
         run: npm install --no-save @vitest/coverage-v8@4.1.12
 
       - name: Generate Phase 1 MSW handler coverage report
         id: test-coverage
-        if: always() && steps.install.outcome == 'success'
+        if: always() && steps.install.outcome == 'success' && steps.prepare-env.outcome == 'success'
         run: npm run test:coverage
 
       - name: Verify and summarize scoped MSW handler coverage
@@ -112,7 +112,7 @@ jobs:
 
       - name: Verify production build with mock environment
         id: build
-        if: always() && steps.start-mock.outcome == 'success'
+        if: always() && steps.prepare-env.outcome == 'success' && steps.start-mock.outcome == 'success'
         run: npm run build
 
       - name: Run TypeScript type-check
@@ -198,7 +198,8 @@ jobs:
           UI_STATUS: ${{ steps.test-ui.outcome || 'skipped' }}
           FORMS_STATUS: ${{ steps.test-forms.outcome || 'skipped' }}
           SEO_STATUS: ${{ steps.test-seo.outcome || 'skipped' }}
-          SCHEMA_STATUS: ${{ steps.test-schema.outcome == 'failure' && 'failure' || steps.schema-beacon.outcome || steps.test-schema.outcome || 'skipped' }}
+          SCHEMA_STATUS: ${{ steps.test-schema.outcome || 'skipped' }}
+          SCHEMA_BEACON_STATUS: ${{ steps.schema-beacon.outcome || 'skipped' }}
           SECURITY_STATUS: ${{ steps.test-security.outcome || 'skipped' }}
           TRANSLATIONS_STATUS: ${{ steps.prepare-translations.outcome || 'skipped' }}
           TYPECHECK_STATUS: ${{ steps.test-typecheck.outcome || 'skipped' }}

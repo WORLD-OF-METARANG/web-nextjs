@@ -407,7 +407,7 @@ const server = http.createServer(async (request, response) => {
     return response.end(request.method === "HEAD" ? undefined : video);
   }
 
-  // Translation metadata and dictionaries are served from repository fixtures.
+  // Translation metadata and dictionaries are served from a validated CI snapshot when configured, or local fixtures for developer runs.
   // The isolated E2E environment never calls Dev Admin or any external service.
   if (url.pathname === "/api/translations") {
     if (request.method !== "GET" || url.searchParams.get("active") !== "true") {

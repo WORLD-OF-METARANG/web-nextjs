@@ -25,7 +25,10 @@ async function fetchJsonWithRetry(url, label) {
       });
       if (!response.ok) {
         const error = new Error(`${label} returned HTTP ${response.status}`);
-        if (response.status !== 429 && response.status < 500) throw error;
+        if (response.status !== 429 && response.status < 500) {
+          error.retryable = false;
+          throw error;
+        }
         lastError = error;
       } else {
         const contentType = response.headers.get("content-type") || "";
@@ -36,7 +39,7 @@ async function fetchJsonWithRetry(url, label) {
       }
     } catch (error) {
       lastError = error;
-      if (attempt === 3) break;
+      if (error?.retryable === false || attempt === 3) break;
     }
     if (attempt < 3) await new Promise((resolveDelay) => setTimeout(resolveDelay, attempt * 750));
   }
