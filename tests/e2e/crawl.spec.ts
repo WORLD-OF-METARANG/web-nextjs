@@ -538,7 +538,7 @@ test.describe("public static route browser crawl @seo", () => {
             let canonical = "";
 
             // Run each SEO assertion independently. A short title must not hide
-            // missing Open Graph tags, hreflang errors, or duplicate metadata.
+            // missing Open Graph tags or duplicate metadata.
             const canonicalLocator = page.locator('link[rel="canonical"]');
             const canonicalCount = await canonicalLocator.count();
             await runSeoCheck("canonical-count", () => {
@@ -678,7 +678,7 @@ test.describe("public static route browser crawl @seo", () => {
             axeScanAttemptCount += 1;
             await page.addScriptTag({ content: axe.source });
             const axeResults = await page.evaluate(async (tags: string[]) => {
-              const axeRuntime = (window as Window & { axe: typeof axe }).axe;
+              const axeRuntime = (window as unknown as { axe: typeof axe }).axe;
               return axeRuntime.run(document, { runOnly: { type: "tag", values: tags } });
             }, ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]) as {
               violations: Array<{
