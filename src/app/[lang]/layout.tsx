@@ -1,6 +1,5 @@
 // src/app/[lang]/layout.tsx
 import '../../styles/colors-auto.css'
-import Script from "next/script";
 import ToastProvider from "../../components/shared/toastProvider";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -106,24 +105,6 @@ export default async function LangLayout({
 
     return (
       <>
-          <Script
-            id="sidebar-state-init"
-            strategy="beforeInteractive"
-            dangerouslySetInnerHTML={{
-              __html: `
-              try {
-                var v = localStorage.getItem('sidebarClosed');
-                document.documentElement.setAttribute(
-                  'data-sidebar-state',
-                  v === 'false' ? 'open' : 'closed'
-                );
-              } catch (e) {
-                document.documentElement.setAttribute('data-sidebar-state', 'closed');
-              }
-            `,
-            }}
-          />
-
           {lang !== "en" && <VPNDetector />}
 
           <CleanAutoRetryParam />
