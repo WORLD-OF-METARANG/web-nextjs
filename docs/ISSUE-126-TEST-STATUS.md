@@ -131,7 +131,7 @@ The mock server's source currently contains only checked-in `public/lang/en.json
 
 ## 5. Confirmed test/CI implementation gaps
 
-1. **TypeScript type-check:** no dedicated `tsc --noEmit` script/step was found in the inspected package scripts and isolated workflow.
+1. **TypeScript type-check:** added as `npm run typecheck` and a required isolated-workflow step. Its first CI result is pending; do not mark it passing until the workflow reports success.
 2. **Lint:** package script is `next lint`, while the repository is on Next.js 16.4.3; no ESLint flat/legacy config file was found in the repository tree. A supported lint command cannot be claimed until a config and its intended scope are established and run.
 3. **Issue reference in crawl diagnostics:** two diagnostic messages incorrectly referred to Issue #125. These are corrected in the associated test-only change so future failure messages identify Issue #126.
 4. **Route coverage statement:** the test inventory is 47 route patterns, not 60+ patterns. It produces 329 locale/route URLs for seven locales. Documentation must state both numbers and not claim 60+ distinct route patterns.
@@ -144,7 +144,7 @@ The mock server's source currently contains only checked-in `public/lang/en.json
 | Issue requirement | Current evidence | Status |
 | --- | --- | --- |
 | GitHub Actions workflow | Isolated workflow exists and runs multiple suites | Partial |
-| PR-triggered TypeScript type-check | No dedicated step found | Not complete |
+| PR-triggered TypeScript type-check | Dedicated `tsc --noEmit` script and required workflow step added; first CI result pending | Implemented; validation pending |
 | PR-triggered lint | Current `next lint` script and missing ESLint config need resolution | Not complete |
 | Test build | Production build passes | Implemented; keep regression gate |
 | Crawl 60+ static/dynamic pages | 47 route patterns × 7 active locales = 329 URLs | Implemented for current inventory; confirm route inventory completeness |

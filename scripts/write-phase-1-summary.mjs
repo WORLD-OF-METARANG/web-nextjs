@@ -14,6 +14,7 @@ const suites = [
   ["SEO / Crawl", process.env.SEO_STATUS],
   ["JSON-LD / Google feature E2E", process.env.SCHEMA_STATUS],
   ["Security tests", process.env.SECURITY_STATUS],
+  ["TypeScript type-check", process.env.TYPECHECK_STATUS],
 ];
 const normalize = (value) => value || "skipped";
 const statusLabel = (value) => ({

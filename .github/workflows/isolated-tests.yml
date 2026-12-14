@@ -101,6 +101,11 @@ jobs:
         id: build
         run: npm run build
 
+      - name: Run TypeScript type-check
+        id: test-typecheck
+        if: always() && steps.build.outcome == 'success'
+        run: npm run typecheck
+
       - name: Install Playwright Chromium
         id: playwright-install
         run: npx playwright install --with-deps chromium
@@ -176,6 +181,7 @@ jobs:
           SEO_STATUS: ${{ steps.test-seo.outcome || 'skipped' }}
           SCHEMA_STATUS: ${{ steps.test-schema.outcome == 'failure' && 'failure' || steps.schema-beacon.outcome || steps.test-schema.outcome || 'skipped' }}
           SECURITY_STATUS: ${{ steps.test-security.outcome || 'skipped' }}
+          TYPECHECK_STATUS: ${{ steps.test-typecheck.outcome || 'skipped' }}
         run: node scripts/write-phase-1-summary.mjs
 
       - name: Fail workflow if any test suite failed
@@ -191,6 +197,7 @@ jobs:
             test-ui
             test-forms
             test-security
+            test-typecheck
             build-seo-translations
             test-seo
             test-schema
@@ -208,6 +215,7 @@ jobs:
               test-ui) outcome="${{ steps.test-ui.outcome || 'skipped' }}" ;;
               test-forms) outcome="${{ steps.test-forms.outcome || 'skipped' }}" ;;
               test-security) outcome="${{ steps.test-security.outcome || 'skipped' }}" ;;
+              test-typecheck) outcome="${{ steps.test-typecheck.outcome || 'skipped' }}" ;;
               build-seo-translations) outcome="${{ steps.build-seo-translations.outcome || 'skipped' }}" ;;
               test-seo) outcome="${{ steps.test-seo.outcome || 'skipped' }}" ;;
               test-schema) outcome="${{ steps.test-schema.outcome || 'skipped' }}" ;;
