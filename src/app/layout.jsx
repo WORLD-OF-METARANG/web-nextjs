@@ -1,6 +1,7 @@
 import "./../styles/global.css";
 import { headers } from "next/headers";
 import { azarMehr, rokh } from "../fonts/localFonts";
+import Script from "next/script";
 
 export const metadata = {
   metadataBase: new URL("https://metarang.com"),
@@ -23,6 +24,23 @@ export default async function RootLayout({
       <body
         className={`${azarMehr.variable} ${rokh.variable} font-azarMehr h-screen light-scrollbar dark:dark-scrollbar`}
       >
+        <Script
+          id="sidebar-state-init"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                var v = localStorage.getItem('sidebarClosed');
+                document.documentElement.setAttribute(
+                  'data-sidebar-state',
+                  v === 'false' ? 'open' : 'closed'
+                );
+              } catch (e) {
+                document.documentElement.setAttribute('data-sidebar-state', 'closed');
+              }
+            `,
+          }}
+        />
         {children}
       </body>
     </html>
