@@ -24,6 +24,7 @@ export default async function RootLayout({
       <body
         className={`${azarMehr.variable} ${rokh.variable} font-azarMehr h-screen light-scrollbar dark:dark-scrollbar`}
       >
+        {/* Keep the beforeInteractive bootstrap in the root layout so it is part of the initial document head. */}
         <Script
           id="sidebar-state-init"
           strategy="beforeInteractive"
