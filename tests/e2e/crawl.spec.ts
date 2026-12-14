@@ -427,7 +427,8 @@ test.describe("public static route browser crawl @seo", () => {
             await expect(main).toHaveAttribute("dir", language.direction);
           }
 
-          expect(jsErrors, routeUrl + " must not throw uncaught JavaScript errors").toEqual([]);          checked.push({
+          expect(jsErrors, routeUrl + " must not throw uncaught JavaScript errors").toEqual([]);
+          checked.push({
             locale: language.code,
             route: routePath,
             routeType: routeCase.type,
