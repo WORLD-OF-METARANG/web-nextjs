@@ -34,7 +34,7 @@ for (const route of lighthouseRoutes) {
 
 const localeLayoutPath = path.join(root, "src/app/[lang]/layout.tsx");
 const localeLayout = await readFile(localeLayoutPath, "utf8");
-if (!/<html\\b[^>]*className="dark"/s.test(localeLayout)) {
+if (!/<html\b[^>]*className="dark"/s.test(localeLayout)) {
   throw new Error('Lighthouse dark-theme preflight failed: the locale layout must render an <html> element with className="dark".');
 }
 
