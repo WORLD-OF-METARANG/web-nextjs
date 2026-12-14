@@ -7,6 +7,8 @@ export type SeoDocumentSnapshot = {
   openGraph: Record<string, string>;
   headings: string[];
   jsonLdScripts: string[];
+  hreflangLinks: Array<{ language: string; href: string }>;
+  expectedLocales: string[];
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -90,6 +92,24 @@ export function auditSeoDocument(snapshot: SeoDocumentSnapshot): string[] {
       }
     } catch {
       errors.push("og:url must be an absolute, valid URL.");
+    }
+  }
+
+  for (const locale of snapshot.expectedLocales) {
+    const matches = snapshot.hreflangLinks.filter(
+      (link) => link.language.toLowerCase() === locale.toLowerCase(),
+    );
+    if (matches.length !== 1) {
+      errors.push(`Expected exactly one hreflang link for "${locale}"; found ${matches.length}.`);
+    } else {
+      try {
+        const alternate = new URL(matches[0].href);
+        if (alternate.protocol !== "http:" && alternate.protocol !== "https:") {
+          errors.push(`hreflang URL for "${locale}" must use HTTP or HTTPS.`);
+        }
+      } catch {
+        errors.push(`hreflang URL for "${locale}" must be absolute and valid.`);
+      }
     }
   }
 
