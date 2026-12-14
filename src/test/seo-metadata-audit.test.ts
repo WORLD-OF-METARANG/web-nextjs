@@ -15,6 +15,11 @@ const validSnapshot = (overrides: Partial<SeoDocumentSnapshot> = {}): SeoDocumen
   },
   headings: ["H1", "H2", "H3"],
   jsonLdScripts: ['{"@context":"https://schema.org","@type":"WebPage","name":"About"}'],
+  hreflangLinks: [
+    { language: "fa", href: "https://example.com/fa/about" },
+    { language: "en", href: "https://example.com/en/about" },
+  ],
+  expectedLocales: ["fa", "en"],
   ...overrides,
 });
 
@@ -72,6 +77,14 @@ describe("SEO metadata audit", () => {
     expect(auditSeoDocument(validSnapshot({
       jsonLdScripts: ['{"@type":"WebPage","name":"About"}'],
     })).some((error) => error.includes("missing @context"))).toBe(true);
+  });
+
+  it("requires exactly one absolute hreflang alternate for every active locale", () => {
+    const errors = auditSeoDocument(validSnapshot({
+      hreflangLinks: [{ language: "fa", href: "/fa/about" }],
+    }));
+    expect(errors).toContain("Expected exactly one hreflang link for \"en\"; found 0.");
+    expect(errors).toContain('hreflang URL for "fa" must be absolute and valid.');
   });
 
   it("requires one H1 and a continuous heading hierarchy", () => {
