@@ -4,6 +4,8 @@ const summaryPath = process.env.GITHUB_STEP_SUMMARY;
 if (!summaryPath) throw new Error("GITHUB_STEP_SUMMARY is not available.");
 
 const suites = [
+  ["TypeScript type check", process.env.TYPECHECK_STATUS],
+  ["ESLint", process.env.LINT_STATUS],
   ["Unit tests", process.env.UNIT_STATUS],
   ["Integration tests", process.env.INTEGRATION_STATUS],
   ["MSW coverage", process.env.COVERAGE_STATUS],
