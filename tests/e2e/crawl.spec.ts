@@ -144,7 +144,7 @@ test.describe("public static route browser crawl @seo", () => {
     browser,
     request,
   }) => {
-    test.setTimeout(15 * 60_000);
+    test.setTimeout(25 * 60_000);
 
     const { languages, failures } = await getApiLanguages(request);
     const uniqueRouteCount = new Set(publicRoutes.map(({ path }) => path)).size;
@@ -420,6 +420,12 @@ test.describe("public static route browser crawl @seo", () => {
           const headings = await page.locator("h1, h2, h3, h4, h5, h6").evaluateAll((elements) =>
             elements.map((element) => element.tagName),
           );
+          const hreflangLinks = await page.locator('link[rel="alternate"][hreflang]').evaluateAll((elements) =>
+            elements.map((element) => ({
+              language: element.getAttribute("hreflang") || "",
+              href: element.getAttribute("href") || "",
+            })),
+          );
           const jsonLdScripts = await page.locator('script[type="application/ld+json"]').evaluateAll((elements) =>
             elements.map((element) => element.textContent || ""),
           );
@@ -434,6 +440,8 @@ test.describe("public static route browser crawl @seo", () => {
             openGraph,
             headings,
             jsonLdScripts,
+            hreflangLinks,
+            expectedLocales: languages.map((activeLanguage) => activeLanguage.code),
           });
 
           await page.addScriptTag({ path: path.resolve("node_modules/axe-core/axe.min.js") });
