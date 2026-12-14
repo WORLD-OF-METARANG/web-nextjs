@@ -509,7 +509,7 @@ test.describe("public static route browser crawl @seo", () => {
               const original = nodePrototype[method];
               nodePrototype[method] = function (this: Node, ...args: any[]) {
                 const node = args[0] as Node;
-                if (this.nodeName === "HEAD" || isMetadataNode(node)) {
+                if (this.nodeName === "HEAD" && isMetadataNode(node)) {
                   trace.push({
                     method,
                     target: this.nodeName,
