@@ -415,6 +415,44 @@ test.describe("public static route browser crawl @seo", () => {
       return isLocal || isTranslationFile ? route.continue() : route.abort();
     });
 
+    // Controlled hydration A/B for one static route:
+    // compare server HTML and browser DOM with JavaScript disabled/enabled.
+    // This distinguishes server-side duplicate output from client hydration replay.
+    {
+      const controlPath = "/en/education";
+      const controlUrl = `/${controlPath.slice(1)}`;
+      const googlebotUserAgent = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
+      const noJsContext = await browser.newContext({
+        baseURL: process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:5175",
+        viewport: { width: 1280, height: 720 },
+        userAgent: googlebotUserAgent,
+        javaScriptEnabled: false,
+      });
+      const noJsPage = await noJsContext.newPage();
+      const noJsResponse = await noJsPage.goto(controlUrl, { waitUntil: "domcontentloaded", timeout: 45_000 });
+      const noJsHtml = noJsResponse ? await noJsResponse.text() : "";
+      const noJsRawCount = (noJsHtml.match(/<link\\b[^>]*rel=["']alternate["'][^>]*hreflang=/gi) || []).length;
+      const noJsDomCount = await noJsPage.locator('head link[rel="alternate"][hreflang]').count();
+      await noJsContext.close();
+
+      const jsPage = await context.newPage();
+      const jsResponse = await jsPage.goto(controlUrl, { waitUntil: "domcontentloaded", timeout: 45_000 });
+      const jsRawHtml = jsResponse ? await jsResponse.text() : "";
+      const jsRawCount = (jsRawHtml.match(/<link\\b[^>]*rel=["']alternate["'][^>]*hreflang=/gi) || []).length;
+      await jsPage.waitForTimeout(2_000);
+      const jsDomCount = await jsPage.locator('head link[rel="alternate"][hreflang]').count();
+      console.log("[hreflang-hydration-ab]", JSON.stringify({
+        route: controlUrl,
+        noJsStatus: noJsResponse?.status() ?? null,
+        noJsRawCount,
+        noJsDomCount,
+        jsStatus: jsResponse?.status() ?? null,
+        jsRawCount,
+        jsDomCount,
+      }));
+      await jsPage.close();
+    }
+
     // Each locale/route pair is isolated: record its failure and continue to the next.
     for (const language of languages) {
       for (const routeCase of publicRoutes) {
