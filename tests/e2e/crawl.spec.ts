@@ -532,6 +532,10 @@ test.describe("public static route browser crawl @seo", () => {
             waitUntil: "domcontentloaded",
             timeout: 45_000,
           });
+          let firstAttemptRawHtml: string | null = null;
+          if (isMetadataProbeRoute && response) {
+            firstAttemptRawHtml = await response.text();
+          }
 
           if (isMetadataProbeRoute) {
             const initialHead = await page.locator("head").evaluate((head) => ({
@@ -542,9 +546,23 @@ test.describe("public static route browser crawl @seo", () => {
             console.log(`[metadata-head-stage] ${routeUrl} after-domcontentloaded`, JSON.stringify(initialHead));
           }
 
-          // Let React's streamed segments settle. If the exact transient $RS
-          // parentNode signature occurred, reload this URL once before checks.
+          // Let React's streamed segments settle. Capture the first attempt
+          // before any retry so a transient $RS failure cannot erase the evidence.
           await page.waitForTimeout(1_500);
+          if (isMetadataProbeRoute) {
+            const firstAttemptHead = await page.evaluate(() => ({
+              trace: (window as Window & { __metadataHeadTrace?: Array<Record<string, unknown>> }).__metadataHeadTrace ?? [],
+              readyState: document.readyState,
+              hreflangCount: document.head.querySelectorAll('link[rel="alternate"][hreflang]').length,
+              openGraphCount: document.head.querySelectorAll('meta[property^="og:"]').length,
+            }));
+            const firstRawHead = firstAttemptRawHtml?.match(/<head\\b[^>]*>([\\s\\S]*?)<\\/head>/i)?.[1] || "";
+            console.log(`[metadata-first-attempt] ${routeUrl}`, JSON.stringify({
+              rawHreflangCount: (firstRawHead.match(/<link\\b[^>]*\\brel=["']alternate["'][^>]*\\bhreflang=/gi) || []).length,
+              rawOpenGraphCount: (firstRawHead.match(/<meta\\b[^>]*\\bproperty=["']og:/gi) || []).length,
+              ...firstAttemptHead,
+            }));
+          }
           if (streamingParentNodeErrors > 0) {
             console.warn(
               `[crawl-retry] ${routeUrl}: observed ${streamingParentNodeErrors} transient React $RS parentNode error(s); retrying this page once.`,
