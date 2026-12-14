@@ -245,3 +245,11 @@ jobs:
             schema-validation/
           if-no-files-found: ignore
           retention-days: 7
+
+  lighthouse:
+    name: Lighthouse Performance Tests
+    needs: test
+    # Run after the complete SEO and schema suites have finished, even when
+    # they report product failures, so Lighthouse diagnostics are still collected.
+    if: always() && needs.test.result != 'cancelled'
+    uses: ./.github/workflows/lighthouse-performance.yml
