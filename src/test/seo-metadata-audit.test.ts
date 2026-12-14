@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { auditSeoDocument, findDuplicateTitles, type SeoDocumentSnapshot } from "./seo-metadata-audit";
+import { auditJsonLdScripts, auditSeoDocument, findDuplicateTitles, type SeoDocumentSnapshot } from "./seo-metadata-audit";
 
 const validSnapshot = (overrides: Partial<SeoDocumentSnapshot> = {}): SeoDocumentSnapshot => ({
   title: "A complete and descriptive page title for search",
@@ -78,6 +78,13 @@ describe("SEO metadata audit", () => {
     const errors = auditSeoDocument(validSnapshot({ headings: ["H1", "H3", "H1"] }));
     expect(errors).toContain("Expected exactly one H1; found 2.");
     expect(errors).toContain("Heading hierarchy skips from H1 to H3.");
+  });
+
+  it("validates JSON-LD arrays and graph nodes", () => {
+    expect(auditJsonLdScripts([
+      '[{"@context":"https://schema.org","@type":"WebPage"},{"@context":"https://schema.org","@type":["Organization","Thing"]}]',
+      '{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"About"}]}',
+    ])).toEqual([]);
   });
 
   it("finds duplicate titles within a locale without mixing locales", () => {
