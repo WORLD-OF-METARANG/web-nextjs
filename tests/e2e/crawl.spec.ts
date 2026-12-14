@@ -16,7 +16,7 @@ type PublicRoute = {
   lighthouse: boolean;
 };
 
-import routeInventory from "../fixtures/seo-route-inventory.json";
+
 
 const publicRoutes = routeInventory.routes as PublicRoute[];
 const staticPublicRoutes = publicRoutes.filter((route) => route.type === "static");
