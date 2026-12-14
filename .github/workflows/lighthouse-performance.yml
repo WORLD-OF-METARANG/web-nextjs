@@ -77,7 +77,7 @@ jobs:
 
       - name: Start translation and application API mock
         run: |
-          MOCK_ACTIVE_LANGUAGES="$SCHEMA_EXPECTED_ACTIVE_LOCALES" node scripts/mock-api-server.mjs > /tmp/metarang-mock-api.log 2>&1 &
+          node scripts/mock-api-server.mjs > /tmp/metarang-mock-api.log 2>&1 &
           for attempt in {1..30}; do
             if curl --fail --silent http://127.0.0.1:9999/health > /dev/null; then
               echo "Mock API is ready."
