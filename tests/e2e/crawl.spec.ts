@@ -8,68 +8,18 @@ const translationAdminApiURL = (process.env.PLAYWRIGHT_TRANSLATION_API_URL || "h
  * Static public routes discovered from page.tsx files under src/app/[lang].
  * Dynamic-segment routes are listed separately with fixture-backed parameters.
  */
-const staticPublicRoutes = [
-  "/",
-  "/about",
-  "/articles",
-  "/articles/categories",
-  "/calendar",
-  "/citizens",
-  "/contact",
-  "/education",
-  "/education/category",
-  "/enamad",
-  "/levels/citizen",
-  "/news",
-  "/news/categories",
-  "/rand-id/hm",
-  "/whitepaper",
-] as const;
+type PublicRoute = {
+  path: string;
+  type: "static" | "dynamic";
+  pattern: string;
+  lighthouse: boolean;
+};
 
-/**
- * Representative valid dynamic URLs. Their IDs/slugs are backed by the local
- * API fixtures in scripts/mock-api-server.mjs; route patterns are discovered
- * from page.tsx files under src/app/[lang].
- */
-const dynamicPublicRoutes = [
-  "/articles/categories/general",
-  "/articles/categories/general/sample-article",
-  "/calendar/1",
-  "/citizens/hm-2000001",
-  "/citizens/hm-2000001/buildings",
-  "/citizens/hm-2000001/referral",
-  "/citizens/hm-2000001/summary",
-  "/citizens/hm-2000001/wallet",
-  "/education/category/general",
-  "/education/category/general/basics",
-  "/education/category/general/basics/1",
-  "/levels/citizen/citizen-baguette/general-info",
-  "/levels/citizen/reporter-baguette/general-info",
-  "/levels/citizen/participation-baguette/general-info",
-  "/levels/citizen/developer-baguette/general-info",
-  "/levels/citizen/inspector-baguette/general-info",
-  "/levels/citizen/businessman-baguette/general-info",
-  "/levels/citizen/lawyer-baguette/general-info",
-  "/levels/citizen/city-council-baguette/general-info",
-  "/levels/citizen/the-mayor-baguette/general-info",
-  "/levels/citizen/governor-baguette/general-info",
-  "/levels/citizen/minister-baguette/general-info",
-  "/levels/citizen/judge-baguette/general-info",
-  "/levels/citizen/legislator-baguette/general-info",
-  "/levels/citizen/citizen-baguette/licenses",
-  "/levels/citizen/citizen-baguette/gem",
-  "/levels/citizen/citizen-baguette/gift",
-  "/levels/citizen/citizen-baguette/prize",
-  "/news/categories/general",
-  "/news/categories/general/sample-news",
-  "/versions",
-  "/versions/1.0",
-] as const;
+import routeInventory from "../fixtures/seo-route-inventory.json";
 
-const publicRoutes = [
-  ...staticPublicRoutes.map((path) => ({ path, type: "static" as const })),
-  ...dynamicPublicRoutes.map((path) => ({ path, type: "dynamic" as const })),
-];
+const publicRoutes = routeInventory.routes as PublicRoute[];
+const staticPublicRoutes = publicRoutes.filter((route) => route.type === "static");
+const dynamicPublicRoutes = publicRoutes.filter((route) => route.type === "dynamic");
 
 type ApiLanguage = {
   code: string;
