@@ -522,23 +522,8 @@ test.describe("public static route browser crawl @seo", () => {
                 return original.apply(this, args);
               };
             }
-            const observer = new MutationObserver((records) => {
-              for (const record of records) {
-                if (record.target === document.head || record.target.parentNode === document.head) {
-                  for (const node of Array.from(record.addedNodes)) {
-                    if (isMetadataNode(node)) {
-                      trace.push({
-                        method: "mutation-observer",
-                        node: (node as Element).outerHTML,
-                        readyState: document.readyState,
-                        time: performance.now(),
-                      });
-                    }
-                  }
-                }
-              }
-            });
-            observer.observe(document, { childList: true, subtree: true });
+            // Do not install a MutationObserver here: it can change the timing
+            // of parser/scheduler races during streaming hydration.
           });
         }
 
