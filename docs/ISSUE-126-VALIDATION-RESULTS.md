@@ -4,7 +4,7 @@
 **Tested commit:** `d59ebebd4472a1660a55a1912dad3e89a7f59d1a`  
 **Branch:** `fix/issue-126-schema-ci-clean-base`  
 **Report date:** 2026-12-15  
-**Scope:** test/CI evidence and documentation only. No application/product source was modified. Lighthouse is intentionally excluded from this report.
+**Scope of baseline run:** test/CI evidence and documentation. The baseline lint artifact below was collected before the separate Lint follow-up. Subsequent commits on this branch also contain nine application-source files changed during the initial `rules-of-hooks` remediation; those changes are tracked separately and must not be silently treated as part of the test-infrastructure-only Issue #126 handoff. Lighthouse is intentionally excluded from this report.
 
 ## 1. Executive result
 
@@ -281,3 +281,49 @@ Before declaring the test-infrastructure verification complete:
 
 ---
 **Scope reaffirmation:** this report update changes documentation only. It does not modify application source, tests, workflows, lint configuration, SEO behavior, or Lighthouse.
+
+
+## 9. Lint follow-up after the baseline artifact
+
+The 1,442-error / 92-warning ESLint artifact in §3 is the baseline from run #49376106322, commit `d59ebebd4472a1660a55a1912dad3e89a7f59d1a`. A separate Lint follow-up was then started on this branch. The current branch HEAD is `f2a514d4bb2c70b591b88e3407ee281b43c6a57b`.
+
+### Initial `rules-of-hooks` remediation
+
+Nine product-source files were changed:
+
+| File | Recorded change |
+|---|---|
+| `src/app/[lang]/admin/AdminArticles.tsx` | Keep access guard in wrapper and move Hook-using content into a child component |
+| `src/app/[lang]/news/admin/AdminNews.tsx` | Same wrapper/content separation for access guard |
+| `src/app/[lang]/citizens/page.tsx` | Rename async server helper import and await its result |
+| `src/hooks/use-server-dark-mode.ts` | Rename async helper from `useServerDarkMode` to `getServerDarkMode`; type the default theme parameter |
+| `src/components/card/AuthorCard.tsx` | Move `useState` before the author early-return |
+| `src/components/card/NewsCard.tsx` | Move `useState` before the invalid-href early-return |
+| `src/components/features/ArticleCategoriesList.tsx` | Move image fallback state out of the `map` callback to component-level keyed state |
+| `src/components/features/CategoriesList.tsx` | Same component-level keyed image fallback state |
+| `src/components/features/NewsGallery.tsx` | Move empty-gallery early-return after Hook declarations |
+
+These edits are an initial remediation attempt, not yet a verified lint pass. The Isolated Test Suite run #49492286903 for this HEAD is queued/pending and has no jobs published yet. Therefore, no post-fix lint count, build result, or behavioral-regression result is available in this report. Do not claim the 26 Hook findings are resolved until a completed run confirms it.
+
+### Scope separation for handoff
+
+The nine source-file edits above belong to the separate Lint remediation work. Issue #126's test-infrastructure deliverable should be reviewed independently from these product-source edits. Before merging/handing off, split the product-source remediation into its own change set or otherwise ensure the Issue #126 PR does not unintentionally include unrelated application changes. Do not merge the current PR merely because the test infrastructure is documented.
+
+## 10. Repository / Issue / PR handoff blockers (checked 2026-12-15)
+
+- Issue #126 is currently **closed** with state reason `not_planned` and labels `documentation`, `legacy:archived`.
+- PR #219 is open, but its base branch is `staging`, not `dev`.
+- PR #219 head points to this branch. The comparison against `staging` reports **220 commits ahead and 2,095 commits behind**. This is a highly diverged comparison, not a clean, reviewable Issue #126-only change set.
+- The PR diff contains a mixture of test/CI/docs, Lighthouse assets/configuration (which remain outside this review), schema implementation, and many product-source changes. It must be audited and narrowed before approval. The presence of Lighthouse-related files in the PR diff does not authorize evaluating Lighthouse results.
+- The latest Isolated Test Suite run for current HEAD, #49492286903, is queued/pending with zero jobs returned at the time of this update. The previous run #49490000778 was still in progress at the last recorded check. Neither is evidence of a completed green validation for current HEAD.
+
+### Delivery decision
+
+**Do not mark Issue #126 accepted or merge PR #219 yet.** The evidence report is detailed, but acceptance is blocked by:
+1. Current-head CI has not completed.
+2. The latest lint remediation has not been validated.
+3. Issue #126 is archived/closed as `not_planned`; the intended acceptance/closure path must be confirmed with the issue owner.
+4. PR #219 targets `staging` and is substantially diverged from it; the PR diff is not limited to the requested test-infrastructure work.
+5. The separate product-code Lint changes need their own review/change boundary.
+
+Lighthouse remains explicitly excluded from the technical acceptance assessment in this report.
