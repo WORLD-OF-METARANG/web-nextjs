@@ -542,7 +542,7 @@ Issue #126 is closed/archived with reason not_planned; it is not an active issue
 
 The separate Lighthouse quality gate now enforces the original timing budget across every route/device report:
 
-- **FCP:** maximum 300 ms, blocking assertion in Lighthouse CI.
+- **FCP:** strictly below 300 ms, blocking assertion in Lighthouse CI.
 - **TTI:** maximum 300 ms, blocking custom validation against the raw `interactive` audit value.
 - A missing report, missing metric, or non-numeric metric is a failure; it is never counted as a pass.
 - The metric validator checks all expected route/device pairs from the generated matrix. The GitHub Actions summary reports FCP and TTI pass/fail totals and per-page values.
