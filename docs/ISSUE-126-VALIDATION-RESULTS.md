@@ -537,3 +537,17 @@ At the latest check, PR #219 remains open against staging, not dev, has **149 ch
 Issue #126 is closed/archived with reason not_planned; it is not an active issue that can be declared completed by changing the PR alone.
 
 **Disposition:** the test harness is substantially validated and its failures are actionable application/dependency/asset findings. Delivery remains blocked by red lint/SEO gates, separate Lighthouse failures, the unimplemented 300 ms FCP/TTI wording unless formally descoped, PR base/diff contamination, and the archived issue state. No product code was changed by this documentation addendum.
+
+## Quality-gate update — FCP and TTI budgets
+
+The separate Lighthouse quality gate now enforces the original timing budget across every route/device report:
+
+- **FCP:** maximum 300 ms, blocking assertion in Lighthouse CI.
+- **TTI:** maximum 300 ms, blocking custom validation against the raw `interactive` audit value.
+- A missing report, missing metric, or non-numeric metric is a failure; it is never counted as a pass.
+- The metric validator checks all expected route/device pairs from the generated matrix. The GitHub Actions summary reports FCP and TTI pass/fail totals and per-page values.
+- LCP, TBT and CLS remain warning-only budgets; this change does not alter their thresholds or the category score gates.
+
+**Compatibility note:** Google removed TTI from the Lighthouse performance score and visible report in Lighthouse 10 because it was overly sensitive to outliers. The gate therefore reads the raw `interactive` audit value when available. If the installed Lighthouse version does not emit it, the strict requirement fails explicitly rather than silently skipping TTI. See [Google's TTI documentation](https://developer.chrome.com/docs/lighthouse/performance/interactive) and [Lighthouse 10 release notes](https://developer.chrome.com/blog/lighthouse-10-0).
+
+**Important:** this is a strict acceptance threshold, not a claim that the current application meets it. The next 120-audit run must establish actual pass/fail results.
