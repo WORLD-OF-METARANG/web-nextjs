@@ -11,9 +11,9 @@ interface AuthorCardProps {
 }
 
 const AuthorCard = ({ lang, article, mainData }: AuthorCardProps) => {
+  const [linkLoading, setLinkLoading] = useState(false);
   const author = article?.author;
   if (!author) return null;
-  const [linkLoading, setLinkLoading] = useState(false);
   return (
     <section className="w-full flex justify-center my-10">
       {linkLoading && (
