@@ -82,7 +82,7 @@ for (const item of manifest ?? []) {
       fail(`${url}: ${label} metric is missing or has no numericValue; a missing metric is not a pass.`);
     } else if (value >= LIMIT_MS) {
       stats[id].failed += 1;
-      fail(`${url}: ${label} is ${value.toFixed(1)} ms; required maximum is ${LIMIT_MS} ms.`);
+      fail(`${url}: ${label} is ${value.toFixed(1)} ms; required value is strictly below ${LIMIT_MS} ms.`);
     } else {
       stats[id].passed += 1;
     }
@@ -95,7 +95,7 @@ for (const url of expected) {
 
 for (const [id, label] of metrics) {
   const value = stats[id];
-  console.log(`[Lighthouse performance metric gate] ${label}: ${value.passed} passed / ${value.failed} failed (maximum ${LIMIT_MS} ms).`);
+  console.log(`[Lighthouse performance metric gate] ${label}: ${value.passed} passed / ${value.failed} failed (strictly below ${LIMIT_MS} ms).`);
 }
 
 if (process.exitCode !== 1) {
