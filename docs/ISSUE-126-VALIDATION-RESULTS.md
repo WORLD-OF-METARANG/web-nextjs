@@ -340,7 +340,7 @@ This section supersedes earlier pending-run statements in §§7–10 where they 
 
 ### 11.1 Isolated Test Suite
 
-<badge>Completed — failed final gate</badge>
+**Completed — failed final gate**
 
 | Stage | Result |
 |---|---|
@@ -400,7 +400,7 @@ The 20 axe findings include `scrollable-region-focusable` and `link-in-text-bloc
 
 ### 11.4 Lighthouse is independently completed and failed its quality gates
 
-<badge>120/120 reports collected</badge>
+**120/120 reports collected**
 
 Run #49493171860 successfully built the isolated production app, installed Chromium, executed all **120 audits** (30 route archetypes × 2 locales × 2 device profiles), wrote the per-page summary and uploaded the report artifact. The job failed on quality assertions, not on build, runner setup, Chromium installation, audit collection or artifact upload.
 
