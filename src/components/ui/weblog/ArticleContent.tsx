@@ -81,21 +81,23 @@ export default function ArticleContent({
           [&_td]:[overflow-wrap:anywhere]
           [&_th]:break-words
           [&_td]:break-words
-          [&_th]:px-4
-          [&_th]:py-3
-          [&_td]:px-4
-          [&_td]:py-3
-          [&_th]:border
-          [&_td]:border
-          [&_th]:border-gray-300
-          [&_td]:border-gray-300
-          dark:[&_th]:border-gray-700
-          dark:[&_td]:border-gray-700
-          dark:[&_th]:bg-gray-800
-          [&_th]:text-right
-          [&_td]:text-right
-          [&_th]:align-middle
-          [&_td]:align-middle
+[&_th]:px-4
+[&_th]:py-3
+[&_td]:px-4
+[&_td]:py-3
+[&_th]:border-gray-300
+[&_td]:border-gray-300
+dark:[&_table]:border-gray-300!
+[&_table]:border-gray-700!
+          prose-pre:max-w-full
+          prose-pre:overflow-x-auto
+          prose-pre:whitespace-pre
+          [&_pre]:max-w-full
+          [&_pre]:overflow-x-auto
+          [&_code]:[overflow-wrap:anywhere]
+          [&_a]:[overflow-wrap:anywhere]
+          [&_iframe]:max-w-full
+          [&_video]:max-w-full
         "
         dangerouslySetInnerHTML={{
           __html: normalizedHtml,
