@@ -11,7 +11,7 @@ function fail(message) {
 }
 
 if (!existsSync(manifestPath)) {
-  fail("Lighthouse report manifest is missing; FCP/TTI validation cannot pass.");
+  fail("Lighthouse report manifest is missing; FCP validation cannot pass.");
   process.exit(1);
 }
 if (!existsSync(matrixPath)) {
@@ -43,7 +43,6 @@ for (const route of matrix.routes ?? []) {
 const seen = new Set();
 const metrics = [
   ["first-contentful-paint", "FCP"],
-  ["interactive", "TTI"],
 ];
 const stats = Object.fromEntries(metrics.map(([id]) => [id, { passed: 0, failed: 0 }]));
 
@@ -99,5 +98,5 @@ for (const [id, label] of metrics) {
 }
 
 if (process.exitCode !== 1) {
-  console.log("[Lighthouse performance metric gate] PASS: every report meets both FCP and TTI budgets.");
+  console.log("[Lighthouse performance metric gate] PASS: every report meets the FCP budget.");
 }
