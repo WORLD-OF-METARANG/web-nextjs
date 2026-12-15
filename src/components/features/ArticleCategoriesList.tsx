@@ -29,6 +29,7 @@ export default function CategoriesGridClient({
 
   // ✅ state مشترک برای لودر
   const [activeLoadingId, setActiveLoadingId] = useState<string | null>(null);
+  const [imageSources, setImageSources] = useState<Record<string, string>>({});
 
   return (
     <>
@@ -36,7 +37,7 @@ export default function CategoriesGridClient({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 3xl:gap-10 mt-10">
           {visibleCategories.map((cat, index) => {
             const slug = categorySlugs[cat] || cat;
-            const [imgSrc, setImgSrc] = useState(categoryImages[cat] || "/default.png"); // ✅ برگشت
+            const imgSrc = imageSources[cat] || categoryImages[cat] || "/default.png"; // ✅ برگشت
             const isLoading = activeLoadingId === cat;
 
             return (
@@ -68,7 +69,7 @@ export default function CategoriesGridClient({
                     className="object-cover group-hover:scale-110 transition-transform duration-500"
                     priority={index === 0}
                     fetchPriority={index === 0 ? "high" : "auto"}
-                    onError={() => setImgSrc("/default.png")} // ✅ برگشت
+                    onError={() => setImageSources((current) => ({ ...current, [cat]: "/default.png" }))} // fallback
                   />
 
                   <div className="absolute inset-0 bg-linear-to-br to-black/90 via-black/60 from-black/5 transition" />
