@@ -65,6 +65,17 @@ try {
 }
 
 try {
+  console.log("Validating the 300ms FCP/TTI budgets from every Lighthouse report...");
+  await runNode("scripts/assert-lighthouse-performance-metrics.mjs");
+} catch (performanceMetricError) {
+  if (pipelineError) {
+    console.error("Performance metric validation also failed:", performanceMetricError);
+  } else {
+    pipelineError = performanceMetricError;
+  }
+}
+
+try {
   console.log("Validating the 100% Accessibility category score and every automated Accessibility audit (no exceptions)...");
   await runNode("scripts/assert-lighthouse-accessibility.mjs");
 } catch (accessibilityError) {
