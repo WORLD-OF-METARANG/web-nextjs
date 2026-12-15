@@ -180,7 +180,7 @@ This update supersedes run #49493171938 and Lighthouse #49493171860 wherever ear
 
 ### Current PR status and scope
 
-PR #219 is still open against staging, has **149 changed files (7,914 additions / 2,258 deletions)** and is not mergeable. It combines test/CI/docs with product schema implementation, Lighthouse files and the nine-file lint remediation. Issue #126 is archived/closed as not_planned. Do not merge this PR as the Issue #126 test-only deliverable.
+PR #219 is still open against staging, has **149 changed files; additions/deletions vary as documentation is updated** and is not mergeable. It combines test/CI/docs with product schema implementation, Lighthouse files and the nine-file lint remediation. Issue #126 is archived/closed as not_planned. Do not merge this PR as the Issue #126 test-only deliverable.
 
 ### Requirement clarification
 
