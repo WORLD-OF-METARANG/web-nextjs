@@ -188,6 +188,6 @@ The original Issue #126 wording specifies FCP and TTI below 300 ms. The separate
 
 **Latest evidence:** [Isolated Test Suite #49500855856](https://github.com/WORLD-OF-METARANG/web-nextjs/actions/runs/49500855856), [Lighthouse #49500856159](https://github.com/WORLD-OF-METARANG/web-nextjs/actions/runs/49500856159), [ESLint artifact](https://github.com/WORLD-OF-METARANG/web-nextjs/actions/runs/49500855856/artifacts/16860439586), [Lighthouse reports](https://github.com/WORLD-OF-METARANG/web-nextjs/actions/runs/49500856159/artifacts/16863890510).
 
-## Quality-gate criterion added — FCP / TTI under 300 ms
+## Quality-gate criterion added — FCP / TTI strictly under 300 ms
 
-The separate Lighthouse gate now blocks when FCP or TTI exceeds 300 ms on any expected route/device report. Missing TTI data is also a failure. This criterion is an acceptance threshold only; it is not evidence that the current application passes. TTI is a legacy Lighthouse metric removed from the visible report/scoring in Lighthouse 10, so the raw `interactive` audit must be confirmed in the next run. If it is not emitted by the installed version, the gate will fail transparently and the metric source must be resolved rather than waived.
+The separate Lighthouse gate now blocks when FCP or TTI is 300 ms or greater on any expected route/device report. Missing TTI data is also a failure. This criterion is an acceptance threshold only; it is not evidence that the current application passes. TTI is a legacy Lighthouse metric removed from the visible report/scoring in Lighthouse 10, so the raw `interactive` audit must be confirmed in the next run. If it is not emitted by the installed version, the gate will fail transparently and the metric source must be resolved rather than waived.
