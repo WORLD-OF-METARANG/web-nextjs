@@ -527,7 +527,7 @@ Artifact: [lighthouse-ci-reports](https://github.com/WORLD-OF-METARANG/web-nextj
 - Hreflang remains excluded from the agreed gate.
 - The 329-page crawl exceeds the 60+ URL target and includes all active locales.
 - Schema validation covers all crawled pages, with a separate 210-combination registry/browser test.
-- Lighthouse is run in a separate workflow by the agreed scope split. However, the original Issue #126 text specifies FCP and TTI below 300 ms. The current configuration instead treats FCP ≤ 1,800 ms as a warning, has no TTI assertion, and also records LCP/TBT/CLS as warnings. Therefore, the original 300 ms FCP/TTI wording is **not implemented as a blocking acceptance gate**. This must be explicitly accepted as a scope/criteria change or resolved with the issue owner; do not silently claim literal compliance.
+- Lighthouse is run in a separate workflow. The current quality gate now enforces FCP strictly below 300 ms. TTI is intentionally excluded because the current Lighthouse version does not provide it as a supported, reliable metric. LCP/TBT/CLS remain warning-only budgets.
 - The isolated suite and Lighthouse workflows are both red on the latest commit. The test infrastructure is functioning, but the overall quality gates are not green.
 
 ### 12.7 PR and delivery boundary
