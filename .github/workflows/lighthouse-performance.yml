@@ -75,6 +75,9 @@ jobs:
           cp .env.example .env.local
           test -s .env.local
 
+      - name: Snapshot active production translations for isolated Lighthouse tests
+        run: node scripts/prepare-ci-translations.mjs
+
       - name: Start translation and application API mock
         run: |
           MOCK_ACTIVE_LANGUAGES="$SCHEMA_EXPECTED_ACTIVE_LOCALES" node scripts/mock-api-server.mjs > /tmp/metarang-mock-api.log 2>&1 &
@@ -89,9 +92,8 @@ jobs:
           echo "Mock API did not become ready."
           exit 1
 
-      - name: Build production app with real translations and mocked application APIs
+      - name: Build production app with snapshot-backed translations and mocked application APIs
         env:
-          TRANSLATION_ADMIN_API_BASE_URL: https://admin.metarang.com
           LIGHTHOUSE_SOURCE_MAPS: "true"
           LIGHTHOUSE_TEST_MODE: "true"
           NEXT_PUBLIC_LIGHTHOUSE_TEST_MODE: "true"
@@ -107,8 +109,6 @@ jobs:
 
       - name: Run Lighthouse CI — 120 audits
         timeout-minutes: 100
-        env:
-          TRANSLATION_ADMIN_API_BASE_URL: https://admin.metarang.com
         run: npm run test:lighthouse
 
       - name: Write per-page Lighthouse results to job summary
