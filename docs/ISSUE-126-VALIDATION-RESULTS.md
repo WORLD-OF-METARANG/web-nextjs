@@ -210,3 +210,74 @@ For an honest handoff:
 
 ---
 **Change boundary:** this document records evidence from the CI run. It does not change application code, SEO implementation, lint rules, or Lighthouse configuration.
+
+
+## 7. Test-infrastructure audit — separating CI defects from application findings
+
+### Evidence that the test environment is functioning
+
+The completed run #49376106322 and the in-progress rerun #49489261613 provide the following infrastructure evidence:
+
+| Infrastructure / test stage | Evidence | Assessment |
+|---|---|---|
+| Runner setup, checkout, Node setup | Completed successfully in the rerun | No setup or checkout failure observed |
+| Dependency installation | Completed successfully in the rerun | No package-install failure observed |
+| Isolated environment from `.env.example` | Completed successfully in the rerun | Required test environment preparation succeeded |
+| Unit and integration execution | Both completed successfully in the rerun | Test runner executed suites successfully |
+| MSW coverage generation and scoped coverage verification | Completed successfully in the rerun | Coverage tooling and scoped mock-handler verification executed |
+| Translation snapshot and API mock startup | Completed successfully in the rerun | Snapshot/mock infrastructure started successfully |
+| Production build in mock environment | Completed successfully in the rerun | The app can be built with the isolated test dependencies |
+| TypeScript type-check | Completed successfully in the rerun | No TypeScript gate failure |
+| Playwright Chromium installation and executable resolution | Completed successfully in the rerun | Browser dependency setup succeeded |
+| Full crawl and Schema checks | 329/329 crawl and schema URLs passed in run #49376106322; Schema.org and Schema Beacon checks also passed | No crawl transport, locale omission, or schema-validator infrastructure failure in that run |
+
+The rerun #49489261613 is still executing at the time of this report update. Its Unit, Integration, MSW coverage, translation/API mock, build, type-check and Chromium setup steps have completed successfully. The untagged E2E step is still running; later UI, contact, security and SEO steps have not yet completed. Therefore, the rerun is supporting evidence, not yet a completed end-to-end confirmation.
+
+### Classification of the observed failures
+
+**Application/product-code findings (not test-infrastructure failures):**
+- ESLint produced 1,442 errors and 92 warnings in the prior artifact. All 257 files containing diagnostics are under `src/`; no test, script, workflow or documentation file appears in that finding set. The artifact has zero fatal parser/configuration errors. This is evidence of lint findings in application source, not a broken ESLint installation or missing configuration.
+- The SEO crawl reached and inspected all 329 locale URLs. H1 counts, canonical elements, Open Graph tags, and repeated title/description values are assertions against actual rendered output. The failures are content/markup/metadata observations from the application build, not crawl setup failures.
+- The repeated Article/News category metadata, H1, canonical and OG findings are retained as application findings for a separate remediation task. Their exact production incidence must still be confirmed against deployed production URLs.
+
+**Test-data finding (not proof of a production defect):**
+- The duplicate citizen/referral description is sourced from a shared mock fixture. It is a fixture-data collision. Keep it separately classified and do not present it to the client as a confirmed production metadata defect.
+
+**No demonstrated infrastructure failure in the reviewed runs:**
+- No dependency installation, environment preparation, mock startup, build, TypeScript, browser installation, crawl transport, or schema-validation setup failure is present in the completed evidence.
+- This is a bounded conclusion about the reviewed CI runs, not a claim that infrastructure can never fail. If the remaining E2E/SEO stages in run #49489261613 fail with a runner, timeout, browser, network, or artifact-upload error, classify that failure separately rather than attributing it to product code.
+
+### Client-facing conclusion
+
+The reviewed failures are attributable to application-source lint diagnostics and rendered application output, plus one known mock-fixture collision. The available evidence does **not** show a broken test runner or CI environment. Do not describe the overall workflow as green: ESLint and SEO metadata checks are failing, and run #49489261613 is not complete yet.
+
+The test infrastructure should be considered validated for the stages that have completed. The remaining E2E and SEO stages must finish successfully before closing the infrastructure-verification step.
+
+## 8. Separate remediation backlog after Issue #126
+
+The following items should be retained as a traceable backlog so they are not lost after handoff:
+
+| Priority | Work item | Evidence / scope |
+|---|---|---|
+| P1 | Review conditional React Hook usage | 26 `react-hooks/rules-of-hooks` diagnostics in 8 source files |
+| P1 | Review state/effect and render-stability diagnostics | 53 `set-state-in-effect`, plus immutability, purity, refs and static-component findings |
+| P1 | Fix missing/duplicate H1 output | 13 route patterns across 7 locales |
+| P1 | Fix missing/duplicate Open Graph metadata | Missing OG fields and duplicate five-property groups described in §2.2 |
+| P1 | Remove duplicate canonical output | 14 locale/route findings described in §2.3 |
+| P2 | Differentiate Article and News category metadata | Repeated localized title/description values described in §2.4 |
+| P2 | Review remaining ESLint source debt | 606 explicit `any`, 716 error-boundaries diagnostics and remaining errors/warnings; deduplicate by source construct before estimating work |
+| P2 | Correct or explicitly account for shared citizen mock description | Fixture-only collision; do not treat as confirmed production defect |
+| P2 | Review accessibility findings if included in a separate acceptance scope | 20 axe findings described in §2.5 |
+
+No item in this backlog is being fixed by this documentation update. Product-code changes remain outside the Issue #126 test-only boundary.
+
+### Handoff gate
+
+Before declaring the test-infrastructure verification complete:
+1. Wait for run #49489261613 to finish.
+2. Confirm untagged E2E, dedicated UI/contact/security tests, SEO crawl, Schema browser validation, Schema Beacon and artifact uploads complete without infrastructure errors.
+3. If SEO assertions fail, preserve their page-level findings as product output failures; if the runner itself fails, investigate that separately.
+4. Keep Lighthouse excluded, as previously agreed.
+
+---
+**Scope reaffirmation:** this report update changes documentation only. It does not modify application source, tests, workflows, lint configuration, SEO behavior, or Lighthouse.
