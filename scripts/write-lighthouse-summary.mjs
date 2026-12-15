@@ -52,7 +52,7 @@ const thresholds = {
 };
 const stats = Object.fromEntries(Object.keys(thresholds).map((key) => [key, { passed: 0, failed: 0 }]));
 const rows = [];
-const metricThresholds = { "first-contentful-paint": 300, interactive: 300 };
+const metricThresholds = { "first-contentful-paint": 299.999, interactive: 299.999 };
 const metricStats = Object.fromEntries(Object.keys(metricThresholds).map((key) => [key, { passed: 0, failed: 0 }]));
 let accessibilityAuditFailures = 0;
 let invalidReports = 0;
@@ -136,12 +136,12 @@ const lines = [
   categoryLine("Accessibility", "accessibility", "100% plus every automated Accessibility audit passing"),
   categoryLine("Best Practices", "best-practices", "100%"),
   categoryLine("Performance", "performance", "at least 95%"),
-  `- **FCP ≤300 ms:** ${metricStats["first-contentful-paint"].passed}/${rows.length} passed, ${metricStats["first-contentful-paint"].failed}/${rows.length} failed.`,
-  `- **TTI ≤300 ms:** ${metricStats.interactive.passed}/${rows.length} passed, ${metricStats.interactive.failed}/${rows.length} failed; missing TTI values fail the gate.`,
+  `- **FCP <300 ms:** ${metricStats["first-contentful-paint"].passed}/${rows.length} passed, ${metricStats["first-contentful-paint"].failed}/${rows.length} failed.`,
+  `- **TTI <300 ms:** ${metricStats.interactive.passed}/${rows.length} passed, ${metricStats.interactive.failed}/${rows.length} failed; missing TTI values fail the gate.`,
   `- **Accessibility audit findings:** ${accessibilityAuditFailures} failed automated audits; no findings are waived.`,
   `- **Coverage / report integrity:** ${manifest.length}/${expectedReports} reports; ${coverageFailures + invalidReports} coverage or invalid-report failures.`,
   "",
-  "Quality gates: Performance ≥ 95; FCP ≤300 ms; TTI ≤300 ms; Accessibility = 100 and every automated Accessibility audit passes; Best Practices = 100; SEO = 100. Missing FCP/TTI values fail. LCP/TBT/CLS budgets remain warnings. No Accessibility audit is waived.",
+  "Quality gates: Performance ≥ 95; FCP <300 ms; TTI <300 ms; Accessibility = 100 and every automated Accessibility audit passes; Best Practices = 100; SEO = 100. Missing FCP/TTI values fail. LCP/TBT/CLS budgets remain warnings. No Accessibility audit is waived.",
   "",
   "| Locale | Profile | Page archetype | Performance | Accessibility | Best Practices | SEO | Accessibility audit failures | FCP | TTI | LCP | TBT | CLS |",
   "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
