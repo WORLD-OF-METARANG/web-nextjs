@@ -65,7 +65,7 @@ try {
 }
 
 try {
-  console.log("Validating the 300ms FCP/TTI budgets from every Lighthouse report...");
+  console.log("Validating the strict 300ms FCP budget from every Lighthouse report...");
   await runNode("scripts/assert-lighthouse-performance-metrics.mjs");
 } catch (performanceMetricError) {
   if (pipelineError) {
