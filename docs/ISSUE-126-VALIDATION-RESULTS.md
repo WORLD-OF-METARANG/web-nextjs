@@ -428,3 +428,112 @@ The 47 route patterns × 7 active locales produce 329 crawled URLs, satisfying t
 - The current CI evidence does not authorize changing product code under the Issue #126 scope.
 
 **Decision:** test execution and diagnostic reporting are substantially implemented and validated. Final delivery/merge is still blocked by product findings, PR scope contamination/divergence, and the archived Issue/incorrect PR base. The next safe step is to isolate the test/CI/documentation changes from product-source changes and confirm the intended target branch before opening a clean reviewable PR.
+
+
+## 12. Superseding verification — latest commit and completed workflows
+
+This section supersedes the earlier run-specific totals in §11. The earlier run remains historical evidence; use the following results as the latest baseline.
+
+**Branch:** fix/issue-126-schema-ci-clean-base  
+**Commit tested:** 4d20214471240d42fd11bae6fb49abbdd9a2de39  
+**Isolated Test Suite:** [Run #49500855856](https://github.com/WORLD-OF-METARANG/web-nextjs/actions/runs/49500855856)  
+**Lighthouse:** [Run #49500856159](https://github.com/WORLD-OF-METARANG/web-nextjs/actions/runs/49500856159)
+
+### 12.1 Infrastructure and test execution
+
+The Isolated Test Suite completed. These stages passed:
+- Dependency installation, environment preparation, translation snapshot and local API mock startup.
+- Unit tests: **318 passed, 0 failed**.
+- Integration tests: **220 passed, 0 failed**.
+- MSW coverage generation and scoped coverage verification.
+- Production build and TypeScript type-check.
+- Untagged E2E, dedicated UI, contact-form and security tests.
+- SEO application build, browser/schema validation and Schema Beacon execution.
+- Summary and all expected report-artifact uploads.
+
+The final workflow failed because **ESLint and the SEO crawl returned application findings**. The report-generation and artifact-upload steps completed successfully. No runner setup, dependency installation, build, browser installation, crawl transport, or schema-validator initialization failure was observed.
+
+npm ci also printed an npm audit summary of **8 dependency vulnerabilities (1 low, 5 moderate, 1 high, 1 critical)**. The security test suite passing is not equivalent to a clean dependency audit. No package-level attribution is included in this run's summary; create a separate dependency-audit follow-up rather than guessing which packages are affected.
+
+### 12.2 Latest SEO crawl
+
+| Stage | Attempted | Passed | Failed | Finding rows |
+|---|---:|---:|---:|---:|
+| Page crawl | 329 | 329 | 0 | 0 |
+| SEO metadata | 329 | 187 | 142 | 235 |
+| Accessibility (axe) | 329 | 309 | 20 | 20 |
+| Schema validation | 329 | 329 | 0 | 0 |
+
+Coverage: **47 route patterns (15 static + 32 dynamic) × 7 active locales** (ar, zh, en, ja, fa, ru, tr) = 329 URLs. Every URL returned HTTP 200. The crawler extracted **609 JSON-LD script blocks** and validated schema on all 329 pages.
+
+The 235 SEO rows group as follows:
+- **H1:** 91 rows across 13 route patterns, repeated in all seven locales. Five patterns render two H1s (/education, /rand-id/hm, /whitepaper, /education/category/general, /education/category/general/basics); seven patterns render no H1 (/calendar/1, four citizen subpages, /versions, /versions/1.0); /education/category/general/basics/1 renders three.
+- **Open Graph:** 79 rows: 35 missing tags and 44 duplicated tags. This is a different distribution from the previous run; use the current artifact, not the older 105-row breakdown.
+- **Canonical:** 9 duplicate-canonical rows. The affected locale/route pairs are ar:/calendar/1, ar:/citizens/hm-2000001/buildings, ar:/citizens/hm-2000001/wallet, zh:/education/category, en:/citizens/hm-2000001/referral, en:/education/category/general/basics/1, ja:/news/categories/general/sample-news, ru:/education, and ru:/enamad.
+- **Duplicate titles:** 28 rows, representing Articles/News category collisions across the seven locales.
+- **Duplicate descriptions:** 28 rows. Fourteen are the shared citizen/referral mock-fixture description and must not be reported as a confirmed production defect; the other fourteen are Articles/News category collisions.
+
+No title-maximum or description-maximum failures were reported in this run. The current source assertions enforce **Title ≤ 70 characters** and **Description ≤ 160 characters**, with no minimum-length assertion. Hreflang is not a gate under the agreed scope.
+
+The 20 axe findings group into 14 scrollable-region-focusable findings (citizen profile and whitepaper layouts) and 6 link-in-text-block findings (education video detail route). They are accessibility/product findings, not page-crawl or Schema infrastructure failures.
+
+### 12.3 Latest ESLint artifact
+
+The current ESLint run reports **1,415 errors and 94 warnings across 253 source files**, with **zero fatal parser/configuration errors**. Largest groups:
+- react-hooks/error-boundaries: 716 errors / 32 files.
+- @typescript-eslint/no-explicit-any: 605 / 208 files.
+- react-hooks/set-state-in-effect: 53 / 39 files.
+- react-hooks/immutability: 10 / 8 files.
+- prefer-const: 8 / 3 files.
+- react-hooks/static-components: 6 / 4 files.
+- react-hooks/purity: 5 / 3 files.
+- react-hooks/refs: 4 / 3 files.
+- Warnings: 59 no-unused-vars, 30 exhaustive-deps, 4 parser/unknown and 1 no-img-element.
+
+The current output has no react-hooks/rules-of-hooks findings, but the nine application-source edits made during the separate lint-remediation attempt still require independent behavior/security review. The 716 error-boundaries messages are not 716 unique defects; deduplicate by enclosing try/catch construct. Do not treat explicit-any findings as demonstrated runtime failures.
+
+Artifact: [eslint-findings-report](https://github.com/WORLD-OF-METARANG/web-nextjs/actions/runs/49500855856/artifacts/16860439586).
+
+### 12.4 JSON-LD, Schema.org and Google-feature preflight
+
+- Browser schema validation passed **210 locale/route combinations** (30 indexable patterns × 7 locales).
+- Offline Schema.org baseline validation passed **367 payloads**, with 0 errors and 0 warnings, vocabulary version 30.0.
+- Schema Beacon processed **367 pages with structured data**: 0 critical, 0 high, 0 medium and **57 low** recommendations.
+- Low recommendations concern optional fields on VideoObject, Organization, LocalBusiness, Article/NewsArticle and ProfilePage. They are recommendations, not blocking schema errors.
+- The report explicitly marks official external Google Rich Results Test validation as pending. Do not claim that CI ran Google's official Rich Results Test or proved live production eligibility.
+
+### 12.5 Separate Lighthouse baseline
+
+Lighthouse completed **120/120 reports** (30 indexable archetypes × 2 locales, fa/en × mobile/desktop). Build, Chromium setup, report collection, summary generation and artifact upload all passed; quality assertions failed.
+
+| Category | Latest result |
+|---|---:|
+| Performance | 51/120 below the 0.95 threshold; average score 0.897; minimum 0.62 |
+| Best Practices | 3/120 below 1.00 |
+| Accessibility | 4/120 reports at 0.96; strict validator records 8 failures when category and audit failures are counted separately |
+| SEO | 120/120 at 1.00 |
+
+Performance examples include /fa mobile at 0.62 (LCP 5.8 s, Speed Index 17.6 s) and the sample-news routes with LCP around 14.8–15.5 s. Repeated diagnostics include unused JavaScript, main-thread work, forced reflow, legacy JavaScript, JS boot-up and layout shifts. These are diagnostic occurrences, not counts of unique defects.
+
+The three Best Practices failures are not all established product defects: two are external S3 image requests returning HTTP 504 (buildings-dark.png and the About image); the third is a React streaming $RS parentNode exception on the English homepage. Investigate external asset availability and the streaming exception separately.
+
+The four Accessibility report failures are link-in-text-block on /education/category/general/basics/1 for fa/en on mobile and desktop. No Accessibility audit is waived. SEO category assertions passed in all 120 Lighthouse reports.
+
+Artifact: [lighthouse-ci-reports](https://github.com/WORLD-OF-METARANG/web-nextjs/actions/runs/49500856159/artifacts/16863890510).
+
+### 12.6 Requirements alignment and remaining acceptance gap
+
+- The accepted project decision is maximum-only metadata length validation: Title ≤ 70 and Description ≤ 160. The implementation matches that decision; it does not enforce minimum lengths.
+- Hreflang remains excluded from the agreed gate.
+- The 329-page crawl exceeds the 60+ URL target and includes all active locales.
+- Schema validation covers all crawled pages, with a separate 210-combination registry/browser test.
+- Lighthouse is run in a separate workflow by the agreed scope split. However, the original Issue #126 text specifies FCP and TTI below 300 ms. The current configuration instead treats FCP ≤ 1,800 ms as a warning, has no TTI assertion, and also records LCP/TBT/CLS as warnings. Therefore, the original 300 ms FCP/TTI wording is **not implemented as a blocking acceptance gate**. This must be explicitly accepted as a scope/criteria change or resolved with the issue owner; do not silently claim literal compliance.
+- The isolated suite and Lighthouse workflows are both red on the latest commit. The test infrastructure is functioning, but the overall quality gates are not green.
+
+### 12.7 PR and delivery boundary
+
+At the latest check, PR #219 remains open against staging, not dev, has **149 changed files (7,914 additions / 2,258 deletions)**, and GitHub reports mergeable: false. It mixes test/CI/documentation with the JSON-LD product implementation, Lighthouse configuration/assets and nine-file lint remediation. It is not a clean Issue #126 test-only change set and should not be merged as-is.
+
+Issue #126 is closed/archived with reason not_planned; it is not an active issue that can be declared completed by changing the PR alone.
+
+**Disposition:** the test harness is substantially validated and its failures are actionable application/dependency/asset findings. Delivery remains blocked by red lint/SEO gates, separate Lighthouse failures, the unimplemented 300 ms FCP/TTI wording unless formally descoped, PR base/diff contamination, and the archived issue state. No product code was changed by this documentation addendum.
