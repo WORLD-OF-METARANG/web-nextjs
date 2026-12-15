@@ -6,7 +6,7 @@ import SearchComponent from "@/components/Search/SearchComponent";
 import BreadCrumb from "@/components/shared/BreadCrumb";
 import CitizenListLoader from "@/components/list/CitizenListLoader";
 import CitizenListSkeleton from "@/components/skeleton/CitizenListSkeleton";
-import useServerDarkMode from "@/hooks/use-server-dark-mode";
+import getServerDarkMode from "@/hooks/use-server-dark-mode";
 import React, { Suspense } from 'react';
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
@@ -69,7 +69,7 @@ export default async function CitizensPage({ params }: CitizensPageProps) {
     ]);
 
     const mainData = await getMainFile(langData);
-    const defaultTheme = useServerDarkMode();
+    const defaultTheme = await getServerDarkMode();
 
     // ❌ قبلاً اینجا بود: let allCitizenArray = await getAllCitizen("1");
     // این خط باعث می‌شد رندر کل صفحه (نه فقط لیست) منتظر جواب API بمونه؛
