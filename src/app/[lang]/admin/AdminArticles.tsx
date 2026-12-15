@@ -61,12 +61,11 @@ interface Article {
 }
 
 export default function AdminArticles({ loggedInUserData }: AdminArticlesProps) {
-if (!["hm-2000003", "hm-2000007" , "hm-2000001"].includes(loggedInUserData.code.trim().toLowerCase())) {
-    console.log("LoggedIn code (trimmed):", loggedInUserData.code.trim().toLowerCase());
-    return <p  className="mx-auto my-10">دسترسی ندارید</p>;
+  if ((!error)) return <p className="mx-auto my-10">دسترسی ندارید</p>;
+  return <AdminArticlesContent loggedInUserData={loggedInUserData} />;
 }
 
-
+function AdminArticlesContent({ loggedInUserData }: AdminArticlesProps) {
   const [articlesList, setArticlesList] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingArticle, setEditingArticle] = useState<number | null>(null);
