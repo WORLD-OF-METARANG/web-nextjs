@@ -327,3 +327,104 @@ The nine source-file edits above belong to the separate Lint remediation work. I
 5. The separate product-code Lint changes need their own review/change boundary.
 
 Lighthouse remains explicitly excluded from the technical acceptance assessment in this report.
+
+
+## 11. Latest current-head CI evidence — 2026-12-15
+
+This section supersedes earlier pending-run statements in §§7–10 where they refer to runs before the current completed CI attempt.
+
+**Tested branch:** `fix/issue-126-schema-ci-clean-base`  
+**Tested commit:** `4c07ed28c8f99838385321378ac42230716cf93d`  
+**Isolated Test Suite:** [Run #49493171938](https://github.com/WORLD-OF-METARANG/web-nextjs/actions/runs/49493171938)  
+**Lighthouse Performance Tests:** [Run #49493171860](https://github.com/WORLD-OF-METARANG/web-nextjs/actions/runs/49493171860)
+
+### 11.1 Isolated Test Suite
+
+<badge>Completed — failed final gate</badge>
+
+| Stage | Result |
+|---|---|
+| Dependency installation / isolated environment | Passed |
+| Unit tests | Passed |
+| Integration tests | Passed |
+| MSW coverage generation and verification | Passed |
+| Translation snapshot preparation / mock startup | Passed |
+| Production build | Passed |
+| TypeScript type-check | Passed |
+| Untagged E2E | Passed |
+| Dedicated UI tests | Passed |
+| Contact-form tests | Passed |
+| Security tests | Passed |
+| JSON-LD / Google browser validation | Passed |
+| Offline Schema.org validation | Passed — 367 payloads, 0 errors, 0 warnings; vocabulary 30.0 |
+| Schema Beacon | Passed |
+| ESLint | Failed — existing application-source diagnostics |
+| SEO metadata crawl | Failed — rendered-page findings |
+| Final required-suite gate | Failed, as expected when required lint/SEO steps fail |
+
+The crawl itself completed all **329/329 URLs**: 47 route patterns (15 static + 32 dynamic) across seven locales (`ar, zh, en, ja, fa, ru, tr`). All pages returned HTTP 200. It recorded **186 SEO-clean pages and 143 pages with one or more SEO findings (242 issue rows)**. The separate accessibility scan completed 329/329 pages and reported **20 violations** (309 pages passed that stage, 20 failed). Schema validation passed on **329/329 pages**, with **609 JSON-LD script blocks** extracted.
+
+These are not infrastructure failures: the build, type-check, browser execution, crawl, report generation and artifact uploads completed. The failing SEO/lint gates are reporting application output and source-code diagnostics. Do not mark the entire workflow green, and do not weaken the assertions to hide these findings.
+
+### 11.2 Current ESLint result
+
+The current run reports **1,415 errors and 94 warnings across 253 source files**, with zero fatal parser/configuration errors. Largest rule groups:
+
+| Rule | Errors | Warnings | Files |
+|---|---:|---:|---:|
+| `react-hooks/error-boundaries` | 716 | 0 | 32 |
+| `@typescript-eslint/no-explicit-any` | 605 | 0 | 208 |
+| `react-hooks/set-state-in-effect` | 53 | 0 | 39 |
+| `react-hooks/immutability` | 10 | 0 | 8 |
+| `prefer-const` | 8 | 0 | 3 |
+| `react-hooks/static-components` | 6 | 0 | 4 |
+| `react-hooks/purity` | 5 | 0 | 3 |
+| `react-hooks/refs` | 4 | 0 | 3 |
+| `@typescript-eslint/no-unused-vars` | 0 | 59 | 47 |
+| `react-hooks/exhaustive-deps` | 0 | 30 | 24 |
+
+The current report no longer lists `react-hooks/rules-of-hooks`; however, nine application-source files were changed in the separate lint-remediation attempt. This is not authorization to treat those product changes as Issue #126 work. Review them separately for behavior/security regressions and keep them out of a test-only handoff. The current report artifact is [eslint-findings-report](https://github.com/WORLD-OF-METARANG/web-nextjs/actions/runs/49493171938/artifacts/16859290298).
+
+### 11.3 Latest SEO and accessibility findings
+
+The latest crawl summary is **242 SEO issue rows**, not the 266 rows from run #49376106322. The current per-route report is the source of truth for this run; do not carry the earlier issue-row total forward as if it were unchanged.
+
+The repeated categories remain:
+- H1 structure: some route patterns still render a count other than exactly one.
+- Open Graph: missing or duplicate properties on affected routes.
+- Canonical: duplicate canonical links on affected locale/route combinations.
+- Duplicate localized titles/descriptions between distinct Articles and News category pages.
+- A citizen-profile/referral description collision is fixture-backed and must not be presented as a confirmed production defect.
+
+The 20 axe findings include `scrollable-region-focusable` and `link-in-text-block`. They are genuine rendered accessibility findings in the isolated build, but remain separate product remediation work.
+
+### 11.4 Lighthouse is independently completed and failed its quality gates
+
+<badge>120/120 reports collected</badge>
+
+Run #49493171860 successfully built the isolated production app, installed Chromium, executed all **120 audits** (30 route archetypes × 2 locales × 2 device profiles), wrote the per-page summary and uploaded the report artifact. The job failed on quality assertions, not on build, runner setup, Chromium installation, audit collection or artifact upload.
+
+Log-level assertion counts:
+- **50 Performance category failures** against the configured minimum score of 0.95.
+- **1 Best Practices category failure** against 1.00.
+- **1 SEO category failure** against 1.00.
+- The separate strict Accessibility validator checked all 120 reports and found **10 category/audit failures**. They include a missing document title on `/fa/calendar` (mobile) and `link-in-text-block` on `/education/category/general/basics/1` for fa/en on mobile and desktop.
+
+The Lighthouse configuration currently treats FCP (1,800 ms), LCP (2,500 ms), TBT (200 ms) and CLS (0.1) as warnings, not blocking assertions. The category gates remain blocking. The raw report bundle is [lighthouse-ci-reports](https://github.com/WORLD-OF-METARANG/web-nextjs/actions/runs/49493171860/artifacts/16857979338).
+
+This is a product-quality baseline, not evidence that the Lighthouse test harness failed. Do not lower thresholds or waive automated accessibility audits just to obtain a green run. Fixes belong in separate product work.
+
+### 11.5 Acceptance criteria clarification and current disposition
+
+The Issue #126 body originally describes title/description length as a standard range with both short and long values failing. The explicit project decision for this delivery is narrower: **enforce maximum lengths only** — Title ≤ 70 characters and Description ≤ 160 characters; do not add minimum-length failures. The current crawler contains maximum-only assertions. Hreflang is excluded from the gate because it is not part of the accepted scope.
+
+The 47 route patterns × 7 active locales produce 329 crawled URLs, satisfying the 60+ URL coverage target. The schema-specific browser pass and offline vocabulary validation are green. However, the overall isolated workflow is not green because the product-source lint and SEO checks fail. This must be stated honestly in the handoff: the test infrastructure is executing and exposing findings, but the live acceptance gate is not currently passing.
+
+### 11.6 Repository handoff blockers remain
+
+- Issue #126 is archived/closed with state reason `not_planned`; it is not an active open issue to close as completed.
+- PR #219 is open against `staging`, not `dev`, and its current diff is **148 files** (7,659 additions / 2,258 deletions). It is not a test-only change set and GitHub reports it as not mergeable.
+- The PR contains extensive application-source/schema changes and the separate nine-file lint remediation. Do not merge it as-is or claim Issue #126 is ready for approval.
+- The current CI evidence does not authorize changing product code under the Issue #126 scope.
+
+**Decision:** test execution and diagnostic reporting are substantially implemented and validated. Final delivery/merge is still blocked by product findings, PR scope contamination/divergence, and the archived Issue/incorrect PR base. The next safe step is to isolate the test/CI/documentation changes from product-source changes and confirm the intended target branch before opening a clean reviewable PR.
