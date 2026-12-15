@@ -38,7 +38,7 @@ module.exports = {
         "link-in-text-block": ["error"],
         "categories:best-practices": ["error", { minScore: 1 }],
         "categories:seo": ["error", { minScore: 1 }],
-        "first-contentful-paint": ["warn", { maxNumericValue: 1800 }],
+        "first-contentful-paint": ["error", { maxNumericValue: 300 }],
         "largest-contentful-paint": ["warn", { maxNumericValue: 2500 }],
         "total-blocking-time": ["warn", { maxNumericValue: 200 }],
         "cumulative-layout-shift": ["warn", { maxNumericValue: 0.1 }],
