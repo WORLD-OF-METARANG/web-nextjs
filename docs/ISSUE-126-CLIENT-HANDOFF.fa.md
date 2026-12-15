@@ -451,7 +451,8 @@ Lighthouse در workflow مستقل `.github/workflows/lighthouse-performance.ym
 - [ESLint artifact](https://github.com/WORLD-OF-METARANG/web-nextjs/actions/runs/49500855856/artifacts/16860439586)
 - [Lighthouse reports artifact](https://github.com/WORLD-OF-METARANG/web-nextjs/actions/runs/49500856159/artifacts/16863890510)
 - [گزارش تفصیلی یافته‌های CI](./ISSUE-126-VALIDATION-RESULTS.md)
-- [Backlog مشکلات کد محصول](./PRODUCT-CODE-FINDINGS-BACKLOG.md)
+- [گزارش مستقل مشکلات کد محصول به‌جز Lighthouse](./PRODUCT-CODE-FINDINGS-NON-LIGHTHOUSE.fa.md)
+- [Backlog قبلی یافته‌ها (شامل سوابق Lighthouse)](./PRODUCT-CODE-FINDINGS-BACKLOG.md)
 - [راهنمای اجرای تست‌ها](./TESTING.md)
 - [راهنمای اعتبارسنجی Google و JSON-LD](./JSON-LD-GOOGLE-VALIDATION.md)
 
