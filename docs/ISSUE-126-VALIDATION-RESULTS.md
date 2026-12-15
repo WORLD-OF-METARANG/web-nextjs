@@ -532,7 +532,7 @@ Artifact: [lighthouse-ci-reports](https://github.com/WORLD-OF-METARANG/web-nextj
 
 ### 12.7 PR and delivery boundary
 
-At the latest check, PR #219 remains open against staging, not dev, has **149 changed files (7,914 additions / 2,258 deletions)**, and GitHub reports mergeable: false. It mixes test/CI/documentation with the JSON-LD product implementation, Lighthouse configuration/assets and nine-file lint remediation. It is not a clean Issue #126 test-only change set and should not be merged as-is.
+At the latest check, PR #219 remains open against staging, not dev, has **149 changed files; additions/deletions vary as documentation is updated**, and GitHub reports mergeable: false. It mixes test/CI/documentation with the JSON-LD product implementation, Lighthouse configuration/assets and nine-file lint remediation. It is not a clean Issue #126 test-only change set and should not be merged as-is.
 
 Issue #126 is closed/archived with reason not_planned; it is not an active issue that can be declared completed by changing the PR alone.
 
