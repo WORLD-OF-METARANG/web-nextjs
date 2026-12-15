@@ -80,7 +80,7 @@ for (const item of manifest ?? []) {
     if (!Number.isFinite(value)) {
       stats[id].failed += 1;
       fail(`${url}: ${label} metric is missing or has no numericValue; a missing metric is not a pass.`);
-    } else if (value > LIMIT_MS) {
+    } else if (value >= LIMIT_MS) {
       stats[id].failed += 1;
       fail(`${url}: ${label} is ${value.toFixed(1)} ms; required maximum is ${LIMIT_MS} ms.`);
     } else {
