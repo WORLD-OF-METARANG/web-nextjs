@@ -129,7 +129,7 @@ const categoryLine = (label, key, thresholdLabel) => {
 const lines = [
   "## Lighthouse CI — Issue #126",
   "",
-  `**Overall: ${status}** · **Reports:** ${manifest.length}/${expectedReports} · **Passed checks:** ${categoryPasses}/${totalChecks} · **Failed checks:** ${categoryFailures + coverageFailures + invalidReports}`,
+  `**Overall: ${status}** · **Reports:** ${manifest.length}/${expectedReports} · **Passed checks:** ${categoryPasses}/${totalChecks} · **Failed checks:** ${categoryFailures + metricFailures + coverageFailures + invalidReports}`,
   "",
   "### Test results",
   categoryLine("SEO", "seo", "100%"),
