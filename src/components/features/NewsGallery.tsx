@@ -15,14 +15,11 @@ export default function NewsGallerySimple({ gallery, mainImage, params }: NewsGa
   const [isImageFullscreen, setIsImageFullscreen] = useState(false);
   const [fullscreenImage, setFullscreenImage] = useState('');
 
-  if (!gallery || gallery.length === 0) {
-    return null;
-  }
-
   // تمام تصاویر (تصویر اصلی + گالری)
-  const allImages = mainImage && !gallery.includes(mainImage)
-    ? [mainImage, ...gallery]
-    : gallery;
+  const galleryImages = gallery ?? [];
+  const allImages = mainImage && !galleryImages.includes(mainImage)
+    ? [mainImage, ...galleryImages]
+    : galleryImages;
 
   // تعیین تعداد نمایش بر اساس صفحه
   // const getDisplayCount = () => {
@@ -151,6 +148,8 @@ export default function NewsGallerySimple({ gallery, mainImage, params }: NewsGa
     setTouchStart(0);
     setTouchEnd(0);
   };
+
+  if (allImages.length === 0) return null;
 
   return (
     <>

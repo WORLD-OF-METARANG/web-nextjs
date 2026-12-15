@@ -4,6 +4,12 @@ const summaryPath = process.env.GITHUB_STEP_SUMMARY;
 if (!summaryPath) throw new Error("GITHUB_STEP_SUMMARY is not available.");
 
 const suites = [
+  ["Dependency installation", process.env.INSTALL_STATUS],
+  ["Coverage artifact verification", process.env.VERIFY_COVERAGE_STATUS],
+  ["Environment preparation", process.env.ENV_STATUS],
+  ["Translation snapshot", process.env.TRANSLATIONS_STATUS],
+  ["Local API mock", process.env.MOCK_STATUS],
+  ["Playwright browser installation", process.env.PLAYWRIGHT_STATUS],
   ["Unit tests", process.env.UNIT_STATUS],
   ["Integration tests", process.env.INTEGRATION_STATUS],
   ["MSW coverage", process.env.COVERAGE_STATUS],
@@ -11,8 +17,13 @@ const suites = [
   ["E2E core", process.env.E2E_STATUS],
   ["UI tests", process.env.UI_STATUS],
   ["Contact form tests", process.env.FORMS_STATUS],
+  ["SEO build", process.env.SEO_BUILD_STATUS],
   ["SEO / Crawl", process.env.SEO_STATUS],
+  ["JSON-LD / Schema validation", process.env.SCHEMA_STATUS],
+  ["Schema Beacon", process.env.SCHEMA_BEACON_STATUS],
   ["Security tests", process.env.SECURITY_STATUS],
+  ["TypeScript type-check", process.env.TYPECHECK_STATUS],
+  ["ESLint", process.env.LINT_STATUS],
 ];
 const normalize = (value) => value || "skipped";
 const statusLabel = (value) => ({
@@ -21,9 +32,14 @@ const statusLabel = (value) => ({
   cancelled: "⏹ لغو شد",
   skipped: "⚪ اجرا نشد",
 }[normalize(value)] || normalize(value));
-const failures = suites.filter(([, status]) => normalize(status) === "failure").length;
+const failures = suites.filter(([, status]) => ["failure", "cancelled"].includes(normalize(status))).length;
 const skipped = suites.filter(([, status]) => normalize(status) === "skipped").length;
-const overall = failures > 0 ? "❌ ناموفق" : skipped > 0 ? "⚠️ ناقص (برخی مراحل اجرا نشد)" : "✅ موفق";
+const unknown = suites.filter(([, status]) => !["success", "failure", "cancelled", "skipped"].includes(normalize(status))).length;
+const overall = failures > 0
+  ? "❌ ناموفق"
+  : skipped > 0 || unknown > 0
+    ? "⚠️ ناقص (برخی مراحل اجرا نشد یا وضعیت نامشخص بود)"
+    : "✅ موفق";
 
 let coverage = null;
 if (existsSync("coverage/coverage-summary.json")) {
@@ -87,7 +103,7 @@ lines.push(
   "## گزارش‌های قابل دریافت",
   "",
   "- گزارش Coverage: artifact با نام `phase-1-msw-handler-coverage-report`",
-  "- گزارش کامل Playwright و ضمیمه JSON مربوط به Crawl: artifact با نام `playwright-report`",
+  "- گزارش کامل Playwright، Crawl و فهرست کاندیداهای Google Rich Results: artifact با نام `playwright-report`",
   "",
 );
 appendFileSync(summaryPath, `${lines.join("\n")}\n`, "utf8");

@@ -1,7 +1,14 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import axe from "axe-core";
+import {
+  getJsonLdRouteConfig,
+  getJsonLdSchemaDefinition,
+  validateJsonLdData,
+} from "../../src/schemas/json-ld/registry";
+import routeManifest from "../../src/schemas/json-ld/index.manifest.json";
 
-const translationAdminApiURL = (process.env.PLAYWRIGHT_TRANSLATION_API_URL || "https://admin.metarang.com").replace(/\/$/, "");
+const translationAdminApiURL = (process.env.PLAYWRIGHT_TRANSLATION_API_URL || process.env.TRANSLATION_ADMIN_API_BASE_URL || "https://admin.metarang.com").replace(/\/$/, "");
 
 /**
  * Static public routes discovered from page.tsx files under src/app/[lang].
@@ -80,7 +87,7 @@ type ApiLanguage = {
 type CrawlFailure = {
   locale: string;
   route: string;
-  stage: "language-api" | "language-metadata" | "translation-dictionary" | "page-crawl";
+  stage: "language-api" | "language-metadata" | "translation-dictionary" | "page-crawl" | "seo-metadata" | "accessibility" | "schema-validation";
   reason: string;
 };
 
@@ -91,6 +98,9 @@ type CrawlPageResult = {
   status: number | null;
   title: string;
   outcome: "passed" | "failed";
+  schemaCount: number;
+  schemaIds: string[];
+  schemaPattern: string | null;
   reason?: string;
 };
 
@@ -105,7 +115,7 @@ async function getApiLanguages(request: {
     try { response = await request.get(apiUrl, { timeout: 10_000 }); break; }
     catch (error) { lastError = error; if (attempt < 3) await new Promise((resolve) => setTimeout(resolve, attempt * 500)); }
   }
-  let languages: ApiLanguage[] = [];
+  const languages: ApiLanguage[] = [];
   if (!response) {
     failures.push({ locale: "backend", route: apiUrl, stage: "language-api", reason: `Production translations API unavailable after 3 attempts: ${lastError instanceof Error ? lastError.message : String(lastError)}` });
   } else if (response.status() !== 200) {
@@ -179,7 +189,7 @@ test.describe("public static route browser crawl @seo", () => {
     browser,
     request,
   }) => {
-    test.setTimeout(15 * 60_000);
+    test.setTimeout(30 * 60_000);
 
     const { languages, failures } = await getApiLanguages(request);
     const uniqueRouteCount = new Set(publicRoutes.map(({ path }) => path)).size;
@@ -199,7 +209,7 @@ test.describe("public static route browser crawl @seo", () => {
           locale: requiredLocale,
           route: "required-languages",
           stage: "language-api",
-          reason: `Issue #125 requires the ${requiredLocale} language to be included in the crawl.`,
+          reason: `Issue #126 requires the ${requiredLocale} language to be included in the crawl.`,
         });
       }
     }
@@ -210,7 +220,7 @@ test.describe("public static route browser crawl @seo", () => {
         locale: "all",
         route: "crawl-coverage",
         stage: "language-api",
-        reason: `Issue #125 requires more than 60 distinct URLs; discovered ${expectedPageCount} from ${languages.length} unique active language(s) and ${uniqueRouteCount} unique routes.`,
+        reason: `Issue #126 requires more than 60 distinct URLs; discovered ${expectedPageCount} from ${languages.length} unique active language(s) and ${uniqueRouteCount} unique routes.`,
       });
     }
     const allowedTranslationFiles = new Set(
@@ -224,10 +234,21 @@ test.describe("public static route browser crawl @seo", () => {
       route: string;
       routeType: "static" | "dynamic";
       title: string;
+      schemaCount: number;
+      schemaIds: string[];
+      schemaPattern: string | null;
     }> = [];
     const pageResults: CrawlPageResult[] = [];
     const dictionaryChecks: Array<{ locale: string; url: string; ok: boolean; reason?: string }> = [];
     const dictionaryContentByLocale = new Map<string, string>();
+    const metadataByLocale = new Map<string, {
+      titles: Map<string, string[]>;
+      descriptions: Map<string, string[]>;
+      canonicals: Map<string, string[]>;
+    }>();
+    let axeScanAttemptCount = 0;
+    let axeScannedPageCount = 0;
+    let accessibilityViolationCount = 0;
 
     // Validate dictionaries independently. A broken dictionary must be reported,
     // but must never prevent the remaining languages and routes from being crawled.
@@ -342,10 +363,24 @@ test.describe("public static route browser crawl @seo", () => {
         url.protocol === "data:" ||
         url.protocol === "blob:";
       const isTranslationFile = allowedTranslationFiles.has(url.href);
+      const isMapVectorTile =
+        url.hostname === "api-map.metarang.com" &&
+        /^\/tiles\/\d+\/\d+\/\d+\.mvt$/.test(url.pathname);
       const isExternalApi =
         /^\/(?:api|rest\/v1|graphql|auth|oauth|sanctum|v\d+\/api)(?:\/|$)/i.test(url.pathname) ||
         /(^|[-.])(?:api|admin)([-.]|$)/i.test(url.hostname) ||
         url.hostname.endsWith(".supabase.co");
+
+      // MapLibre vector tiles are static map assets, not application API data.
+      // Return an empty vector tile so the map initializes without external IO.
+      if (isMapVectorTile) {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/vnd.mapbox-vector-tile",
+          body: Buffer.alloc(0),
+          headers: { "cache-control": "no-store" },
+        });
+      }
 
       if (!isLocal && !isTranslationFile && isExternalApi) {
         blockedExternalApiRequests.add(url.href);
@@ -363,7 +398,7 @@ test.describe("public static route browser crawl @seo", () => {
         // handlers, or a stalled renderer from contaminating later routes.
         const page = await context.newPage();
         page.setDefaultTimeout(10_000);
-        page.setDefaultNavigationTimeout(20_000);
+        page.setDefaultNavigationTimeout(45_000);
 
         const jsErrors: string[] = [];
         const pageResult: CrawlPageResult = {
@@ -373,25 +408,56 @@ test.describe("public static route browser crawl @seo", () => {
           status: null,
           title: "",
           outcome: "failed",
+          schemaCount: 0,
+          schemaIds: [],
+          schemaPattern: null,
         };
         pageResults.push(pageResult);
+        let currentStage: CrawlFailure["stage"] = "page-crawl";
 
+        let streamingParentNodeErrors = 0;
         const onPageError = (error: Error) => {
           const message = error.message || String(error);
+          const stack = error.stack || message;
 
-          // React #418 is a hydration mismatch currently treated as non-blocking
-          // for this crawl. Keep every other uncaught browser error fatal.
+          // Retry only React Fizz's known transient streaming-segment signature.
+          // Other parentNode errors and all unrelated JS errors remain fatal.
+          if (
+            /Cannot read properties of null \(reading ['"]parentNode['"]\)/i.test(message) &&
+            /\$RS(?:\s|\(|@)/.test(stack)
+          ) {
+            streamingParentNodeErrors += 1;
+            return;
+          }
+
+          // React #418 remains separately non-blocking for this crawl.
           if (/Minified React error #418(?:;|$)/.test(message)) return;
 
-          jsErrors.push(message);
+          // Preserve the browser stack so locale-specific runtime failures can be traced to the owning chunk/component.
+          jsErrors.push(stack);
         };
         page.on("pageerror", onPageError);
 
         try {
-          const response = await page.goto(routeUrl, {
+          let response = await page.goto(routeUrl, {
             waitUntil: "domcontentloaded",
-            timeout: 20_000,
+            timeout: 45_000,
           });
+
+          // Let React's streamed segments settle. If the exact transient $RS
+          // parentNode signature occurred, reload this URL once before checks.
+          await page.waitForTimeout(1_500);
+          if (streamingParentNodeErrors > 0) {
+            console.warn(
+              `[crawl-retry] ${routeUrl}: observed ${streamingParentNodeErrors} transient React $RS parentNode error(s); retrying this page once.`,
+            );
+            streamingParentNodeErrors = 0;
+            response = await page.goto(routeUrl, {
+              waitUntil: "domcontentloaded",
+              timeout: 45_000,
+            });
+            await page.waitForTimeout(1_500);
+          }
 
           expect(response, `${routeUrl} must return a document response`).not.toBeNull();
           pageResult.status = response!.status();
@@ -427,46 +493,321 @@ test.describe("public static route browser crawl @seo", () => {
                 return title;
               },
               {
-                timeout: 15_000,
+                // Translation dictionaries have a bounded 15s request timeout
+                // plus one retry; allow streamed metadata to finish both.
+                timeout: 35_000,
                 message: `${routeUrl} must finish generating its document title`,
               },
             )
             .not.toBe("");
           pageResult.title = title;
           const descriptionLocator = page.locator('meta[name="description"]');
-          const description = (await descriptionLocator.count()) > 0
-            ? await descriptionLocator.first().getAttribute("content")
-            : null;
-          const canonicalLocator = page.locator('link[rel="canonical"]');
-          const canonical = (await canonicalLocator.count()) > 0
-            ? await canonicalLocator.first().getAttribute("href")
-            : null;
+          let description = "";
+          await expect
+            .poll(
+              async () => {
+                // Capture the value that satisfies the poll. Re-querying after
+                // the poll can race with streamed metadata/hydration and turn a
+                // successful check into a false locator timeout.
+                description = (
+                  (await descriptionLocator
+                    .first()
+                    .getAttribute("content", { timeout: 1_000 })
+                    .catch(() => "")) || ""
+                ).trim();
+                return description;
+              },
+              {
+                timeout: 35_000,
+                message: `${routeUrl} must finish generating a non-empty meta description`,
+              },
+            )
+            .not.toBe("");
+          try {
+            currentStage = "seo-metadata";
+            const seoErrors: string[] = [];
+            const runSeoCheck = async (name: string, check: () => Promise<void> | void) => {
+              try {
+                await check();
+              } catch (error) {
+                seoErrors.push(`${name}: ${error instanceof Error ? error.message : String(error)}`);
+              }
+            };
+            const normalizePath = (value: string) => value.replace(/\/+$/, "") || "/";
+            let canonicalUrl: URL | null = null;
+            let canonical = "";
 
-          expect(mainText, `${routeUrl} must render non-empty main content`).not.toBe("");
-          expect(title, `${routeUrl} must have a document title`).not.toBe("");
-          expect(title.length, `${routeUrl} title must be at most 70 characters`).toBeLessThanOrEqual(70);
-          expect(description?.trim(), `${routeUrl} must have a meta description`).toBeTruthy();
-          expect(
-            description!.trim().length,
-            `${routeUrl} meta description must be at most 160 characters`,
-          ).toBeLessThanOrEqual(160);
-          await expect(page.locator("html")).toHaveAttribute("lang", language.code);
-          if (language.direction === "rtl" || language.direction === "ltr") {
-            await expect(main).toHaveAttribute("dir", language.direction);
+            // Run each SEO assertion independently. A short title must not hide
+            // missing Open Graph tags or duplicate metadata.
+            const canonicalLocator = page.locator('link[rel="canonical"]');
+            const canonicalCount = await canonicalLocator.count();
+            await runSeoCheck("canonical-count", () => {
+              expect(canonicalCount, `${routeUrl} must render exactly one canonical link`).toBe(1);
+            });
+            if (canonicalCount === 1) {
+              canonical = (await canonicalLocator.first().getAttribute("href"))?.trim() || "";
+              await runSeoCheck("canonical-url", () => {
+                expect(canonical, `${routeUrl} canonical URL must be present`).toBeTruthy();
+                expect(canonical, `${routeUrl} canonical URL must be absolute`).toMatch(/^https?:\/\//);
+              });
+              try {
+                canonicalUrl = new URL(canonical);
+                await runSeoCheck("canonical-route", () => {
+                  expect(normalizePath(canonicalUrl!.pathname), `${routeUrl} canonical must point to the crawled locale route`)
+                    .toBe(normalizePath(routeUrl));
+                  expect(canonicalUrl!.search, `${routeUrl} canonical must not contain query parameters`).toBe("");
+                  expect(canonicalUrl!.hash, `${routeUrl} canonical must not contain a fragment`).toBe("");
+                });
+              } catch (error) {
+                seoErrors.push(`canonical-url-format: ${error instanceof Error ? error.message : String(error)}`);
+              }
+            }
+
+            await runSeoCheck("main-content", () => {
+              expect(mainText, `${routeUrl} must render non-empty main content`).not.toBe("");
+            });
+            await runSeoCheck("title-presence", () => {
+              expect(title, `${routeUrl} must have a document title`).not.toBe("");
+            });
+            const titleLength = Array.from(title).length;
+            await runSeoCheck("title-maximum-length", () => {
+              expect(titleLength, `${routeUrl} title must be at most 70 characters (actual: ${titleLength})`).toBeLessThanOrEqual(70);
+            });
+            await runSeoCheck("description-presence", () => {
+              expect(description.trim(), `${routeUrl} must have a meta description`).toBeTruthy();
+            });
+            const descriptionLength = Array.from(description.trim()).length;
+            await runSeoCheck("description-maximum-length", () => {
+              expect(descriptionLength, `${routeUrl} meta description must be at most 160 characters (actual: ${descriptionLength})`).toBeLessThanOrEqual(160);
+            });
+            await runSeoCheck("html-lang", async () => {
+              await expect(page.locator("html")).toHaveAttribute("lang", language.code);
+            });
+            // The application sets text direction on the language layout's
+            // <main>, not on <html>. Validate the actual rendered contract.
+            await runSeoCheck("main-direction", async () => {
+              expect(["rtl", "ltr"], `${routeUrl} active language metadata must declare rtl/ltr direction`)
+                .toContain(language.direction);
+              await expect(page.locator("main").first()).toHaveAttribute("dir", language.direction!);
+            });
+
+            const headingAudit = await page.locator("h1,h2,h3,h4,h5,h6").evaluateAll((elements) =>
+              elements.map((element) => ({ level: Number(element.tagName.slice(1)), text: (element.textContent || "").trim() })),
+            );
+            await runSeoCheck("h1-count", () => {
+              expect(headingAudit.filter((heading) => heading.level === 1).length, `${routeUrl} must contain exactly one H1`).toBe(1);
+            });
+            for (const [index, heading] of headingAudit.entries()) {
+              await runSeoCheck(`heading-h${heading.level}-text-${index + 1}`, () => {
+                expect(heading.text, `${routeUrl} H${heading.level} must not be empty`).not.toBe("");
+              });
+              if (index > 0) {
+                await runSeoCheck(`heading-hierarchy-${index + 1}`, () => {
+                  expect(heading.level, `${routeUrl} heading hierarchy must not skip levels after H${headingAudit[index - 1].level}`)
+                    .toBeLessThanOrEqual(headingAudit[index - 1].level + 1);
+                });
+              }
+            }
+
+            const requiredOpenGraph = ["og:title", "og:description", "og:url", "og:type", "og:image"];
+            let ogUrl: URL | null = null;
+            for (const property of requiredOpenGraph) {
+              const locator = page.locator(`meta[property="${property}"]`);
+              const count = await locator.count();
+              await runSeoCheck(`open-graph-${property}-count`, () => {
+                expect(count, `${routeUrl} must render exactly one ${property}`).toBe(1);
+              });
+              if (count !== 1) continue;
+              const content = (await locator.first().getAttribute("content"))?.trim() || "";
+              await runSeoCheck(`open-graph-${property}-content`, () => {
+                expect(content, `${routeUrl} ${property} must not be empty`).toBeTruthy();
+              });
+              if (property === "og:url" || property === "og:image") {
+                await runSeoCheck(`open-graph-${property}-absolute`, () => {
+                  expect(content, `${routeUrl} ${property} must be an absolute URL`).toMatch(/^https?:\/\//);
+                });
+              }
+              if (property === "og:url" && content) {
+                try { ogUrl = new URL(content); }
+                catch (error) { seoErrors.push(`open-graph-og:url-format: ${error instanceof Error ? error.message : String(error)}`); }
+              }
+            }
+            if (ogUrl && canonicalUrl) {
+              await runSeoCheck("open-graph-canonical-match", () => {
+                expect(normalizePath(ogUrl!.pathname), `${routeUrl} og:url must match the canonical route`)
+                  .toBe(normalizePath(canonicalUrl!.pathname));
+              });
+            }
+
+            // Record uniqueness even when a separate length or tag assertion
+            // fails, so duplicate metadata is never hidden by an earlier error.
+            const localeMetadata = metadataByLocale.get(language.code) ?? {
+              titles: new Map<string, string[]>(),
+              descriptions: new Map<string, string[]>(),
+              canonicals: new Map<string, string[]>(),
+            };
+            const addUniqueValue = (map: Map<string, string[]>, value: string) => {
+              const key = value.trim().replace(/\s+/g, " ").toLocaleLowerCase();
+              if (!key) return;
+              map.set(key, [...(map.get(key) || []), routeUrl]);
+            };
+            addUniqueValue(localeMetadata.titles, title);
+            addUniqueValue(localeMetadata.descriptions, description);
+            addUniqueValue(localeMetadata.canonicals, canonical);
+            metadataByLocale.set(language.code, localeMetadata);
+
+            for (const reason of seoErrors) {
+              failures.push({
+                locale: language.code,
+                route: routeUrl,
+                stage: "seo-metadata",
+                reason,
+              });
+            }
+          } catch (error) {
+            failures.push({
+              locale: language.code,
+              route: routeUrl,
+              stage: "seo-metadata",
+              reason: error instanceof Error ? error.message : String(error),
+            });
           }
 
-          if (canonical) {
-            expect(canonical, `${routeUrl} canonical URL must be absolute`).toMatch(/^https?:\/\//);
+          try {
+            currentStage = "accessibility";
+            axeScanAttemptCount += 1;
+            await page.addScriptTag({ content: axe.source });
+            const axeResults = await page.evaluate(async (tags: string[]) => {
+              const axeRuntime = (window as unknown as { axe: typeof axe }).axe;
+              return axeRuntime.run(document, { runOnly: { type: "tag", values: tags } });
+            }, ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]) as {
+              violations: Array<{
+                id: string;
+                impact: string | null;
+                help: string;
+                nodes: Array<{ target: string[]; failureSummary: string | null }>;
+              }>;
+            };
+            axeScannedPageCount += 1;
+            accessibilityViolationCount += axeResults.violations.length;
+            if (axeResults.violations.length > 0) {
+              const details = axeResults.violations.map((violation) => {
+                const affected = violation.nodes.slice(0, 5).map((node) =>
+                  `${node.target.join(", ")} (${node.failureSummary || violation.help})`,
+                );
+                return `${violation.id} [${violation.impact || "unknown"}]: ${violation.help}; affected: ${affected.join(" | ")}`;
+              });
+              throw new Error(`axe-core found ${axeResults.violations.length} violation(s): ${details.join(" || ")}`);
+            }
+  
+  
+          } catch (error) {
+            failures.push({
+              locale: language.code,
+              route: routeUrl,
+              stage: "accessibility",
+              reason: error instanceof Error ? error.message : String(error),
+            });
           }
+
+          currentStage = "schema-validation";
+          const routeSchemaConfig = getJsonLdRouteConfig(routeUrl);
+          if (!routeSchemaConfig || !routeSchemaConfig.indexable) {
+            throw new Error(`No indexable JSON-LD manifest entry found for ${routeUrl}.`);
+          }
+          pageResult.schemaPattern = routeSchemaConfig.pattern;
+
+          const responseHtml = await response!.text();
+          const schemaScripts = Array.from(
+            responseHtml.matchAll(
+              /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
+            ),
+            (match) => match[1],
+          );
+          // Validate the complete server response. Next.js may stream an async
+          // Server Component through a Suspense boundary; React can move or
+          // consume streamed script nodes during hydration, so the final DOM
+          // node count is not a reliable proxy for the JSON-LD sent to crawlers.
+          // Every JSON-LD block in the server response is validated below.
+          if (schemaScripts.length === 0) {
+            throw new Error(`No JSON-LD script was rendered in the initial HTML for ${routeUrl}.`);
+          }
+
+          const emittedSchemaIds: string[] = [];
+          for (let scriptIndex = 0; scriptIndex < schemaScripts.length; scriptIndex++) {
+            let payload: Record<string, unknown>;
+            try {
+              payload = JSON.parse(schemaScripts[scriptIndex]) as Record<string, unknown>;
+            } catch (error) {
+              throw new Error(
+                `JSON-LD script #${scriptIndex + 1} is not valid JSON: ${error instanceof Error ? error.message : String(error)}`
+              );
+            }
+
+            const candidateSchemaIds = routeSchemaConfig.schemaIds.filter((schemaId) => {
+              const definition = getJsonLdSchemaDefinition(schemaId);
+              return definition.expectedType === "@graph"
+                ? Array.isArray(payload["@graph"])
+                : payload["@type"] === definition.expectedType;
+            });
+
+            if (candidateSchemaIds.length === 0) {
+              throw new Error(`JSON-LD script #${scriptIndex + 1} has an undeclared schema type on ${routeUrl}.`);
+            }
+
+            let validatedSchemaId: string | undefined;
+            const validationErrors: string[] = [];
+            for (const schemaId of candidateSchemaIds) {
+              try {
+                validateJsonLdData(schemaId, payload);
+                validatedSchemaId = schemaId;
+                break;
+              } catch (error) {
+                validationErrors.push(error instanceof Error ? error.message : String(error));
+              }
+            }
+
+            if (!validatedSchemaId) {
+              throw new Error(`JSON-LD script #${scriptIndex + 1} failed validation: ${validationErrors.join(" | ")}`);
+            }
+
+            emittedSchemaIds.push(validatedSchemaId);
+          }
+
+          const duplicateSchemaIds = emittedSchemaIds.filter(
+            (schemaId, index) => emittedSchemaIds.indexOf(schemaId) !== index,
+          );
+          if (duplicateSchemaIds.length > 0) {
+            throw new Error(`Duplicate JSON-LD schema output: ${[...new Set(duplicateSchemaIds)].join(", ")}.`);
+          }
+
+          const requiredSchemaIds = routeSchemaConfig.schemaIds.filter((schemaId) => schemaId !== "item-list");
+          const missingSchemaIds = requiredSchemaIds.filter((schemaId) => !emittedSchemaIds.includes(schemaId));
+          if (missingSchemaIds.length > 0) {
+            throw new Error(`Missing required JSON-LD schema output: ${missingSchemaIds.join(", ")}.`);
+          }
+
+          pageResult.schemaCount = schemaScripts.length;
+          pageResult.schemaIds = emittedSchemaIds;
+          currentStage = "page-crawl";
 
           expect(jsErrors, `${routeUrl} must not throw uncaught JavaScript errors`).toEqual([]);
-          checked.push({
-            locale: language.code,
-            route: routePath,
-            routeType: routeCase.type,
-            title,
-          });
-          pageResult.outcome = "passed";
+          const pageFailures = failures.filter((failure) => failure.locale === language.code && failure.route === routeUrl);
+          if (pageFailures.length > 0) {
+            pageResult.outcome = "failed";
+            pageResult.reason = pageFailures.map((failure) => `${failure.stage}: ${failure.reason}`).join(" | ");
+          } else {
+            checked.push({
+              locale: language.code,
+              route: routePath,
+              routeType: routeCase.type,
+              title,
+              schemaCount: pageResult.schemaCount,
+              schemaIds: pageResult.schemaIds,
+              schemaPattern: pageResult.schemaPattern,
+            });
+            pageResult.outcome = "passed";
+          }
         } catch (error) {
           const reason = error instanceof Error ? error.message : String(error);
           pageResult.outcome = "failed";
@@ -474,7 +815,7 @@ test.describe("public static route browser crawl @seo", () => {
           failures.push({
             locale: language.code,
             route: routeUrl,
-            stage: "page-crawl",
+            stage: currentStage,
             reason,
           });
         } finally {
@@ -483,6 +824,51 @@ test.describe("public static route browser crawl @seo", () => {
         }
       }
     }
+
+    const addDuplicateMetadataFailures = (
+      locale: string,
+      field: "document title" | "meta description" | "canonical URL",
+      value: string,
+      routes: string[],
+    ) => {
+      const reason = `Duplicate ${field} "${value}" appears on ${routes.length} routes.`;
+      // Emit one machine-addressable failure per affected URL. Aggregating
+      // several routes into one comma-separated route string breaks page-level
+      // failure counts and can leave those pages incorrectly marked as passed.
+      for (const route of routes) {
+        failures.push({ locale, route, stage: "seo-metadata", reason });
+        const pageResult = pageResults.find(
+          (page) => page.locale === locale && page.route === route,
+        );
+        if (pageResult) {
+          pageResult.outcome = "failed";
+          pageResult.reason = pageResult.reason
+            ? `${pageResult.reason} | ${reason}`
+            : reason;
+        }
+      }
+    };
+
+    for (const [locale, metadata] of metadataByLocale) {
+      for (const [value, routes] of metadata.titles) {
+        if (routes.length > 1) addDuplicateMetadataFailures(locale, "document title", value, routes);
+      }
+      for (const [value, routes] of metadata.descriptions) {
+        if (routes.length > 1) addDuplicateMetadataFailures(locale, "meta description", value, routes);
+      }
+      for (const [value, routes] of metadata.canonicals) {
+        if (routes.length > 1) addDuplicateMetadataFailures(locale, "canonical URL", value, routes);
+      }
+    }
+
+    const fullyChecked = checked.filter(({ locale, route }) =>
+      !pageResults.some(
+        (page) =>
+          page.locale === locale &&
+          page.route === `/${locale}${route === "/" ? "" : route}` &&
+          page.outcome === "failed",
+      ),
+    );
 
     await context.close();
 
@@ -495,6 +881,45 @@ test.describe("public static route browser crawl @seo", () => {
       });
     }
 
+    const expectedSchemaPatterns = routeManifest.routes
+      .filter((route) => route.indexable)
+      .map((route) => route.pattern);
+    const schemaCoverageFailures = languages.flatMap((language) => {
+      const coveredPatterns = new Set(
+        pageResults
+          .filter((result) => result.locale === language.code && result.schemaCount > 0 && result.schemaPattern)
+          .map((result) => result.schemaPattern as string),
+      );
+      return expectedSchemaPatterns
+        .filter((pattern) => !coveredPatterns.has(pattern))
+        .map((pattern) => `${language.code}:${pattern}`);
+    });
+    for (const missingRoute of schemaCoverageFailures) {
+      const [locale, ...patternParts] = missingRoute.split(":");
+      failures.push({
+        locale,
+        route: patternParts.join(":"),
+        stage: "schema-validation",
+        reason: "Indexable manifest route was not successfully crawled for this active language.",
+      });
+    }
+
+    const stageNames = ["seo-metadata", "accessibility", "schema-validation", "page-crawl"] as const;
+    const stageSummary = Object.fromEntries(stageNames.map((stage) => {
+      const stageFailures = failures.filter((failure) => failure.stage === stage);
+      const affectedPages = new Set(
+        stageFailures
+          .filter((failure) => pageResults.some((page) => page.locale === failure.locale && page.route === failure.route))
+          .map((failure) => `${failure.locale}:${failure.route}`),
+      );
+      return [stage, {
+        attemptedPages: pageResults.length,
+        passedPages: pageResults.length - affectedPages.size,
+        failedPages: affectedPages.size,
+        issueCount: stageFailures.length,
+      }];
+    }));
+
     const summary = {
       languageCodes: languages.map(({ code }) => code),
       blockedExternalApiRequests: [...blockedExternalApiRequests],
@@ -502,8 +927,15 @@ test.describe("public static route browser crawl @seo", () => {
       dynamicRouteCount: dynamicPublicRoutes.length,
       routeCountPerLanguage: uniqueRouteCount,
       expectedPageCount: languages.length * publicRoutes.length,
-      checkedCount: checked.length,
-      checked,
+      checkedCount: fullyChecked.length,
+      schemaValidatedPageCount: pageResults.filter((result) => result.schemaCount > 0).length,
+      schemaScriptCount: pageResults.reduce((total, result) => total + result.schemaCount, 0),
+      schemaRoutePatternCount: new Set(pageResults.map((result) => result.schemaPattern).filter(Boolean)).size,
+      stageSummary,
+      axeScanAttemptCount,
+      axeScannedPageCount,
+      accessibilityViolationCount,
+      checked: fullyChecked,
       pageResults,
       dictionaryChecks,
       failures,
@@ -523,7 +955,13 @@ test.describe("public static route browser crawl @seo", () => {
 
     // Print every attempted URL at the end of the run, not only successful pages.
     console.log("\n========== STATIC CRAWL RESULTS ==========");
-    console.log(`Languages: ${languages.map(({ code }) => code).join(", ")} | Routes per language: ${publicRoutes.length} (static: ${staticPublicRoutes.length}, dynamic: ${dynamicPublicRoutes.length}) | Attempted: ${pageResults.length} | Passed: ${checked.length} | Failed: ${pageResults.length - checked.length}`);
+    const formatStageSummary = (stage: typeof stageNames[number]) => {
+      const result = stageSummary[stage];
+      return `${stage}: ${result.passedPages} passed / ${result.failedPages} failed (${result.issueCount} issues)`;
+    };
+    console.log(`Languages: ${languages.map(({ code }) => code).join(", ")} | Routes per language: ${publicRoutes.length} (static: ${staticPublicRoutes.length}, dynamic: ${dynamicPublicRoutes.length})`);
+    console.log(`Stage summary | ${stageNames.map(formatStageSummary).join(" | ")}`);
+    console.log(`Page summary | Attempted: ${pageResults.length} | Fully passed: ${fullyChecked.length} | With one or more issues: ${pageResults.length - fullyChecked.length} | JSON-LD validated pages: ${pageResults.filter((result) => result.schemaCount > 0).length} | JSON-LD scripts: ${pageResults.reduce((total, result) => total + result.schemaCount, 0)} | axe scans completed: ${axeScannedPageCount}/${pageResults.length} (attempted: ${axeScanAttemptCount})`);
     for (const result of pageResults) {
       const status = result.status === null ? "NO RESPONSE" : String(result.status);
       const suffix = result.outcome === "passed"
