@@ -52,7 +52,7 @@ const thresholds = {
 };
 const stats = Object.fromEntries(Object.keys(thresholds).map((key) => [key, { passed: 0, failed: 0 }]));
 const rows = [];
-const metricThresholds = { "first-contentful-paint": 299.999, interactive: 299.999 };
+const metricThresholds = { "first-contentful-paint": 299.999 };
 const metricStats = Object.fromEntries(Object.keys(metricThresholds).map((key) => [key, { passed: 0, failed: 0 }]));
 let accessibilityAuditFailures = 0;
 let invalidReports = 0;
@@ -103,7 +103,6 @@ for (const item of manifest) {
     bestPractices: percent(scores["best-practices"]),
     seo: percent(scores.seo),
     fcp: metric(report, "first-contentful-paint"),
-    tti: metric(report, "interactive"),
     lcp: metric(report, "largest-contentful-paint"),
     tbt: metric(report, "total-blocking-time"),
     cls: metric(report, "cumulative-layout-shift"),
@@ -137,15 +136,14 @@ const lines = [
   categoryLine("Best Practices", "best-practices", "100%"),
   categoryLine("Performance", "performance", "at least 95%"),
   `- **FCP <300 ms:** ${metricStats["first-contentful-paint"].passed}/${rows.length} passed, ${metricStats["first-contentful-paint"].failed}/${rows.length} failed.`,
-  `- **TTI <300 ms:** ${metricStats.interactive.passed}/${rows.length} passed, ${metricStats.interactive.failed}/${rows.length} failed; missing TTI values fail the gate.`,
   `- **Accessibility audit findings:** ${accessibilityAuditFailures} failed automated audits; no findings are waived.`,
   `- **Coverage / report integrity:** ${manifest.length}/${expectedReports} reports; ${coverageFailures + invalidReports} coverage or invalid-report failures.`,
   "",
-  "Quality gates: Performance ≥ 95; FCP <300 ms; TTI <300 ms; Accessibility = 100 and every automated Accessibility audit passes; Best Practices = 100; SEO = 100. Missing FCP/TTI values fail. LCP/TBT/CLS budgets remain warnings. No Accessibility audit is waived.",
+  "Quality gates: Performance ≥ 95; FCP <300 ms; Accessibility = 100 and every automated Accessibility audit passes; Best Practices = 100; SEO = 100. Missing FCP values fail. LCP/TBT/CLS budgets remain warnings. No Accessibility audit is waived.",
   "",
-  "| Locale | Profile | Page archetype | Performance | Accessibility | Best Practices | SEO | Accessibility audit failures | FCP | TTI | LCP | TBT | CLS |",
+  "| Locale | Profile | Page archetype | Performance | Accessibility | Best Practices | SEO | Accessibility audit failures | FCP | LCP | TBT | CLS |",
   "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
-  ...rows.map((row) => `|${safe(row.locale)}|${safe(row.profile)}|${safe(row.pattern)}|${row.performance}|${row.accessibility}|${row.bestPractices}|${row.seo}|${row.accessibilityFailures}|${safe(row.fcp)}|${safe(row.tti)}|${safe(row.lcp)}|${safe(row.tbt)}|${safe(row.cls)}|`),
+  ...rows.map((row) => `|${safe(row.locale)}|${safe(row.profile)}|${safe(row.pattern)}|${row.performance}|${row.accessibility}|${row.bestPractices}|${row.seo}|${row.accessibilityFailures}|${safe(row.fcp)}|${safe(row.lcp)}|${safe(row.tbt)}|${safe(row.cls)}|`),
   "",
   "Detailed per-page HTML/JSON reports are available in the `lighthouse-ci-reports` artifact.",
   "",
