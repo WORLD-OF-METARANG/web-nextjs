@@ -583,7 +583,7 @@ describe("JSON-LD registry", () => {
     const discoveredPages = collectPageFiles(routeRoot)
       .map((absolutePath) => relative(routeRoot, absolutePath).split(sep).join("/"))
       // Internal admin tools are intentionally excluded from the public schema manifest.
-      .filter((page) => !page.startsWith("admin/"))
+      .filter((page) => page !== "admin/webhook-inspector/page.tsx")
       .sort();
     const registeredPages = routeManifest.routes.map((route) => route.page).sort();
 
