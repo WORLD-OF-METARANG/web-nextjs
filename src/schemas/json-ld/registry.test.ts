@@ -1,5 +1,5 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative, sep } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -569,5 +569,50 @@ describe("JSON-LD registry", () => {
         websiteUrl: fixtureUrl,
       }),
     ).toThrow(/name/);
+  });
+
+  it("covers every App Router page with the central JSON-LD route manifest", () => {
+    const routeRoot = join(process.cwd(), "src/app/[lang]");
+    const collectPageFiles = (directory: string): string[] =>
+      readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+        const absolutePath = join(directory, entry.name);
+        if (entry.isDirectory()) return collectPageFiles(absolutePath);
+        return entry.isFile() && entry.name === "page.tsx" ? [absolutePath] : [];
+      });
+
+    const discoveredPages = collectPageFiles(routeRoot)
+      .map((absolutePath) => relative(routeRoot, absolutePath).split(sep).join("/"))
+      .sort();
+    const registeredPages = routeManifest.routes.map((route) => route.page).sort();
+
+    expect(
+      discoveredPages,
+      "Every locale-scoped App Router page must have an explicit entry in index.manifest.json.",
+    ).toEqual(registeredPages);
+  });
+
+  it("rejects hand-written JSON-LD script emitters outside the central JsonLdScript component", () => {
+    const sourceRoots = [
+      join(process.cwd(), "src/app/[lang]"),
+      join(process.cwd(), "src/components"),
+    ];
+    const centralEmitter = join(process.cwd(), "src/schemas/json-ld/JsonLdScript.tsx");
+    const collectSourceFiles = (directory: string): string[] =>
+      readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+        const absolutePath = join(directory, entry.name);
+        if (entry.isDirectory()) return collectSourceFiles(absolutePath);
+        return entry.isFile() && /\\.tsx?$/.test(entry.name) ? [absolutePath] : [];
+      });
+
+    const violations = sourceRoots
+      .flatMap(collectSourceFiles)
+      .filter((filePath) => filePath !== centralEmitter)
+      .filter((filePath) => /application\\/ld\\+json/i.test(readFileSync(filePath, "utf8")))
+      .map((filePath) => relative(process.cwd(), filePath).split(sep).join("/"));
+
+    expect(
+      violations,
+      "JSON-LD must only be emitted through src/schemas/json-ld/JsonLdScript.tsx.",
+    ).toEqual([]);
   });
 });
