@@ -601,13 +601,13 @@ describe("JSON-LD registry", () => {
       readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
         const absolutePath = join(directory, entry.name);
         if (entry.isDirectory()) return collectSourceFiles(absolutePath);
-        return entry.isFile() && /\\.tsx?$/.test(entry.name) ? [absolutePath] : [];
+        return entry.isFile() && /\.tsx?$/.test(entry.name) ? [absolutePath] : [];
       });
 
     const violations = sourceRoots
       .flatMap(collectSourceFiles)
       .filter((filePath) => filePath !== centralEmitter)
-      .filter((filePath) => /application\\/ld\\+json/i.test(readFileSync(filePath, "utf8")))
+      .filter((filePath) => /application\/ld\+json/i.test(readFileSync(filePath, "utf8")))
       .map((filePath) => relative(process.cwd(), filePath).split(sep).join("/"));
 
     expect(
