@@ -1,0 +1,12 @@
+{
+  "task_uid": "MR-NEXT-QA-03-PPR",
+  "hub_issue_number": 51,
+  "hub_issue_url": "https://github.com/WORLD-OF-METARANG/task-hub/issues/51",
+  "repo": "web-nextjs",
+  "branch": "task/MR-NEXT-QA-03-PPR",
+  "target_directory": "src/features/mr-next-qa-03-ppr",
+  "readme_path": "src/features/mr-next-qa-03-ppr/README.md",
+  "readme_existed_before": false,
+  "readme_sha256": "d17efc57911ea6406dfbdf929ecb2a9839fc9d02318af74c28d5840d49ea5120",
+  "provisioned_at": "2026-12-17T11:15:30Z"
+}
