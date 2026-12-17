@@ -1,3 +1,7 @@
+# ==============================================================================
+# WORLD-OF-METARANG — Thin Caller for Google Search Console Rich Results Inspection
+# Managed centrally in WORLD-OF-METARANG/ci-actions@v2
+# ==============================================================================
 name: Google Search Console Rich Results Inspection
 
 on:
@@ -14,32 +18,9 @@ concurrency:
 
 jobs:
   inspect-indexed-rich-results:
-    name: Inspect indexed Rich Results with Google API
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Inspect URLs in Google Search Console
-        env:
-          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
-          GSC_SITE_URL: ${{ vars.GSC_SITE_URL }}
-          GOOGLE_INSPECTION_URLS: ${{ vars.GOOGLE_INSPECTION_URLS }}
-        run: npm run test:schema:google:inspection
-
-      - name: Upload Google inspection report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: google-search-console-rich-results
-          path: |
-            playwright-report/google-search-console-rich-results.json
-            playwright-report/google-search-console-rich-results.md
-          if-no-files-found: warn
-          retention-days: 30
+    uses: WORLD-OF-METARANG/ci-actions/.github/workflows/reusable-nextjs-google-rich-results.yml@v2
+    with:
+      gsc_site_url: ${{ vars.GSC_SITE_URL || '' }}
+      google_inspection_urls: ${{ vars.GOOGLE_INSPECTION_URLS || '' }}
+    secrets:
+      GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}

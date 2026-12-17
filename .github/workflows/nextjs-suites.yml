@@ -1,0 +1,44 @@
+# ==============================================================================
+# WORLD-OF-METARANG — Thin Caller for Next.js Quality, Isolated & Lighthouse Suites
+# Managed centrally in WORLD-OF-METARANG/ci-actions@v2
+# ==============================================================================
+name: Next.js Quality, Isolated & Lighthouse Suites
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+      - staging
+      - "feat/**"
+      - "fix/**"
+  pull_request:
+    branches:
+      - dev
+      - main
+      - staging
+  workflow_dispatch:
+    inputs:
+      run_lighthouse:
+        description: "Run Lighthouse 120-audit performance suite"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nextjs-suites-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code-quality:
+    uses: WORLD-OF-METARANG/ci-actions/.github/workflows/reusable-nextjs-code-quality.yml@v2
+
+  isolated-tests:
+    uses: WORLD-OF-METARANG/ci-actions/.github/workflows/reusable-nextjs-isolated-tests.yml@v2
+
+  lighthouse:
+    if: github.event_name != 'workflow_dispatch' || inputs.run_lighthouse == true
+    uses: WORLD-OF-METARANG/ci-actions/.github/workflows/reusable-nextjs-lighthouse.yml@v2
