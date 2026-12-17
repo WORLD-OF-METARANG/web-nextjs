@@ -1,0 +1,12 @@
+{
+  "task_uid": "EP-NEXT-QA-00",
+  "hub_issue_number": 47,
+  "hub_issue_url": "https://github.com/WORLD-OF-METARANG/task-hub/issues/47",
+  "repo": "web-nextjs",
+  "branch": "task/EP-NEXT-QA-00",
+  "target_directory": "src/features/ep-next-qa-00",
+  "readme_path": "src/features/ep-next-qa-00/README.md",
+  "readme_existed_before": false,
+  "readme_sha256": "17bc462fcf6be586d4904dc08c1f062fb37e35fe12e6a38e1ab92cea45c99c1e",
+  "provisioned_at": "2026-12-17T11:15:10Z"
+}
