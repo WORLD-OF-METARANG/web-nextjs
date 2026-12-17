@@ -87,9 +87,9 @@ export default function ListDataEducation({ data }: any) {
               className="w-[95%]"
               href={`/${safeLang}/education/category/${item.category.slug}/${item.sub_category.slug}/${item.slug}`}
             >
-              <h1 className="text-start  w-full font-azarMehr truncate cursor-pointer font-bold mt-[8px] text-[18px] 3xl:text-[22px] ">
+              <h2 className="text-start  w-full font-azarMehr truncate cursor-pointer font-bold mt-[8px] text-[18px] 3xl:text-[22px] ">
                 {item.title}
-              </h1>
+              </h2>
             </Link>
 
             <div className="w-[95%] pb-2 flex flex-row justify-between  items-center">

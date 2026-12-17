@@ -120,6 +120,9 @@ export default async function CitizenBuildings({ params }: CitizenBuildingsProps
             <div className="px-12">
               <BreadCrumb params={resolvedParams} />
             </div>
+            <h1 className="px-5 mt-4 mb-5 text-xl font-bold text-black dark:text-white">
+              {isFa ? `بناهای ${fullName}` : `Buildings of ${fullName}`}
+            </h1>
 
             <div className="xl:px-8 lg:px-8 md:px-5 sm:px-5 xs:px-1">
               <InviteBox
