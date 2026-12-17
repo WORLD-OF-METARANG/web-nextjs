@@ -129,7 +129,7 @@ export async function generateMetadata({
         "en-US": "https://metarang.com/en/calendar",
       } },
       robots: { index: true, follow: true },
-      openGraph: { title, description, url: canonicalUrl, siteName: "متارنگ", type: "website", locale: getOpenGraphLocale(lang) },
+      openGraph: { title, description, url: canonicalUrl, siteName: "متارنگ", type: "website", locale: getOpenGraphLocale(lang), images: [{ url: "https://s3.metarang.com/metarang/logo/metarang-logo-512.png", width: 512, height: 512, alt: "MetaRang" }] },
       twitter: { card: "summary_large_image", title, description },
     };
   }
@@ -164,6 +164,7 @@ export async function generateMetadata({
         title,
         description,
         url: canonicalUrl,
+        images: [{ url: "https://s3.metarang.com/metarang/logo/metarang-logo-512.png", width: 512, height: 512, alt: "MetaRang" }],
         siteName: "متاورس رنگ",
         type: "website",
         locale: getOpenGraphLocale(lang),
