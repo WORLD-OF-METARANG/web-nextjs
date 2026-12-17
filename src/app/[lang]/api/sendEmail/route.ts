@@ -127,8 +127,11 @@ export async function POST(req: NextRequest) {
         user: process.env.SMTP_USER,
         pass: process.env.SMTP_PASS,
       },
+      // Keep certificate-chain and hostname validation enabled for STARTTLS.
+      // Nodemailer defaults rejectUnauthorized to true; set it explicitly so
+      // future configuration changes cannot silently disable TLS verification.
       tls: {
-        rejectUnauthorized: false,
+        rejectUnauthorized: true,
       },
     });
 
