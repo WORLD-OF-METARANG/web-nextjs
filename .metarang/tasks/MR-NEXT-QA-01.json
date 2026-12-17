@@ -1,0 +1,12 @@
+{
+  "task_uid": "MR-NEXT-QA-01",
+  "hub_issue_number": 48,
+  "hub_issue_url": "https://github.com/WORLD-OF-METARANG/task-hub/issues/48",
+  "repo": "web-nextjs",
+  "branch": "task/MR-NEXT-QA-01",
+  "target_directory": "src/features/mr-next-qa-01",
+  "readme_path": "src/features/mr-next-qa-01/README.md",
+  "readme_existed_before": false,
+  "readme_sha256": "aee8a3c2490f627fde9c5b8ae91f9725f3339ec13080a20b4971fd7ce159cc92",
+  "provisioned_at": "2026-12-17T11:15:11Z"
+}
