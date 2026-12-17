@@ -27,9 +27,9 @@ const NewsCard: React.FC<NewsCardProps> = ({
     lang,
     variant = "list",
 }) => {
+    const [linkLoading, setLinkLoading] = useState(false);
     const href = getNewsArticlePath(lang, item.categorySlug, item.slug);
     if (!href) return null;
-    const [linkLoading, setLinkLoading] = useState(false);
     return (
         <div>
             {linkLoading && (

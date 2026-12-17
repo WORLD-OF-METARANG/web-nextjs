@@ -6,11 +6,12 @@ import SearchComponent from "@/components/Search/SearchComponent";
 import BreadCrumb from "@/components/shared/BreadCrumb";
 import CitizenListLoader from "@/components/list/CitizenListLoader";
 import CitizenListSkeleton from "@/components/skeleton/CitizenListSkeleton";
-import useServerDarkMode from "@/hooks/use-server-dark-mode";
+import getServerDarkMode from "@/hooks/use-server-dark-mode";
 import React, { Suspense } from 'react';
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
+import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
 // SEO**
 export async function generateMetadata(
   { params }: { params: Promise<{ lang: string }> }
@@ -68,7 +69,7 @@ export default async function CitizensPage({ params }: CitizensPageProps) {
     ]);
 
     const mainData = await getMainFile(langData);
-    const defaultTheme = useServerDarkMode();
+    const defaultTheme = await getServerDarkMode();
 
     // ❌ قبلاً اینجا بود: let allCitizenArray = await getAllCitizen("1");
     // این خط باعث می‌شد رندر کل صفحه (نه فقط لیست) منتظر جواب API بمونه؛
@@ -76,44 +77,19 @@ export default async function CitizensPage({ params }: CitizensPageProps) {
     // چیزی سوسپند نمی‌شد. این فچ الان رفته توی CitizenListLoader (async
     // Server Component) که خودش داخل <Suspense> رندر می‌شه.
 
-    //to make description less than 200 character
-    async function makeLessCharacter() {
-      let temp = findByUniqueId(mainData, 596)
-      return await temp.slice(0, 155)
-    }
-
-
-
-
-    const citizenListSchema = {
-      "@context": "https://schema.org/",
-      "@type": "ProfessionalService",
-      "name": `${await makeLessCharacter()} | ${findByUniqueId(mainData, 148)}`,
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "میرداماد، 824H+JG2",
-        "addressCountry": "ایران",
-        "addressRegion": "استان قزوین",
-        "addressLocality": "قزوین"
-      },
-      "image": 'https://s3.metarang.com/metarang/logo/metarang-logo-512.png',
-      "telephone": "09120820120",
-      "url": `https://metarang.com/${lang}/citizens`,
-      "logo": `https://s3.metarang.com/metarang/logo/metarang-logo-512.png`,
-      "email": "info@metarang.com",
-      "description": await makeLessCharacter(),
-      "alternateName": "MetaRGB"
+    const description = (findByUniqueId(mainData, 596) || "").trim().slice(0, 155);
+    const citizenListSchemaValues = {
+      name: `${findByUniqueId(mainData, 593) || "Citizens"} | ${findByUniqueId(mainData, 148) || "MetaRang"}`,
+      canonicalUrl: `https://metarang.com/${lang}/citizens`,
+      description,
+      lang: lang === "fa" ? "fa-IR" : "en-US",
+      websiteId: "https://metarang.com/#website",
+      aboutName: findByUniqueId(mainData, 593) || "Citizens",
     };
 
     return (
       <>
-        {/* SCHEMA** */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(citizenListSchema),
-          }}
-        />
+        <JsonLdScript schemaId="collection-page" values={citizenListSchemaValues} />
         <div className=" w-full" dir={langData.direction}>
           <CleanAutoRetryParam />
           <section

@@ -1,6 +1,6 @@
 import http from "node:http";
 import { readFile, readdir } from "node:fs/promises";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
 const host = "127.0.0.1";
 const port = Number(process.env.MOCK_API_PORT || 9999);
@@ -8,11 +8,22 @@ const port = Number(process.env.MOCK_API_PORT || 9999);
 const languageCodePattern = /^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/;
 const rtlLanguageCodes = new Set(["ar", "fa", "he", "ps", "ur"]);
 const languageNames = { ar: "العربية", en: "English", fa: "فارسی", ru: "Русский", zh: "中文" };
-const dictionaryDirectory = join(process.cwd(), "public", "lang");
+const dictionaryDirectory = process.env.MOCK_DICTIONARY_DIR
+  ? resolve(process.env.MOCK_DICTIONARY_DIR)
+  : join(process.cwd(), "public", "lang");
 const localEnvContent = await readFile(join(process.cwd(), ".env.local"), "utf8").catch(() => "");
 const localLanguageSetting = localEnvContent.match(/^\s*MOCK_ACTIVE_LANGUAGES\s*=\s*(.*?)\s*$/m)?.[1];
 const configuredLanguageCodes = (process.env.MOCK_ACTIVE_LANGUAGES || localLanguageSetting || "fa,en,ar,ru,zh")
   .split(",").map((code) => code.trim()).filter((code) => languageCodePattern.test(code));
+let translationMetadata = null;
+if (process.env.MOCK_TRANSLATION_METADATA_FILE) {
+  const metadataContent = await readFile(resolve(process.env.MOCK_TRANSLATION_METADATA_FILE), "utf8");
+  const parsedMetadata = JSON.parse(metadataContent);
+  if (!Array.isArray(parsedMetadata)) {
+    throw new Error("MOCK_TRANSLATION_METADATA_FILE must contain an array of active language records.");
+  }
+  translationMetadata = parsedMetadata;
+}
 let dictionaryFileCodes = [];
 try {
   dictionaryFileCodes = (await readdir(dictionaryDirectory))
@@ -20,15 +31,22 @@ try {
     .map((file) => file.slice(0, -5))
     .filter((code) => languageCodePattern.test(code));
 } catch {
-  // Configured locales still work through the English dictionary fallback.
+  // Missing fixture directories are reported when the mock serves a dictionary.
 }
-const activeLanguageCodes = [...new Set([...configuredLanguageCodes, ...dictionaryFileCodes])];
-const translationLanguages = activeLanguageCodes.map((code) => ({
-  code,
-  direction: rtlLanguageCodes.has(code.split("-")[0].toLowerCase()) ? "rtl" : "ltr",
-  file_url: `http://${host}:${port}/lang/${code}.json`,
-  name: languageNames[code] || code,
-}));
+const activeLanguageCodes = translationMetadata
+  ? translationMetadata.map(({ code }) => code)
+  : [...new Set([...configuredLanguageCodes, ...dictionaryFileCodes])];
+const translationLanguages = translationMetadata
+  ? translationMetadata.map((language) => ({
+      ...language,
+      file_url: `http://${host}:${port}/lang/${language.code}.json`,
+    }))
+  : activeLanguageCodes.map((code) => ({
+      code,
+      direction: rtlLanguageCodes.has(code.split("-")[0].toLowerCase()) ? "rtl" : "ltr",
+      file_url: `http://${host}:${port}/lang/${code}.json`,
+      name: languageNames[code] || code,
+    }));
 
 const englishDictionaryPath = join(dictionaryDirectory, "en.json");
 async function readLanguageDictionary(code) {
@@ -36,6 +54,8 @@ async function readLanguageDictionary(code) {
     return await readFile(join(dictionaryDirectory, `${code}.json`), "utf8");
   } catch (error) {
     if (error?.code !== "ENOENT") throw error;
+    // A CI snapshot must never silently replace a missing locale with English.
+    if (process.env.MOCK_DICTIONARY_DIR) throw error;
     return readFile(englishDictionaryPath, "utf8");
   }
 }
@@ -45,7 +65,9 @@ const videoFixture = {
   slug: "1",
   title: "Sandbox tutorial video",
   description: "Deterministic tutorial content used by isolated end-to-end tests.",
-  image_url: "/team.webp",
+  // VideoObject requires an absolute HTTP(S) thumbnail URL; a local relative
+  // asset is intentionally not accepted by the page schema builder.
+  image_url: "/lighthouse/team-video.svg",
   upload_date: "2026-10-01",
   category: {
     id: 10,
@@ -156,6 +178,7 @@ const newsFixture = {
   title: "Sandbox news",
   description: "A deterministic news fixture for public route validation.",
   content: "<p>News content used by isolated end-to-end tests.</p>",
+  // NewsArticle JSON-LD only accepts an absolute public image URL.
   image: "/team.webp",
   date: "2026-10-01",
   category: "general",
@@ -198,7 +221,7 @@ const referralFixtures = [
     code: "HM-124",
     citizen_id: "hm-2000001",
     name: "Sandbox Referral",
-    image: "/team.webp",
+    image: "/lighthouse/team-square.svg",
     referrerOrders: [{ amount: 12 }],
     registered_at: "2026-10-01",
     status: "active",
@@ -280,8 +303,8 @@ function json(response, status, body, extraHeaders = {}) {
     "content-type": "application/json; charset=utf-8",
     "cache-control": "no-store",
     "access-control-allow-origin": "*",
-    "access-control-allow-methods": "GET,HEAD,OPTIONS",
-    "access-control-allow-headers": "Accept,Authorization,Content-Type",
+    "access-control-allow-methods": "GET,HEAD,OPTIONS,POST,DELETE",
+    "access-control-allow-headers": "Accept,Authorization,Content-Type,apikey,prefer,x-client-info,accept-profile,x-retry-count",
     ...extraHeaders,
   });
   response.end(JSON.stringify(body));
@@ -290,17 +313,27 @@ function json(response, status, body, extraHeaders = {}) {
 const server = http.createServer(async (request, response) => {
   const url = new URL(request.url || "/", `http://${host}:${port}`);
 
-  if (request.method !== "GET" && request.method !== "HEAD" && request.method !== "OPTIONS") {
-    return json(response, 405, { message: "Method not allowed" });
-  }
-
   if (request.method === "OPTIONS") {
     response.writeHead(204, {
       "access-control-allow-origin": "*",
-      "access-control-allow-methods": "GET,HEAD,OPTIONS",
-      "access-control-allow-headers": "Accept,Authorization,Content-Type,apikey,prefer",
+      "access-control-allow-methods": "GET,HEAD,OPTIONS,POST,DELETE",
+      "access-control-allow-headers": "Accept,Authorization,Content-Type,apikey,prefer,x-client-info,accept-profile,x-retry-count",
     });
     return response.end();
+  }
+
+  // Auth actions are deterministic in the isolated Lighthouse environment.
+  // Public pages can issue logout on mount when no session cookie exists.
+  if (request.method === "POST" && url.pathname === "/api/auth/logout") {
+    return json(response, 200, { message: "Logged out" });
+  }
+
+  if (request.method === "POST" && url.pathname === "/api/auth/register") {
+    return json(response, 200, { message: "Registration request accepted" });
+  }
+
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return json(response, 405, { message: "Method not allowed" });
   }
 
   if (url.pathname === "/health") {
@@ -308,7 +341,73 @@ const server = http.createServer(async (request, response) => {
     return response.end("ok");
   }
 
-  // Translation metadata and dictionaries are served from repository fixtures.
+  // Deterministic local flag assets keep Lighthouse independent of Dev Admin.
+  const flagMatch = url.pathname.match(/^\/assets\/images\/flags\/(fa|en|ar|tr|zh|ru)\.svg$/i);
+  if (flagMatch) {
+    response.writeHead(200, {
+      "content-type": "image/svg+xml; charset=utf-8",
+      "cache-control": "public, max-age=3600",
+      "access-control-allow-origin": "*",
+    });
+    return response.end('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#8b5cf6"/><path d="M8 24h32M24 8c8 8 8 24 0 32M24 8c-8 8-8 24 0 32" stroke="#fff" stroke-width="2" fill="none"/></svg>');
+  }
+
+  if (/^\/tiles\/\d+\/\d+\/\d+\.mvt$/.test(url.pathname)) {
+    response.writeHead(200, {
+      "content-type": "application/vnd.mapbox-vector-tile",
+      "content-length": "0",
+      "access-control-allow-origin": "*",
+      "cache-control": "no-store",
+    });
+    return response.end();
+  }
+  
+  // MapLibre glyph responses are also local in CI; an empty protobuf is valid
+  // for the deterministic empty vector tiles returned above.
+  if (/^\/fonts\/[^/]+\/\d+-\d+\.pbf$/.test(url.pathname)) {
+    response.writeHead(200, {
+      "content-type": "application/x-protobuf",
+      "content-length": "0",
+      "access-control-allow-origin": "*",
+      "cache-control": "no-store",
+    });
+    return response.end();
+  }
+
+  if (/^\/metarang\/firstpage\/(mob2|metaverse-rang)\.mp4$/.test(url.pathname)) {
+    const video = await readFile(join(process.cwd(), "public", "whitepaper", "video.mp4"));
+    const range = request.headers.range;
+    const commonHeaders = {
+      "content-type": "video/mp4",
+      "accept-ranges": "bytes",
+      "access-control-allow-origin": "*",
+      "cache-control": "no-store",
+    };
+    if (range) {
+      const match = range.match(/^bytes=(\d*)-(\d*)$/);
+      if (!match) {
+        response.writeHead(416, { ...commonHeaders, "content-range": `bytes */${video.length}` });
+        return response.end();
+      }
+      const start = match[1] ? Number(match[1]) : 0;
+      const end = match[2] ? Math.min(Number(match[2]), video.length - 1) : video.length - 1;
+      if (!Number.isSafeInteger(start) || start < 0 || start > end || start >= video.length) {
+        response.writeHead(416, { ...commonHeaders, "content-range": `bytes */${video.length}` });
+        return response.end();
+      }
+      const chunk = video.subarray(start, end + 1);
+      response.writeHead(206, {
+        ...commonHeaders,
+        "content-length": String(chunk.length),
+        "content-range": `bytes ${start}-${end}/${video.length}`,
+      });
+      return response.end(request.method === "HEAD" ? undefined : chunk);
+    }
+    response.writeHead(200, { ...commonHeaders, "content-length": String(video.length) });
+    return response.end(request.method === "HEAD" ? undefined : video);
+  }
+
+  // Translation metadata and dictionaries are served from a validated CI snapshot when configured, or local fixtures for developer runs.
   // The isolated E2E environment never calls Dev Admin or any external service.
   if (url.pathname === "/api/translations") {
     if (request.method !== "GET" || url.searchParams.get("active") !== "true") {
@@ -368,6 +467,10 @@ const server = http.createServer(async (request, response) => {
 
   if (url.pathname === "/api/levels") {
     return json(response, 200, { data: levelFixtures.map(({ data }) => data) });
+  }
+
+  if (url.pathname === "/api/calendar/filter") {
+    return json(response, 200, { data: calendarEvents });
   }
 
   if (url.pathname === "/api/calendar") {
@@ -437,6 +540,14 @@ const server = http.createServer(async (request, response) => {
     return json(response, 200, { data: walletChartFixture });
   }
 
+  if (/^\/api\/citizen\/[^/]+\/features$/.test(url.pathname)) {
+    return json(response, 200, {
+      data: [],
+      map_markers: [],
+      meta: { current_page: Number(url.searchParams.get("page") || 1), last_page: 1 },
+    });
+  }
+
   if (/^\/api\/citizen\/[^/]+$/.test(url.pathname)) {
     return json(response, 200, { data: citizenFixture });
   }
@@ -459,6 +570,7 @@ const server = http.createServer(async (request, response) => {
         id: 11,
         slug: "basics",
         name: "Basics",
+        category: { id: 10, slug: "general", name: "General" },
         description: "Sandbox tutorial category.",
         image: "/team.webp",
         videos: [videoFixture],
@@ -475,7 +587,7 @@ const server = http.createServer(async (request, response) => {
         name: "General",
         description: "Deterministic education category description for isolated route validation.",
         image: "/team.webp",
-        icon: "/team.webp",
+        icon: "/lighthouse/team-square.svg",
         subcategories: [
           {
             id: 11,
@@ -495,7 +607,7 @@ const server = http.createServer(async (request, response) => {
           id: 10,
           slug: "general",
           name: "General",
-          icon: "/team.webp",
+          icon: "/lighthouse/team-square.svg",
         },
       ],
     });

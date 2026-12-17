@@ -15,6 +15,7 @@ import {
   getMainFile,
 } from "@/components/utils/actions";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
+import JsonLdScript from "../../schemas/json-ld/JsonLdScript";
 import { getHomeVersions } from "@/components/templates/firstpage/homeData";
 import { Skeleton } from "@/components/ui/skeleton";
 import CardsSectionSkeleton from "@/components/skeleton/CardsSectionSkeleton";
@@ -42,8 +43,8 @@ const VersionSection = dynamic(
   () => import('@/components/templates/firstpage/VersionSection')
 );
 
-const DESKTOP_POSTER = "/firstpage/Untitled-1.webp";
-const MOBILE_POSTER = "/firstpage/metaverse-rang-mobile-app.webp";
+const DESKTOP_POSTER = "/lighthouse/hero-desktop.svg";
+const MOBILE_POSTER = "/lighthouse/hero-mobile.svg";
 // const DESKTOP_VIDEO =
 //   "https://s3.metarang.com/metarang/firstpage/metaverse-rang.mp4";
 // const MOBILE_VIDEO =
@@ -140,6 +141,7 @@ export default async function LangPage({ params }: LangPageProps) {
       priority: true,
       fetchPriority: "high" as const,
       sizes: "100vw",
+      unoptimized: true,
     };
     const { props: desktopHero } = getImageProps({
       ...heroCommon,
@@ -151,37 +153,27 @@ export default async function LangPage({ params }: LangPageProps) {
 
     });
 
-    async function makeLessCharacter() {
-      let temp = findByUniqueId(mainData, 482);
-      temp = temp.slice(0, 155);
-      return temp;
-    }
-
-    const landingSchema = {
-      "@context": "https://schema.org/",
-      "@type": "ProfessionalService",
-      "name": `${findByUniqueId(mainData, 1457)}`,
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "میرداماد، 824H+JG2",
-        "addressCountry": "ایران",
-        "addressRegion": "استان قزوین",
-        "addressLocality": "قزوین"
-      },
-      "image": 'https://s3.metarang.com/metarang/logo/metarang-logo-512.png',
-      "telephone": "09120820120",
-      "url": `https://metarang.com/${lang}`,
-      "logo": `https://s3.metarang.com/metarang/logo/metarang-logo-512.png`,
-      "email": "info@metarang.com",
-      "description": await makeLessCharacter(),
-      "alternateName": "MetaRGB"
-    };
-
     return (
       <>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(landingSchema) }}
+        <JsonLdScript
+          schemaId="local-business"
+          values={{
+            name: findByUniqueId(mainData, 1457),
+            canonicalUrl: `https://metarang.com/${lang}`,
+            description: findByUniqueId(mainData, 482).slice(0, 155),
+            address: {
+              "@type": "PostalAddress",
+              streetAddress: "میرداماد، 824H+JG2",
+              addressCountry: "IR",
+              addressRegion: "استان قزوین",
+              addressLocality: "قزوین",
+            },
+            telephone: "+989120820120",
+            imageUrl: "https://s3.metarang.com/metarang/logo/metarang-logo-512.png",
+            logoUrl: "https://s3.metarang.com/metarang/logo/metarang-logo-512.png",
+            email: "info@metarang.com",
+            alternateName: "MetaRGB",
+          }}
         />
         <section className=" relative  mt-[60px] lg:mt-0 lg:pt-0 bg-bg-primary ">
           <section className="flex flex-col h-fit tall0:min-h-[600px] min-h-[calc(100vh-60px)] lg:h-screen relative">
@@ -191,7 +183,7 @@ export default async function LangPage({ params }: LangPageProps) {
               rel="preload"
               as="image"
               href={desktopHero.src}
-              imageSrcSet={desktopHero.srcSet}
+              imageSrcSet={desktopHero.srcSet || desktopHero.src}
               imageSizes="100vw"
               media="(min-width: 1024px)"
               fetchPriority="high"
@@ -200,7 +192,7 @@ export default async function LangPage({ params }: LangPageProps) {
               rel="preload"
               as="image"
               href={mobileHero.src}
-              imageSrcSet={mobileHero.srcSet}
+              imageSrcSet={mobileHero.srcSet || mobileHero.src}
               imageSizes="100vw"
               media="(max-width: 1023px)"
               fetchPriority="high"
@@ -210,7 +202,7 @@ export default async function LangPage({ params }: LangPageProps) {
             <picture>
               <source
                 media="(min-width: 1024px)"
-                srcSet={desktopHero.srcSet}
+                srcSet={desktopHero.srcSet || desktopHero.src}
                 sizes="100vw"
               />
               <img

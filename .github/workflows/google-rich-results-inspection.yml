@@ -1,0 +1,26 @@
+# ==============================================================================
+# WORLD-OF-METARANG — Thin Caller for Google Search Console Rich Results Inspection
+# Managed centrally in WORLD-OF-METARANG/ci-actions@v2
+# ==============================================================================
+name: Google Search Console Rich Results Inspection
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 5 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: google-rich-results-inspection
+  cancel-in-progress: false
+
+jobs:
+  inspect-indexed-rich-results:
+    uses: WORLD-OF-METARANG/ci-actions/.github/workflows/reusable-nextjs-google-rich-results.yml@v2
+    with:
+      gsc_site_url: ${{ vars.GSC_SITE_URL || '' }}
+      google_inspection_urls: ${{ vars.GOOGLE_INSPECTION_URLS || '' }}
+    secrets:
+      GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}

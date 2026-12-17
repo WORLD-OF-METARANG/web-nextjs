@@ -9,6 +9,7 @@ import {
 } from "@/components/utils/actions";
 
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
+import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
 import PoweredBy from "@/components/features/onepager/PoweredBy";
 import EcosystemIntro from "@/components/features/onepager/EcosystemIntro";
 import WhyMetarang from "@/components/shared/slider/WhyMetarang"
@@ -32,7 +33,7 @@ import Logo from "@/components/ui/animations/Pressure";
 import ClipButton from "@/components/shared/ClipButton";
 import Image from "next/image";
 const baseUrl = "https://metarang.com"; // ← دامنه اصلی سایتت
-const imageUrl = "https://metarang.com/_next/image?url=%2Flogo.png&w=128&q=75";
+const imageUrl = "https://metarang.com/logo.png";
 // interface WhitePaperPageProps {
 //   params: Promise<{
 //     lang: string;
@@ -120,72 +121,24 @@ export default async function ArticlesPage({
     const fullPageUrl = `${baseUrl}${langPrefix}/whitepaper`;
 
 
-    const schemaData = {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "Organization",
-          "@id": `${baseUrl}#organization`,
-          name: "MetaRang",
-          url: baseUrl,
-          logo: imageUrl
-        },
-
-        {
-          "@type": "WebSite",
-          "@id": `${baseUrl}#website`,
-          url: baseUrl,
-          name: "MetaRang",
-          publisher: {
-            "@id": `${baseUrl}#organization`
-          }
-        },
-
-        {
-          "@type": "WebPage",
-          "@id": `${fullPageUrl}#webpage`,
-          url: fullPageUrl,
-          name: "PSC Token by MetaRang",
-          description,
-          isPartOf: {
-            "@id": `${baseUrl}#website`
-          },
-          about: {
-            "@id": `${fullPageUrl}#psc-token`
-          }
-        },
-
-        {
-          "@type": "Cryptocurrency",
-          "@id": `${fullPageUrl}#psc-token`,
-          name: "PSC Token | Metarang",
-          alternateName: "PSC",
-          description,
-          issuer: {
-            "@id": `${baseUrl}#organization`
-          }
-        },
-
-        {
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            {
-              "@type": "ListItem",
-              position: 1,
-              name: "Home",
-              item: baseUrl
-            },
-            {
-              "@type": "ListItem",
-              position: 2,
-              name: "PSC Token",
-              item: fullPageUrl
-            }
-          ]
-        }
-      ]
+    const whitepaperSchemaValues = {
+      baseUrl,
+      organizationId: `${baseUrl}#organization`,
+      organizationName: "MetaRang",
+      logoUrl: imageUrl,
+      websiteId: `${baseUrl}#website`,
+      websiteName: "MetaRang",
+      pageId: `${fullPageUrl}#webpage`,
+      canonicalUrl: fullPageUrl,
+      pageName: "PSC Token by MetaRang",
+      pageDescription: description,
+      tokenId: `${fullPageUrl}#psc-token`,
+      tokenName: "PSC Token | Metarang",
+      tokenAlternateName: "PSC",
+      tokenDescription: description,
+      breadcrumbHomeName: "Home",
+      breadcrumbTokenName: "PSC Token",
     };
-    
 
     // ✅ محتوای اصلی (دقیقاً مثل نسخه‌ی خودت)
     return (
@@ -228,7 +181,7 @@ export default async function ArticlesPage({
       >
         <div className="w-full h-[280px] overflow-hidden rounded-xl lg:rounded-[32px] relative">
           <Image
-            src="https://s3.metarang.com/metarang/onepage/testimg.jpg"
+            src="/whitepaper/testimg.jpg"
             alt="whitepaper"
             fill
             sizes="70vw"
@@ -281,11 +234,7 @@ export default async function ArticlesPage({
 
         </div>
 
-        {/* ✅ اسکیمای SSR معتبر و داینامیک */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }}
-        />
+        <JsonLdScript schemaId="whitepaper-page" values={whitepaperSchemaValues} />
       </section>
     );
   }

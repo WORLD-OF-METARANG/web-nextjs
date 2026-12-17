@@ -37,10 +37,14 @@ ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \
     PORT=3000
 
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
-COPY --from=builder /app/public ./public
+# Keep the standalone runtime and writable Next.js cache owned by the
+# unprivileged Node.js user. The official node:alpine image provides this user.
+COPY --chown=node:node --from=builder /app/.next/standalone ./
+COPY --chown=node:node --from=builder /app/.next/static ./.next/static
+COPY --chown=node:node --from=builder /app/public ./public
+RUN mkdir -p .next/cache && chown -R node:node /app
 
 EXPOSE 3000
 
+USER node
 CMD ["node", "server.js"]

@@ -62,11 +62,11 @@ interface News {
 }
 
 export default function AdminNews({ loggedInUserData }: AdminNewsProps) {
-  if (!["hm-2000003", "hm-2000007", "hm-2000001"].includes(loggedInUserData.code.trim().toLowerCase())) {
-    console.log("LoggedIn code (trimmed):", loggedInUserData.code.trim().toLowerCase());
-    return <p className="mx-auto my-10 text-center text-red-600 text-xl">دسترسی ندارید</p>;
-  }
+  if ((!["hm-2000003", "hm-2000007", "hm-2000001"].includes(loggedInUserData.code.trim().toLowerCase()))) return <p className="mx-auto my-10 text-center text-red-600 text-xl">دسترسی ندارید</p>;
+  return <AdminNewsContent loggedInUserData={loggedInUserData} />;
+}
 
+function AdminNewsContent({ loggedInUserData }: AdminNewsProps) {
   const [newsList, setNewsList] = useState<News[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingNews, setEditingNews] = useState<number | null>(null);
