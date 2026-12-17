@@ -132,6 +132,9 @@ export default async function CitizenWalletHistory({
             <div className="px-12">
               <BreadCrumb params={resolvedParams} />
             </div>
+<h1 className="px-5 mt-4 mb-5 text-xl font-bold text-black dark:text-white">
+              {lang === "fa" ? `کیف پول ${citizenName}` : `Wallet of ${citizenName}`}
+            </h1>
 
             <div className="xl:px-8 lg:px-8 md:px-5 sm:px-5 xs:px-1">
                 <InviteBox
