@@ -2,9 +2,10 @@
 # Supabase anon JWTs are browser-facing public keys (role=anon); authorization
 # depends on correctly configured Supabase Row Level Security policies.
 e9fc15e6ae4f90159ec820f90222c5002267baed:.env.production:jwt:4
-4dfb061c7eabc3fb7e94cd455a2f092c7467a8:.env.production:jwt:4
+4dfb061c7eabc3fb7e6e94cd455a2f092c7467a8:.env.production:jwt:4
 
 # Google reCAPTCHA site keys are intentionally public client identifiers.
+4f97a6204d12a500aafb3b858ce79839d25d6fb0:.env:generic-api-key:3
 9e774cf78cb46c13f8596b18ce115168e417f5b5:src/components/templates/Captcha.tsx:generic-api-key:94
 7b367486192d5e77b96983dba04754b0ed492b22:src/components/templates/Captcha.tsx:generic-api-key:92
 785816cfcc28f7aaba244d34d8b8745a634eb6ef:src/components/templates/Captcha.tsx:generic-api-key:94
