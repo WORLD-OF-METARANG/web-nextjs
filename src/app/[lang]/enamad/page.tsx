@@ -46,6 +46,7 @@ export async function generateMetadata({
         : "View and verify the Electronic Trust Symbol of Metaverse Rang.",
 
       url: `https://metarang.com/${lang}/enamad`,
+      images: [{ url: "https://s3.metarang.com/metarang/logo/metarang-logo-512.png", width: 512, height: 512, alt: "MetaRang" }],
       type: "website",
     },
   };
