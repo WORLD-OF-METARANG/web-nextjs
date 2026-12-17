@@ -167,6 +167,9 @@ export default async function EventPage({ params }: EventPageProps ) {
           <CleanAutoRetryParam />
           <div className="px-12">
             <BreadCrumb params={resolvedParams} eventTitle={cleanTitle} />
+            <h1 className="mt-4 mb-2 text-xl font-bold text-black dark:text-white">
+              {cleanTitle}
+            </h1>
           </div>
 
           <div className=" w-full h-auto flex flex-col items-center lg:gap-0 font-['AzarMehr'] lg:flex-row lg:items-start">
