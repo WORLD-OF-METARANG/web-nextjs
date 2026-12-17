@@ -1,0 +1,302 @@
+name: Isolated Test Suite
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+      - staging
+      - "feat/**"
+      - "fix/**"
+  pull_request:
+    branches:
+      - dev
+      - main
+      - staging
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: isolated-tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Unit, integration and browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    env:
+      CI: true
+      NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:9999
+      NEXT_PUBLIC_ADMIN_API_BASE_URL: http://127.0.0.1:9999
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:9999
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-mock-supabase-anon-key
+      INTERNAL_GO_SERVICE_URL: http://127.0.0.1:9999
+      INTERNAL_SERVICE_KEY: ci-mock-internal-service-key
+      CACHE_INVALIDATION_HMAC_SECRET: ci-mock-hmac-secret
+      WEBHOOK_SECRET: ci-mock-webhook-secret
+      SMTP_HOST: 127.0.0.1
+      SMTP_PORT: 1025
+      SMTP_USER: ci-mock
+      SMTP_PASS: ci-mock-password
+      SCHEMA_EXPECTED_ACTIVE_LOCALES: fa,en,ar,ru,zh,ja,tr
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.19.0
+          cache: npm
+
+      - name: Install dependencies
+        id: install
+        run: npm ci
+
+
+      - name: Prepare isolated environment from .env.example
+        id: prepare-env
+        run: |
+          cp .env.example .env.local
+          test -s .env.local
+
+      - name: Run unit tests
+        id: test-unit
+        run: npm run test:unit
+
+      - name: Run integration tests
+        id: test-integration
+        if: always() && steps.install.outcome == 'success' && steps.prepare-env.outcome == 'success'
+        run: npm run test:integration
+
+      - name: Install the matching Vitest V8 coverage provider
+        if: always() && steps.install.outcome == 'success' && steps.prepare-env.outcome == 'success'
+        run: npm install --no-save @vitest/coverage-v8@4.1.12
+
+      - name: Generate Phase 1 MSW handler coverage report
+        id: test-coverage
+        if: always() && steps.install.outcome == 'success' && steps.prepare-env.outcome == 'success'
+        run: npm run test:coverage
+
+      - name: Verify and summarize scoped MSW handler coverage
+        id: verify-coverage
+        if: always() && steps.test-coverage.outcome == 'success'
+        run: |
+          test -s coverage/coverage-summary.json
+          test -s coverage/index.html
+          node -e "const t=require('./coverage/coverage-summary.json').total; for (const k of ['statements','branches','functions','lines']) console.log('MSW handlers — ' + k + ': ' + t[k].covered + '/' + t[k].total + ' (' + t[k].pct + '%)')"
+
+      - name: Snapshot active production translations for isolated tests
+        id: prepare-translations
+        if: always() && steps.install.outcome == 'success'
+        run: node scripts/prepare-ci-translations.mjs
+
+      - name: Start translation and application API mock
+        id: start-mock
+        if: always() && steps.prepare-translations.outcome == 'success'
+        run: |
+          node scripts/mock-api-server.mjs > /tmp/metarang-mock-api.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:9999/health > /dev/null; then
+              echo "Mock API is ready."
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/metarang-mock-api.log
+          echo "Mock API did not become ready."
+          exit 1
+
+      - name: Verify production build with mock environment
+        id: build
+        if: always() && steps.prepare-env.outcome == 'success' && steps.start-mock.outcome == 'success'
+        run: npm run build
+
+      - name: Run TypeScript type-check
+        id: test-typecheck
+        if: always() && steps.build.outcome == 'success'
+        run: npm run typecheck
+
+      - name: Run ESLint
+        id: test-lint
+        if: always() && steps.build.outcome == 'success'
+        run: npm run lint
+
+      - name: Install Playwright Chromium
+        id: playwright-install
+        if: always() && steps.build.outcome == 'success'
+        run: npx playwright install --with-deps chromium
+
+      - name: Resolve Chromium executable for Lighthouse
+        id: lighthouse-chrome
+        if: always() && steps.playwright-install.outcome == 'success'
+        run: node -e "console.log('CHROME_PATH=' + require('playwright').chromium.executablePath())" >> "$GITHUB_ENV"
+
+      - name: Run untagged end-to-end tests
+        id: test-e2e
+        if: always() && steps.build.outcome == 'success' && steps.playwright-install.outcome == 'success'
+        run: npm run test:e2e:core
+        continue-on-error: true
+
+      - name: Run dedicated page UI tests
+        id: test-ui
+        if: always() && steps.build.outcome == 'success' && steps.playwright-install.outcome == 'success'
+        run: npm run test:ui
+
+      - name: Run dedicated contact form tests
+        id: test-forms
+        if: always() && steps.build.outcome == 'success' && steps.playwright-install.outcome == 'success'
+        run: npm run test:forms
+
+      - name: Run dedicated security tests
+        id: test-security
+        # Keep security on the standard mock-backed production build.
+        # Run independently after build and browser installation are available.
+        if: always() && steps.build.outcome == 'success' && steps.playwright-install.outcome == 'success'
+        run: npm run test:security
+
+      - name: Build SEO app with snapshot-backed local translations and mocked application APIs
+        id: build-seo-translations
+        # Active locale metadata and dictionaries are fetched once by the
+        # preparation step, then served locally for deterministic SSR and crawl.
+        if: always() && steps.build.outcome == 'success' && steps.playwright-install.outcome == 'success'
+        run: npm run build
+
+      - name: Run dedicated SEO tests
+        id: test-seo
+        if: always() && steps.build-seo-translations.outcome == 'success'
+        run: npm run test:seo
+
+      - name: Run dedicated JSON-LD and Google feature browser validation
+        id: test-schema
+        if: always() && steps.build-seo-translations.outcome == 'success' && steps.playwright-install.outcome == 'success'
+        run: npm run test:schema:all
+
+      - name: Run schema-beacon Google rich-result checks
+        id: schema-beacon
+        if: always() && steps.test-schema.outcome != 'skipped' && hashFiles('schema-validation/schema-beacon-input/**/*.html') != ''
+        uses: MrLouisWright/schema-beacon@ead927fc9a180876b96b1bb626c87246c7eb2de7
+        with:
+          path: schema-validation/schema-beacon-input
+          fail-on: high
+          json: schema-validation/schema-beacon-report.json
+          job-summary: true
+
+      - name: Write Phase 1 GitHub Actions summary
+        if: always()
+        env:
+          INSTALL_STATUS: ${{ steps.install.outcome || 'skipped' }}
+          ENV_STATUS: ${{ steps.prepare-env.outcome || 'skipped' }}
+          MOCK_STATUS: ${{ steps.start-mock.outcome || 'skipped' }}
+          PLAYWRIGHT_STATUS: ${{ steps.playwright-install.outcome || 'skipped' }}
+          SEO_BUILD_STATUS: ${{ steps.build-seo-translations.outcome || 'skipped' }}
+          VERIFY_COVERAGE_STATUS: ${{ steps.verify-coverage.outcome || 'skipped' }}
+          UNIT_STATUS: ${{ steps.test-unit.outcome || 'skipped' }}
+          INTEGRATION_STATUS: ${{ steps.test-integration.outcome || 'skipped' }}
+          COVERAGE_STATUS: ${{ steps.test-coverage.outcome || 'skipped' }}
+          BUILD_STATUS: ${{ steps.build.outcome || 'skipped' }}
+          E2E_STATUS: ${{ steps.test-e2e.outcome || 'skipped' }}
+          UI_STATUS: ${{ steps.test-ui.outcome || 'skipped' }}
+          FORMS_STATUS: ${{ steps.test-forms.outcome || 'skipped' }}
+          SEO_STATUS: ${{ steps.test-seo.outcome || 'skipped' }}
+          SCHEMA_STATUS: ${{ steps.test-schema.outcome || 'skipped' }}
+          SCHEMA_BEACON_STATUS: ${{ steps.schema-beacon.outcome || 'skipped' }}
+          SECURITY_STATUS: ${{ steps.test-security.outcome || 'skipped' }}
+          TRANSLATIONS_STATUS: ${{ steps.prepare-translations.outcome || 'skipped' }}
+          TYPECHECK_STATUS: ${{ steps.test-typecheck.outcome || 'skipped' }}
+          LINT_STATUS: ${{ steps.test-lint.outcome || 'skipped' }}
+        run: node scripts/write-phase-1-summary.mjs
+
+      - name: Fail workflow if any test suite failed
+        if: always()
+        run: |
+          required_steps=(
+            install
+            prepare-env
+            test-unit
+            test-integration
+            test-coverage
+            verify-coverage
+            prepare-translations
+            start-mock
+            build
+            playwright-install
+            test-e2e
+            test-ui
+            test-forms
+            test-security
+            test-typecheck
+            test-lint
+            build-seo-translations
+            test-seo
+            test-schema
+            schema-beacon
+          )
+
+          for step in "${required_steps[@]}"; do
+            case "$step" in
+              install) outcome="${{ steps.install.outcome || 'skipped' }}" ;;
+              prepare-env) outcome="${{ steps.prepare-env.outcome || 'skipped' }}" ;;
+              test-unit) outcome="${{ steps.test-unit.outcome || 'skipped' }}" ;;
+              test-integration) outcome="${{ steps.test-integration.outcome || 'skipped' }}" ;;
+              test-coverage) outcome="${{ steps.test-coverage.outcome || 'skipped' }}" ;;
+              verify-coverage) outcome="${{ steps.verify-coverage.outcome || 'skipped' }}" ;;
+              prepare-translations) outcome="${{ steps.prepare-translations.outcome || 'skipped' }}" ;;
+              start-mock) outcome="${{ steps.start-mock.outcome || 'skipped' }}" ;;
+              build) outcome="${{ steps.build.outcome || 'skipped' }}" ;;
+              playwright-install) outcome="${{ steps.playwright-install.outcome || 'skipped' }}" ;;
+              test-e2e) outcome="${{ steps.test-e2e.outcome || 'skipped' }}" ;;
+              test-ui) outcome="${{ steps.test-ui.outcome || 'skipped' }}" ;;
+              test-forms) outcome="${{ steps.test-forms.outcome || 'skipped' }}" ;;
+              test-security) outcome="${{ steps.test-security.outcome || 'skipped' }}" ;;
+              test-typecheck) outcome="${{ steps.test-typecheck.outcome || 'skipped' }}" ;;
+              test-lint) outcome="${{ steps.test-lint.outcome || 'skipped' }}" ;;
+              build-seo-translations) outcome="${{ steps.build-seo-translations.outcome || 'skipped' }}" ;;
+              test-seo) outcome="${{ steps.test-seo.outcome || 'skipped' }}" ;;
+              test-schema) outcome="${{ steps.test-schema.outcome || 'skipped' }}" ;;
+              schema-beacon) outcome="${{ steps.schema-beacon.outcome || 'skipped' }}" ;;
+            esac
+            echo "Required suite $step: $outcome"
+            if [ "$outcome" != "success" ]; then
+              echo "Required suite $step did not succeed."
+              exit 1
+            fi
+          done
+
+      - name: Upload ESLint findings report
+        if: always() && hashFiles('.tmp/eslint-report.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: eslint-findings-report
+          path: |
+            .tmp/eslint-report.json
+            .tmp/eslint-summary.md
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload code coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-1-msw-handler-coverage-report
+          path: coverage/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            schema-validation/
+            test-results/
+            phase-1-results/
+          if-no-files-found: ignore
+          retention-days: 7
