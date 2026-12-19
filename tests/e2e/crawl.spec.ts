@@ -542,7 +542,7 @@ test.describe("public static route browser crawl @seo", () => {
             const canonicalLocator = page.locator('link[rel="canonical"]');
             const canonicalCount = await canonicalLocator.count();
             await runSeoCheck("canonical-count", () => {
-              expect(canonicalCount, `${routeUrl} must render exactly one canonical link`).toBe(1);
+              expect(canonicalCount, `${routeUrl} must render exactly one canonical link (observed: ${canonicalCount})`).toBe(1);
             });
             if (canonicalCount === 1) {
               canonical = (await canonicalLocator.first().getAttribute("href"))?.trim() || "";
