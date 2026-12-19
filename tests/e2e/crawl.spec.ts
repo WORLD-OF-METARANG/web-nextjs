@@ -541,8 +541,19 @@ test.describe("public static route browser crawl @seo", () => {
             // missing Open Graph tags or duplicate metadata.
             const canonicalLocator = page.locator('link[rel="canonical"]');
             const canonicalCount = await canonicalLocator.count();
+            const canonicalDiagnostics = await canonicalLocator.evaluateAll((elements) =>
+              elements.map((element) => ({
+                href: element.getAttribute("href"),
+                parent: element.parentElement?.tagName.toLowerCase() || null,
+                parentId: element.parentElement?.id || null,
+                outerHTML: element.outerHTML,
+              })),
+            );
             await runSeoCheck("canonical-count", () => {
-              expect(canonicalCount, `${routeUrl} must render exactly one canonical link (observed: ${canonicalCount})`).toBe(1);
+              expect(
+                canonicalCount,
+                `${routeUrl} must render exactly one canonical link (observed: ${canonicalCount}; elements: ${JSON.stringify(canonicalDiagnostics)})`,
+              ).toBe(1);
             });
             if (canonicalCount === 1) {
               canonical = (await canonicalLocator.first().getAttribute("href"))?.trim() || "";
