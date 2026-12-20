@@ -3,7 +3,6 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import { motion } from "motion/react";
 import { useTheme } from "next-themes";
-import Head from "next/head";
 
 export default function ProfileImages({
   profileData,
@@ -78,35 +77,21 @@ export default function ProfileImages({
   }
 
   return (
-    <>
-      {/* Preload the main image */}
-      <Head>
-        {mainImageUrl && (
-          <link
-            rel="preload"
-            href={mainImageUrl}
-            as="image"
-            type="image/avif, image/webp, image/jpeg"
-            imageSrcSet={mainImageUrl}
-            crossOrigin="anonymous"
-          />
-        )}
-      </Head>
-      <section className="dark:bg-dark-background shadow-md  relative bg-white transition-all duration-300 ease-linear rounded-[10px] flex flex-col justify-center items-center lg:flex-row lg:justify-between ">
-        <div className="relative w-full md:w-[77%] aspect-square lg:aspect-auto lg:h-[-webkit-fill-available] lg:h-[-moz-available]  tall0:h-screen dark:bg-dark-background bg-white overflow-clip flex justify-center items-center rounded-[10px] ">
-          <Image
-            src={mainImageUrl || "/firstpage/temp-1.webp"}
-            fill
-            sizes="(max-width: 400px) 320px,(max-width: 1024px) 640px, 320px"
-            alt={titleData}
-            priority={true}
-            decoding="async"
-            className="w-full h-full  rounded-r-[10px] object-cover "
-          />
-        </div>
+    <section className="dark:bg-dark-background shadow-md  relative bg-white transition-all duration-300 ease-linear rounded-[10px] flex flex-col justify-center items-center lg:flex-row lg:justify-between ">
+      <div className="relative w-full md:w-[77%] aspect-square lg:aspect-auto lg:h-[-webkit-fill-available] lg:h-[-moz-available]  tall0:h-screen dark:bg-dark-background bg-white overflow-clip flex justify-center items-center rounded-[10px] ">
+        <Image
+          src={mainImageUrl || "/firstpage/temp-1.webp"}
+          fill
+          sizes="(max-width: 400px) 320px,(max-width: 1024px) 640px, 320px"
+          alt={titleData}
+          priority={true}
+          decoding="async"
+          className="w-full h-full  rounded-r-[10px] object-cover "
+        />
+      </div>
 
-        <div className="flex items-center flex-col lg:flex-row w-full lg:w-[23%] justify-center lg:justify-end gap-5 pe-5">
-          <hr className="ms-5 h-[1.5px] w-[35vh] lg:w-[1.5px] lg:h-[35vh] 2xl:h-[40vh] mt-2 border-none xl:bg-linear-to-b lg:bg-linear-to-b md:bg-linear-to-r mb-1 sm:bg-linear-to-l xs:bg-linear-to-l from-[#DADADA00] via-[#b3b3b3] to-[#DADADA00]" />
+      <div className="flex items-center flex-col lg:flex-row w-full lg:w-[23%] justify-center lg:justify-end gap-5 pe-5">
+        <hr className="ms-5 h-[1.5px] w-[35vh] lg:w-[1.5px] lg:h-[35vh] 2xl:h-[40vh] mt-2 border-none xl:bg-linear-to-b lg:bg-linear-to-b md:bg-linear-to-r mb-1 sm:bg-linear-to-l xs:bg-linear-to-l from-[#DADADA00] via-[#b3b3b3] to-[#DADADA00]" />
 
         <div className=" flex xl:flex-row lg:flex-row md:flex-col sm:flex-col xs:flex-col max-lg:mb-2  gap-2 justify-center items-center">
           <motion.div
@@ -121,8 +106,7 @@ export default function ProfileImages({
             {images}
           </motion.div>
         </div>
-        </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }
