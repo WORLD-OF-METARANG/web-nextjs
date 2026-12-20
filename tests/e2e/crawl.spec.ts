@@ -351,13 +351,13 @@ test.describe("public static route browser crawl @seo", () => {
     // are the only permitted external data requests; other external API calls
     // are blocked and recorded as real isolation failures.
     const blockedExternalApiRequests = new Set<string>();
-    // SEO metadata must be verified with a crawler user-agent. Next.js streams
-    // metadata into <body> for regular browser user-agents, while HTML-limited
-    // crawlers such as Googlebot receive blocking metadata in <head>.
+    // This crawl asserts that canonical metadata is present in <head>. Use an
+    // HTML-limited crawler: Next.js streams metadata for Googlebot (which can
+    // execute JavaScript), but blocks streaming for facebookexternalhit.
     const context = await browser.newContext({
       baseURL: process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:5175",
       viewport: { width: 1280, height: 720 },
-      userAgent: "Googlebot",
+      userAgent: "facebookexternalhit/1.1",
     });
     await context.route("**/*", (route) => {
       const url = new URL(route.request().url());
