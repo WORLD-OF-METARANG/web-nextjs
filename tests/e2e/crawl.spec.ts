@@ -351,9 +351,13 @@ test.describe("public static route browser crawl @seo", () => {
     // are the only permitted external data requests; other external API calls
     // are blocked and recorded as real isolation failures.
     const blockedExternalApiRequests = new Set<string>();
+    // SEO metadata must be verified with a crawler user-agent. Next.js streams
+    // metadata into <body> for regular browser user-agents, while HTML-limited
+    // crawlers such as Googlebot receive blocking metadata in <head>.
     const context = await browser.newContext({
       baseURL: process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:5175",
       viewport: { width: 1280, height: 720 },
+      userAgent: "Googlebot",
     });
     await context.route("**/*", (route) => {
       const url = new URL(route.request().url());
@@ -541,6 +545,8 @@ test.describe("public static route browser crawl @seo", () => {
             // missing Open Graph tags or duplicate metadata.
             const canonicalLocator = page.locator('link[rel="canonical"]');
             const canonicalCount = await canonicalLocator.count();
+            const canonicalHeadCount = await page.locator('head link[rel="canonical"]').count();
+            const canonicalBodyCount = await page.locator('body link[rel="canonical"]').count();
             const canonicalDiagnostics = await canonicalLocator.evaluateAll((elements) =>
               elements.map((element) => ({
                 href: element.getAttribute("href"),
@@ -549,6 +555,12 @@ test.describe("public static route browser crawl @seo", () => {
                 outerHTML: element.outerHTML,
               })),
             );
+            await runSeoCheck("canonical-head-count", () => {
+              expect(canonicalHeadCount, `${routeUrl} must render exactly one canonical link inside <head>`).toBe(1);
+            });
+            await runSeoCheck("canonical-body-count", () => {
+              expect(canonicalBodyCount, `${routeUrl} must not render canonical links inside <body>`).toBe(0);
+            });
             await runSeoCheck("canonical-count", () => {
               expect(
                 canonicalCount,
