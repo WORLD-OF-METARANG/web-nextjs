@@ -16,17 +16,25 @@ type CanonicalSnapshot = {
 };
 
 function rawCanonicalTags(html: string) {
-  return [...html.matchAll(/<link\b[^>]*>/gi)]
-    .filter(([tag]) => /\brel\s*=\s*["']canonical["']/i.test(tag))
-    .map(([tag, offset]) => ({
-      tag,
-      offset,
-      location:
-        offset >= html.toLowerCase().indexOf("<head") &&
-        offset < html.toLowerCase().indexOf("</head>")
-          ? "head"
-          : "body-or-outside-head",
-    }));
+  const lowerHtml = html.toLowerCase();
+  const headStart = lowerHtml.indexOf("<head");
+  const headEnd = lowerHtml.indexOf("</head>");
+
+  return [...html.matchAll(/<link\\b[^>]*>/gi)]
+    .filter(([tag]) => /\\brel\\s*=\\s*["']canonical["']/i.test(tag))
+    .map((match) => {
+      const tag = match[0];
+      const offset = match.index ?? -1;
+
+      return {
+        tag,
+        offset,
+        location:
+          headStart >= 0 && headEnd >= 0 && offset >= headStart && offset < headEnd
+            ? "head"
+            : "body-or-outside-head",
+      };
+    });
 }
 
 function canonicalOccurrences(html: string) {
