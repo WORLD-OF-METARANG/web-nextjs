@@ -1,17 +1,19 @@
 <!-- METARANG-7LANG-HEADER-START -->
-<div dir="ltr" lang="en-US" itemscope itemtype="https://schema.org/SoftwareSourceCode">
+<!-- METARANG-DOC-REV: 2026-12-20T20:32:07Z | 2ed45abd8898 -->
+<div itemscope itemtype="https://schema.org/SoftwareSourceCode">
   <meta itemprop="name" content="WORLD-OF-METARANG / web-nextjs" />
   <meta itemprop="codeRepository" content="https://github.com/WORLD-OF-METARANG/web-nextjs" />
   <meta itemprop="programmingLanguage" content="TypeScript, TSX, Next.js 16 App Router, Tailwind CSS 4" />
   <meta itemprop="license" content="https://www.gnu.org/licenses/agpl-3.0" />
   <meta itemprop="version" content="AUDIT-v2026.12.19-R3" />
   <meta itemprop="inLanguage" content="en-US" />
+</div>
 
 ![Audit Version](https://raw.githubusercontent.com/WORLD-OF-METARANG/audit-engine/main/badges/org-audit-version.svg) ![40-Repo Readiness](https://raw.githubusercontent.com/WORLD-OF-METARANG/audit-engine/main/badges/org-stability.svg) ![8 Operational Flows](https://raw.githubusercontent.com/WORLD-OF-METARANG/audit-engine/main/badges/org-operational-flows.svg)
 
 **Official Languages (7/7):** [English](https://github.com/WORLD-OF-METARANG/web-nextjs/blob/main/README.md) · [فارسی](https://github.com/WORLD-OF-METARANG/web-nextjs/blob/main/docs/i18n/README.fa.md) · [العربية](https://github.com/WORLD-OF-METARANG/web-nextjs/blob/main/docs/i18n/README.ar.md) · [Русский](https://github.com/WORLD-OF-METARANG/web-nextjs/blob/main/docs/i18n/README.ru.md) · [简体中文](https://github.com/WORLD-OF-METARANG/web-nextjs/blob/main/docs/i18n/README.zh.md) · [Türkçe](https://github.com/WORLD-OF-METARANG/web-nextjs/blob/main/docs/i18n/README.tr.md) · [日本語](https://github.com/WORLD-OF-METARANG/web-nextjs/blob/main/docs/i18n/README.ja.md)
 
-> **Architectural Role** (`frontend-engineering` · `REPO-012`): Public multilingual SSR/ISR portal (`metarang.com`) on Next.js 16.4.3 App Router with 31 localized pages, 8 API route handlers, 22 `@schemaorg-rs/wasm` JSON-LD schemas, Dark-Mode UI, and 179 Vitest/Playwright tests.
+> **Architectural Role (`frontend-engineering` · `REPO-012`):** This project is part of the Iranian national metaverse, MetaRang, aimed at developing a frontend platform that offers users access to its features through an optimized and user-friendly interface. As a component of th...
 <!-- METARANG-7LANG-HEADER-END -->
 
 # WORLD-OF-METARANG / `web-nextjs` (`REPO-012`)
@@ -216,5 +218,3 @@ All Pull Requests targeting `main` or `staging` are governed by `.github/workflo
 - **Vault 3 (`repo-topology`):** `topology/agents-guides/web-nextjs.GEMINI.md`
 - **Vault 4 (`executive-specs`):** `architecture/dossiers/frontend-engineering/web-nextjs-charter.md`
 - **Vault 5 (`metarang-media`):** `geo-dossiers/web-nextjs.md`
-
-</div>
