@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const sampleRoutes = ["/ja/about", "/ru/versions", "/tr/versions"] as const;
+const sampleRoutes = ["/zh/news/categories", "/ja/whitepaper", "/tr/citizens"] as const;
 const htmlLimitedUserAgent = "facebookexternalhit/1.1";
 
 type CanonicalSnapshot = {
@@ -20,8 +20,8 @@ function rawCanonicalTags(html: string) {
   const headStart = lowerHtml.indexOf("<head");
   const headEnd = lowerHtml.indexOf("</head>");
 
-  return [...html.matchAll(/<link\\b[^>]*>/gi)]
-    .filter(([tag]) => /\\brel\\s*=\\s*["']canonical["']/i.test(tag))
+  return [...html.matchAll(/<link\b[^>]*>/gi)]
+    .filter(([tag]) => /\brel\s*=\s*["']canonical["']/i.test(tag))
     .map((match) => {
       const tag = match[0];
       const offset = match.index ?? -1;
@@ -103,6 +103,9 @@ test.describe("canonical runtime diagnostic @seo", () => {
               })),
             };
           });
+
+          expect(rawCanonicalTags(rawHtml), `${routePath} raw HTML must contain exactly one canonical link; inspect the diagnostic payload`).toHaveLength(1);
+          expect(dom.count, `${routePath} final DOM must contain exactly one canonical link; inspect the diagnostic payload`).toBe(1);
 
           console.log("[canonical-runtime-diagnostic]", JSON.stringify({
             routePath,
