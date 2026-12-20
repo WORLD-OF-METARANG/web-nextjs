@@ -401,6 +401,52 @@ test.describe("public static route browser crawl @seo", () => {
         // A fresh page per URL prevents one route's client state, event
         // handlers, or a stalled renderer from contaminating later routes.
         const page = await context.newPage();
+        // Trace canonical DOM mutations in the actual crawl page from the very
+        // beginning. This is intentionally scoped to the crawl, not a separate
+        // diagnostic context, so its timing and request isolation stay identical.
+        await page.addInitScript(() => {
+          type CanonicalTraceEntry = {
+            kind: string;
+            time: number;
+            node: { html: string; parent: string | null };
+            stack?: string;
+          };
+          const trace: CanonicalTraceEntry[] = [];
+          (window as Window & { __canonicalCrawlTrace?: CanonicalTraceEntry[] }).__canonicalCrawlTrace = trace;
+          const containsCanonical = (node: Node | null): node is Node => {
+            if (!(node instanceof Element)) return false;
+            return node.matches('link[rel="canonical"]') ||
+              Boolean(node.querySelector('link[rel="canonical"]'));
+          };
+          const describe = (node: Node) => ({
+            html: node instanceof Element ? node.outerHTML : node.nodeName,
+            parent: node.parentNode instanceof Element ? node.parentNode.tagName : node.parentNode?.nodeName || null,
+          });
+          for (const method of ["appendChild", "insertBefore", "replaceChild"] as const) {
+            const original = Node.prototype[method] as (...args: Node[]) => Node;
+            (Node.prototype as unknown as Record<string, unknown>)[method] = function (...args: Node[]) {
+              if (containsCanonical(args[0] || null)) {
+                trace.push({
+                  kind: method,
+                  time: performance.now(),
+                  node: describe(args[0]),
+                  stack: new Error().stack,
+                });
+              }
+              return original.apply(this, args);
+            };
+          }
+          new MutationObserver((records) => {
+            for (const record of records) {
+              for (const node of Array.from(record.addedNodes)) {
+                if (containsCanonical(node)) trace.push({ kind: "mutation-added", time: performance.now(), node: describe(node) });
+              }
+              for (const node of Array.from(record.removedNodes)) {
+                if (containsCanonical(node)) trace.push({ kind: "mutation-removed", time: performance.now(), node: describe(node) });
+              }
+            }
+          }).observe(document, { childList: true, subtree: true });
+        });
         page.setDefaultTimeout(10_000);
         page.setDefaultNavigationTimeout(45_000);
 
@@ -569,12 +615,20 @@ test.describe("public static route browser crawl @seo", () => {
                 offset: index,
               };
             });
+            const canonicalTrace = canonicalCount > 1
+              ? await page.evaluate(() =>
+                  (window as Window & { __canonicalCrawlTrace?: Array<Record<string, unknown>> }).__canonicalCrawlTrace || [],
+                )
+              : [];
             const canonicalDiagnostics = {
               dom: canonicalDomDiagnostics,
               rawResponse: {
                 count: canonicalRawDiagnostics.length,
                 tags: canonicalRawDiagnostics,
               },
+              // Includes timestamped DOM add/remove events and native insertion
+              // stacks, captured only when the real crawl observes duplicates.
+              runtimeTrace: canonicalTrace,
             };
             await runSeoCheck("canonical-head-count", () => {
               expect(canonicalHeadCount, `${routeUrl} must render exactly one canonical link inside <head>`).toBe(1);
