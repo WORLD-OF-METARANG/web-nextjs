@@ -547,7 +547,7 @@ test.describe("public static route browser crawl @seo", () => {
             const canonicalCount = await canonicalLocator.count();
             const canonicalHeadCount = await page.locator('head link[rel="canonical"]').count();
             const canonicalBodyCount = await page.locator('body link[rel="canonical"]').count();
-            const canonicalDiagnostics = await canonicalLocator.evaluateAll((elements) =>
+            const canonicalDomDiagnostics = await canonicalLocator.evaluateAll((elements) =>
               elements.map((element) => ({
                 href: element.getAttribute("href"),
                 parent: element.parentElement?.tagName.toLowerCase() || null,
@@ -555,6 +555,27 @@ test.describe("public static route browser crawl @seo", () => {
                 outerHTML: element.outerHTML,
               })),
             );
+            // Compare the browser DOM with the original HTTP response. This
+            // distinguishes duplicate metadata emitted by the server from tags
+            // introduced or moved by React/Next.js during streamed hydration.
+            const canonicalRawHtml = canonicalCount > 1 ? await response!.text() : "";
+            const canonicalRawHeadStart = canonicalRawHtml.toLowerCase().indexOf("<head");
+            const canonicalRawHeadEnd = canonicalRawHtml.toLowerCase().indexOf("</head>");
+            const canonicalRawDiagnostics = [...canonicalRawHtml.matchAll(/<link\\b[^>]*\\brel=["']canonical["'][^>]*>/gi)].map((match) => {
+              const index = match.index ?? -1;
+              return {
+                tag: match[0],
+                location: index >= canonicalRawHeadStart && index < canonicalRawHeadEnd ? "head" : "body-or-outside-head",
+                offset: index,
+              };
+            });
+            const canonicalDiagnostics = {
+              dom: canonicalDomDiagnostics,
+              rawResponse: {
+                count: canonicalRawDiagnostics.length,
+                tags: canonicalRawDiagnostics,
+              },
+            };
             await runSeoCheck("canonical-head-count", () => {
               expect(canonicalHeadCount, `${routeUrl} must render exactly one canonical link inside <head>`).toBe(1);
             });
