@@ -83,10 +83,18 @@ test.describe("canonical runtime diagnostic @seo", () => {
           expect(response, `${routePath} must return a document response`).not.toBeNull();
           expect(response!.status(), `${routePath} must return HTTP 200`).toBe(200);
 
-          // Give client-side metadata reconciliation and streamed segments time
-          // to settle in the enabled case; this delay is not used as evidence
-          // on its own because both raw response and final DOM are recorded.
-          if (javaScriptEnabled) await page.waitForTimeout(2_000);
+          // Mirror the production crawl's observation window: it waits for the
+          // rendered main content, title, and description before reading canonical.
+          // A fixed 2s wait can miss late metadata reconciliation and produce a false pass.
+          if (javaScriptEnabled) {
+            await page.locator("main").first().waitFor({ state: "visible", timeout: 10_000 });
+            await expect.poll(() => page.title(), { timeout: 35_000 }).not.toBe("");
+            await expect.poll(
+              async () => (await page.locator('meta[name="description"]').first().getAttribute("content").catch(() => ""))?.trim() || "",
+              { timeout: 35_000 },
+            ).not.toBe("");
+            await page.waitForTimeout(1_500);
+          }
 
           const rawHtml = await response!.text();
           const dom: CanonicalSnapshot = await page.evaluate(() => {
