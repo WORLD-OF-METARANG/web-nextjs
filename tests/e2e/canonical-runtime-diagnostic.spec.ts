@@ -62,7 +62,52 @@ test.describe("canonical runtime diagnostic @seo", () => {
           userAgent: htmlLimitedUserAgent,
           viewport: { width: 1280, height: 720 },
         });
+        // Match the production crawl's network isolation: local app/API traffic is
+        // allowed, while external browser requests are aborted.
+        await context.route("**/*", (route) => {
+          const url = new URL(route.request().url());
+          const isLocal =
+            url.hostname === "127.0.0.1" ||
+            url.hostname === "localhost" ||
+            url.protocol === "data:" ||
+            url.protocol === "blob:";
+          return isLocal ? route.continue() : route.abort();
+        });
+
         const page = await context.newPage();
+        await page.addInitScript(() => {
+          const trace: Array<Record<string, unknown>> = [];
+          (window as Window & { __canonicalTrace?: Array<Record<string, unknown>> }).__canonicalTrace = trace;
+          const isCanonical = (node: Node | null): node is HTMLLinkElement => {
+            if (!(node instanceof Element)) return false;
+            if (node.matches('link[rel="canonical"]')) return true;
+            return Boolean(node.querySelector('link[rel="canonical"]'));
+          };
+          const describe = (node: Node) => ({
+            html: node instanceof Element ? node.outerHTML : node.nodeName,
+            parent: node.parentNode instanceof Element ? node.parentNode.tagName : node.parentNode?.nodeName,
+          });
+          for (const method of ["appendChild", "insertBefore", "replaceChild"] as const) {
+            const original = Node.prototype[method] as (...args: Node[]) => Node;
+            (Node.prototype as unknown as Record<string, unknown>)[method] = function (...args: Node[]) {
+              if (isCanonical(args[0] || null)) {
+                trace.push({ kind: method, time: performance.now(), node: describe(args[0]), stack: new Error().stack });
+              }
+              return original.apply(this, args);
+            };
+          }
+          const observer = new MutationObserver((records) => {
+            for (const record of records) {
+              for (const node of Array.from(record.addedNodes)) {
+                if (isCanonical(node)) trace.push({ kind: "mutation-added", time: performance.now(), node: describe(node) });
+              }
+              for (const node of Array.from(record.removedNodes)) {
+                if (isCanonical(node)) trace.push({ kind: "mutation-removed", time: performance.now(), node: describe(node) });
+              }
+            }
+          });
+          observer.observe(document, { childList: true, subtree: true });
+        });
         const consoleMessages: string[] = [];
         const pageErrors: string[] = [];
         const failedRequests: string[] = [];
@@ -109,11 +154,9 @@ test.describe("canonical runtime diagnostic @seo", () => {
                 parentId: element.parentElement?.id || null,
                 outerHTML: element.outerHTML,
               })),
+              trace: (window as Window & { __canonicalTrace?: Array<Record<string, unknown>> }).__canonicalTrace || [],
             };
           });
-
-          expect(rawCanonicalTags(rawHtml), `${routePath} raw HTML must contain exactly one canonical link; inspect the diagnostic payload`).toHaveLength(1);
-          expect(dom.count, `${routePath} final DOM must contain exactly one canonical link; inspect the diagnostic payload`).toBe(1);
 
           console.log("[canonical-runtime-diagnostic]", JSON.stringify({
             routePath,
@@ -135,6 +178,9 @@ test.describe("canonical runtime diagnostic @seo", () => {
             pageErrors: pageErrors.slice(0, 20),
             failedRequests: failedRequests.slice(0, 20),
           }));
+
+          expect(rawCanonicalTags(rawHtml), `${routePath} raw HTML must contain exactly one canonical link; inspect the diagnostic payload`).toHaveLength(1);
+          expect(dom.count, `${routePath} final DOM must contain exactly one canonical link; inspect the diagnostic payload`).toBe(1);
         } finally {
           await context.close();
         }
