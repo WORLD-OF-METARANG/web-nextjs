@@ -203,6 +203,7 @@ export async function generateMetadata({
 
     const titlePrefix = findByUniqueId(mainData, 58);
     const siteTitle = findByUniqueId(mainData, 148);
+    const canonicalUrl = `https://metarang.com/${lang}/citizens/${id}/summary`;
 
     return {
       title: `${titlePrefix} ${fullName} | ${siteTitle}`,
@@ -211,12 +212,15 @@ export async function generateMetadata({
           ? "خلاصه ویژگی‌های کاربری املاک شهروندان بر اساس نوع"
           : "Citizen property feature (karbari) summary by type",
       alternates: {
-        canonical: `https://metarang.com/${lang}/citizens/${id}/summary`,
+        canonical: canonicalUrl,
         languages: {
           "fa-IR": `https://metarang.com/fa/citizens/${id}/summary`,
           "en-US": `https://metarang.com/en/citizens/${id}/summary`,
           "x-default": `https://metarang.com/fa/citizens/${id}/summary`,
         },
+      },
+      openGraph: {
+        url: canonicalUrl,
       },
     };
   } catch (error) {
