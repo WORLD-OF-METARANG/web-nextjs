@@ -604,7 +604,7 @@ test.describe("public static route browser crawl @seo", () => {
             // Compare the browser DOM with the original HTTP response. This
             // distinguishes duplicate metadata emitted by the server from tags
             // introduced or moved by React/Next.js during streamed hydration.
-            const canonicalRawHtml = canonicalCount > 1 ? await response!.text() : "";
+            const canonicalRawHtml = canonicalCount !== 1 ? await response!.text() : "";
             const canonicalRawHeadStart = canonicalRawHtml.toLowerCase().indexOf("<head");
             const canonicalRawHeadEnd = canonicalRawHtml.toLowerCase().indexOf("</head>");
             const canonicalRawDiagnostics = [...canonicalRawHtml.matchAll(/<link\b[^>]*\brel=["']canonical["'][^>]*>/gi)].map((match) => {
@@ -615,7 +615,7 @@ test.describe("public static route browser crawl @seo", () => {
                 offset: index,
               };
             });
-            const canonicalTrace = canonicalCount > 1
+            const canonicalTrace = canonicalCount !== 1
               ? await page.evaluate(() =>
                   (window as Window & { __canonicalCrawlTrace?: Array<Record<string, unknown>> }).__canonicalCrawlTrace || [],
                 )
@@ -627,7 +627,7 @@ test.describe("public static route browser crawl @seo", () => {
                 tags: canonicalRawDiagnostics,
               },
               // Includes timestamped DOM add/remove events and native insertion
-              // stacks, captured only when the real crawl observes duplicates.
+              // stacks, captured whenever the real crawl observes a missing or duplicate tag.
               runtimeTrace: canonicalTrace,
             };
             await runSeoCheck("canonical-head-count", () => {
