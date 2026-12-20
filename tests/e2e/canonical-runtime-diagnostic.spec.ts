@@ -16,8 +16,8 @@ type CanonicalSnapshot = {
 };
 
 function rawCanonicalTags(html: string) {
-  return [...html.matchAll(/<link\\b[^>]*>/gi)]
-    .filter(([tag]) => /\\brel\\s*=\\s*["']canonical["']/i.test(tag))
+  return [...html.matchAll(/<link\b[^>]*>/gi)]
+    .filter(([tag]) => /\brel\s*=\s*["']canonical["']/i.test(tag))
     .map(([tag, offset]) => ({
       tag,
       offset,
@@ -34,7 +34,7 @@ function canonicalOccurrences(html: string) {
   return matches.slice(0, 30).map((match) => {
     const offset = match.index ?? 0;
     return html.slice(Math.max(0, offset - 180), Math.min(html.length, offset + 260))
-      .replace(/\\s+/g, " ")
+      .replace(/\s+/g, " ")
       .slice(0, 440);
   });
 }
