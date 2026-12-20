@@ -561,7 +561,7 @@ test.describe("public static route browser crawl @seo", () => {
             const canonicalRawHtml = canonicalCount > 1 ? await response!.text() : "";
             const canonicalRawHeadStart = canonicalRawHtml.toLowerCase().indexOf("<head");
             const canonicalRawHeadEnd = canonicalRawHtml.toLowerCase().indexOf("</head>");
-            const canonicalRawDiagnostics = [...canonicalRawHtml.matchAll(/<link\\b[^>]*\\brel=["']canonical["'][^>]*>/gi)].map((match) => {
+            const canonicalRawDiagnostics = [...canonicalRawHtml.matchAll(/<link\b[^>]*\brel=["']canonical["'][^>]*>/gi)].map((match) => {
               const index = match.index ?? -1;
               return {
                 tag: match[0],
