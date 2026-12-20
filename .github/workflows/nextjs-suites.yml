@@ -33,12 +33,57 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  detect-docs-only:
+    runs-on: ubuntu-latest
+    outputs:
+      is_docs_only: ${{ steps.filter.outputs.is_docs_only }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Detect Strict Docs-Only PR Scope
+        id: filter
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess
+          docs_re = re.compile(
+              r"^(?:README\.md|profile/README\.md|GEMINI\.md|AGENTS\.md|"
+              r"docs/i18n/README\.[a-z]{2,5}\.md|docs/tasks/[A-Za-z0-9._-]+/README\.md)$"
+          )
+          is_docs_only = False
+          if os.environ.get("EVENT_NAME") == "pull_request" and os.environ.get("BASE_SHA") and os.environ.get("HEAD_SHA"):
+              try:
+                  files = [
+                      p.strip() for p in subprocess.check_output(
+                          ["git", "diff", "--name-only", os.environ["BASE_SHA"], os.environ["HEAD_SHA"]],
+                          text=True,
+                      ).splitlines() if p.strip()
+                  ]
+                  if files:
+                      is_docs_only = all(docs_re.match(p) is not None for p in files)
+              except Exception:
+                  is_docs_only = False
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"is_docs_only={'true' if is_docs_only else 'false'}\n")
+          print(f"nextjs-suites is_docs_only={is_docs_only}")
+          PY
+
   code-quality:
+    needs: detect-docs-only
+    if: needs.detect-docs-only.outputs.is_docs_only != 'true'
     uses: WORLD-OF-METARANG/ci-actions/.github/workflows/reusable-nextjs-code-quality.yml@v2
 
   isolated-tests:
+    needs: detect-docs-only
+    if: needs.detect-docs-only.outputs.is_docs_only != 'true'
     uses: WORLD-OF-METARANG/ci-actions/.github/workflows/reusable-nextjs-isolated-tests.yml@v2
 
   lighthouse:
-    if: github.event_name != 'workflow_dispatch' || inputs.run_lighthouse == true
+    needs: detect-docs-only
+    if: needs.detect-docs-only.outputs.is_docs_only != 'true' && (github.event_name != 'workflow_dispatch' || inputs.run_lighthouse == true)
     uses: WORLD-OF-METARANG/ci-actions/.github/workflows/reusable-nextjs-lighthouse.yml@v2
