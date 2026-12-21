@@ -6,6 +6,7 @@ import { useCookies } from "react-cookie";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import { sanitizeHtml } from "@/components/utils/sanitizeHtml";
 import LoginButtonModule from "./LoginButtonModule";
+import { SafeHtml } from "@/components/utils/SafeHtml";
 
 const SingleVideoDetailsModule = ({
   DataVideo,
@@ -132,23 +133,20 @@ useEffect(() => {
       </div>
 
       {!isComplete ? (
-        <p
+        <SafeHtml
+          as="p"
           className="prose max-w-none prose-p:leading-9 space-y-5 text-sm prose-h1:text-sm prose-h2:text-sm prose-h3:text-sm prose-h4:text-sm lg:text-xl md:prose-h1:text-2xl md:prose-h2:text-2xl md:prose-h3:text-2xl md:prose-h-4:text-2xl dark:text-[#868B90] md:prose-p:text-[#484950] dark:prose-p:text-[#868B90] dark:prose-h1:text-white  dark:prose-h2:text-white  dark:prose-h3:text-white prose-a:text-primary dark:prose-a:text-primary dark:prose-strong:text-white mt-5 [&_ul]:list-disc [&_ul]:pl-5
          [&_ol]:list-decimal [&_ol]:pl-5
          [&_li>p]:inline [&_li>p]:m-0"
-
-          dangerouslySetInnerHTML={{
-            __html: sanitizeHtml(checkData(DataVideo.description), 500).html,
-          }}
+          html={sanitizeHtml(checkData(DataVideo.description), 500).html}
         />
       ) : (
-        <p
+        <SafeHtml
+          as="p"
           className="prose max-w-none prose-p:leading-9 space-y-5 text-sm prose-h1:text-sm prose-h2:text-sm prose-h3:text-sm prose-h4:text-sm lg:text-xl md:prose-h1:text-2xl md:prose-h2:text-2xl md:prose-h3:text-2xl md:prose-h-4:text-2xl dark:text-[#868B90] [&_span]:text-[#868B90] md:prose-p:text-[#484950] dark:prose-p:text-[#868B90] dark:prose-h1:text-white  dark:prose-h2:text-white  dark:prose-h3:text-white prose-a:text-primary dark:prose-a:text-primary dark:prose-strong:text-white  transition-all duration-300 ease-in-out mt-5 [&_ul]:list-disc [&_ul]:pl-5
          [&_ol]:list-decimal [&_ol]:pl-5
          [&_li>p]:inline [&_li>p]:m-0"
-          dangerouslySetInnerHTML={{
-            __html: sanitizeHtml(checkData(DataVideo.description)).html,
-          }}
+          html={checkData(DataVideo.description)}
         />
       )}
 

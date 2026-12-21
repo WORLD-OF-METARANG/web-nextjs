@@ -5,6 +5,7 @@ import Image from "next/image";
 
 import { Videos, Like, Dislike, View } from "@/components/svgs/SvgEducation";
 import { formatNumber } from "@/components/utils/education";
+import { SafeHtml } from "@/components/utils/SafeHtml";
 
 // SafeImage با Optimization + Skeleton + Fallback
 function SafeImage({
@@ -151,10 +152,7 @@ export default function ListData({ nameComponent, data, params, activeLoadingId,
               </div>
 
               {/* توضیحات */}
-              <p
-                className="text-center dark:text-[#868B90] line-clamp-2 px-4 text-[#656565] text-xs md:text-sm z-1"
-                dangerouslySetInnerHTML={{ __html: item.description }}
-              ></p>
+              <SafeHtml as="p" className="text-center dark:text-[#868B90] line-clamp-2 px-4 text-[#656565] text-xs md:text-sm z-1" html={item.description} />
 
               {/* بخش پایین */}
               <div className="w-full mt-2 flex flex-row justify-between items-center px-5 z-1">

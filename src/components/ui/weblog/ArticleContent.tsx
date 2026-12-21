@@ -1,3 +1,4 @@
+import { SafeHtml } from "@/components/utils/SafeHtml";
 
 type Tag = {
   label: string;
@@ -29,7 +30,8 @@ export default function ArticleContent({
   return (
     <div className="flex w-full min-w-0 max-w-full flex-col gap-6 self-stretch">
       {/* Article body */}
-      <div
+      <SafeHtml
+        as="div"
         dir="auto"
         className="
           prose
@@ -99,9 +101,7 @@ dark:[&_table]:border-gray-300!
           [&_iframe]:max-w-full
           [&_video]:max-w-full
         "
-        dangerouslySetInnerHTML={{
-          __html: normalizedHtml,
-        }}
+        html={normalizedHtml}
       />
 
       {/* Article tags */}

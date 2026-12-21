@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { AnimatePresence } from "motion/react";
 import { useState, useRef } from "react";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
+import { SafeHtml } from "@/components/utils/SafeHtml";
 
 /* ------------------------------------------------------------------ */
 /*                        SAFE HTML (SSR-friendly)                      */
@@ -192,10 +193,7 @@ export default function ProfileAbout({
 
             {preview && preview.html && (
               <>
-                <div
-                  className={`font-azarMehr text-justify 3xl:text-xl3Title xl:text-xlTitle lg:text-lgTitle md:text-mdTitle xl:leading-[30px] sm:text-smDesc xs:text-smDesc lg:leading-[20px] md:leading-[35px] xs:leading-[30px] sm:leading-[30px] mx-1 font-medium text-matn-2 ${RICH_TEXT_CLASSES}`}
-                  dangerouslySetInnerHTML={{ __html: preview.html }}
-                />
+                <SafeHtml as="div" className={`font-azarMehr text-justify 3xl:text-xl3Title xl:text-xlTitle lg:text-lgTitle md:text-mdTitle xl:leading-[30px] sm:text-smDesc xs:text-smDesc lg:leading-[20px] md:leading-[35px] xs:leading-[30px] sm:leading-[30px] mx-1 font-medium text-matn-2 ${RICH_TEXT_CLASSES}`} html={preview.html} />
 
                 {preview.truncated && (
                   <div className="mx-1 mt-1">

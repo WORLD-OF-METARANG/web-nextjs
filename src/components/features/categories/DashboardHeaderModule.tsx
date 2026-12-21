@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Like, Dislike, View, Folder } from "@/components/svgs/SvgEducation";
 import { formatNumber } from "@/components/utils/education";
+import { SafeHtml } from "@/components/utils/SafeHtml";
 
 
 // کامپوننت متن کوتاه/بلند
@@ -15,7 +16,7 @@ const Description = ({ shortText, fullText }: { shortText: string; fullText: str
     <p className="w-full font-azarMehr font-normal text-[16px] text-justify dark:text-[#84858F] inline!">
       {!expanded ? (
         <>
-          <span className="inline!  [&>p]:inline ![&>p>ol>li]:inline" dangerouslySetInnerHTML={{ __html: shortText }} />
+          <SafeHtml as="span" className="inline!  [&>p]:inline ![&>p>ol>li]:inline" html={shortText} />
           {fullText.length > shortText.length && (
             <button
               onClick={() => setExpanded(true)}
@@ -28,7 +29,7 @@ const Description = ({ shortText, fullText }: { shortText: string; fullText: str
         </>
       ) : (
         <>
-          <span dangerouslySetInnerHTML={{ __html: fullText }} />
+          <SafeHtml as="span" html={fullText} />
           <button
             onClick={() => setExpanded(false)}
             className="inline bg-transparent text-primary  hover:underline text-sm"

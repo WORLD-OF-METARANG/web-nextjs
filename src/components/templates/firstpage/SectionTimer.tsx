@@ -6,6 +6,7 @@ import DynamicTimer from "./DynamicTimer";
 import { mapEvents, MappedEventItem } from "@/utils/mapEvents";
 import jalaali from "jalaali-js";
 import { SectionTimerSkeleton } from "../../skeleton/SectionTimerSkeleton";
+import { SafeHtml } from "@/components/utils/SafeHtml";
 
 interface Params {
   lang: "fa" | "en";
@@ -178,10 +179,7 @@ const SectionTimer = ({ params }: { params: Params }) => {
                   <p className="text-start text-lg lg:text-xl 3xl:text-3xl text-black dark:text-white font-azarMehr font-medium ms-1 md:ms-5 2xl:leading-[46px]!">
                     {eventData.title}
                   </p>
-                  <p
-                    className="w-fit text-start text-sm lg:text-base xl:text-xl 3xl:text-2xl text-matn-2 font-azarMehr font-medium ms-1 md:ms-5 line-clamp-4 mt-3 lg:mt-0"
-                    dangerouslySetInnerHTML={{ __html: eventData.desc }}
-                  />
+                  <SafeHtml as="p" className="w-fit text-start text-sm lg:text-base xl:text-xl 3xl:text-2xl text-matn-2 font-azarMehr font-medium ms-1 md:ms-5 line-clamp-4 mt-3 lg:mt-0" html={eventData.desc} />
                 </div>
               </div>
             </div>

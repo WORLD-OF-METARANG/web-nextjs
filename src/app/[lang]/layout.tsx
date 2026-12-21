@@ -126,11 +126,8 @@ export default async function LangLayout({
         <body
           className={`${azarMehr.variable} ${rokh.variable} font-azarMehr h-screen light-scrollbar dark:dark-scrollbar`}
         >
-          <Script
-            id="sidebar-state-init"
-            strategy="beforeInteractive"
-            dangerouslySetInnerHTML={{
-              __html: `
+          <Script id="sidebar-state-init" strategy="beforeInteractive">
+            {`
               try {
                 var v = localStorage.getItem('sidebarClosed');
                 document.documentElement.setAttribute(
@@ -140,9 +137,8 @@ export default async function LangLayout({
               } catch (e) {
                 document.documentElement.setAttribute('data-sidebar-state', 'closed');
               }
-            `,
-            }}
-          />
+            `}
+          </Script>
 
           {lang !== "en" && <VPNDetector />}
 

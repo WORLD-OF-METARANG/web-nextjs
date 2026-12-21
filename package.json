@@ -31,13 +31,15 @@
     "test:schema:offline": "node scripts/schemaorg-validation.mjs",
     "test:schema:all": "npm run test:schema && npm run test:schema:e2e && npm run test:schema:offline",
     "test:lighthouse": "node scripts/prepare-lighthouse-matrix.mjs && node scripts/run-lighthouse-ci.mjs",
-    "typecheck": "tsc --noEmit --pretty false"
+    "typecheck": "next typegen && tsc --noEmit --pretty false"
   },
   "overrides": {
+    "css-what": ">=8.0.1",
     "minimatch": "^11.0.8",
     "postcss": "^8.5.10",
     "postcss-selector-parser": "7.1.6",
     "quill": "2.0.2",
+    "semver": ">=7.8.6",
     "react-player": {
       "deepmerge": "npm:@stackline/deepmerge@^1.1.2"
     },
@@ -60,7 +62,7 @@
     "maplibre-gl": "6.4.1",
     "moment-jalaali": "^0.10.4",
     "motion": "^12.43.0",
-    "next": "16.4.3",
+    "next": "^16.5.3",
     "next-themes": "^0.2.1",
     "nodemailer": "^10.0.16",
     "persianjs": "^0.4.0",
@@ -105,7 +107,7 @@
     "msw": "2.11.5",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3",
-    "vite": "6.4.5",
+    "vite": "^6.4.6",
     "vitest": "4.1.12"
   },
   "browserslist": {

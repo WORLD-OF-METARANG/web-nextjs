@@ -136,7 +136,8 @@ describe("web-nextjs Wave 1 Security & Hygiene Remediation (SEC-WN-01..05, DEBT-
     ];
     for (const rel of files) {
       const src = fs.readFileSync(path.join(REPO_ROOT, rel), "utf8");
-      expect(src, `${rel} must use sanitizeHtml`).toContain("sanitizeHtml(");
+      expect(src, `${rel} must use SafeHtml`).toContain("SafeHtml");
+      expect(src, `${rel} must not use dangerouslySetInnerHTML`).not.toContain("dangerouslySetInnerHTML");
     }
   });
 

@@ -10,9 +10,8 @@ export default function JsonLdScript({ schemaId, values }: JsonLdScriptProps) {
   const schema = generateJsonLd(schemaId, values);
 
   return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
-    />
+    <script type="application/ld+json">
+      {serializeJsonLd(schema)}
+    </script>
   );
 }
