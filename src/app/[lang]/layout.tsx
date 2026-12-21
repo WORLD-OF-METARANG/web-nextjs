@@ -48,7 +48,6 @@ export default async function LangLayout({
   if (langArray.length === 0) {
     return (
       <html lang="fa">
-        <head />
         <body>
           <Suspense fallback={<div className="min-h-screen" />}>
             <CustomErrorPage
@@ -116,7 +115,6 @@ export default async function LangLayout({
         lang={lang}
         suppressHydrationWarning
       >
-        <head />
         <body
           className={`${azarMehr.variable} ${rokh.variable} font-azarMehr h-screen light-scrollbar dark:dark-scrollbar`}
         >
@@ -242,7 +240,6 @@ export default async function LangLayout({
 
     return (
       <html lang={lang}>
-        <head />
         <body>
           <Suspense fallback={<div className="min-h-screen" />}>
             <CustomErrorPage
