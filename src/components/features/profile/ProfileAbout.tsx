@@ -153,7 +153,7 @@ export default function ProfileAbout({
   params,
 }: any) {
   const userId = params.id;
-  const [showModal, setShowModal] = useState<Boolean>(false);
+  const [showModal, setShowModal] = useState<boolean>(false);
   const [dataModal, setDataModal] = useState({});
 
   const [inView] = useState(true);

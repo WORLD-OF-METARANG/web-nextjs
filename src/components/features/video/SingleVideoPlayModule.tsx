@@ -156,7 +156,7 @@ const SingleVideoPlayModule: React.FC<SingleVideoProps> = ({ DataVideo }) => {
           playsInline
           onLoadedMetadata={onLoadedMeta}
           onTimeUpdate={onTimeUpdate}
-          // @ts-ignore
+          // @ts-expect-error fetchpriority is a standard HTML attribute not yet typed in React video props
           fetchpriority="high"
         />
 

@@ -109,10 +109,18 @@ export default async function LangLayout({
      * Render
      * ---------------------------------------------------------- */
 
+    const htmlDir =
+      langData.direction === "rtl" || langData.direction === "ltr"
+        ? langData.direction
+        : lang === "fa" || lang === "ar"
+          ? "rtl"
+          : "ltr";
+
     return (
       <html
         className="dark"
         lang={lang}
+        dir={htmlDir}
         suppressHydrationWarning
       >
         <body

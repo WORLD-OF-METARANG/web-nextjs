@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'motion/react';
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import Reveal from '@/components/ui/animations/Reveal';
 

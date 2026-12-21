@@ -4,6 +4,7 @@ import { checkData } from "@/components/utils/targetDataName";
 import axios from "axios";
 import { useCookies } from "react-cookie";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
+import { sanitizeHtml } from "@/components/utils/sanitizeHtml";
 import LoginButtonModule from "./LoginButtonModule";
 
 const SingleVideoDetailsModule = ({
@@ -137,7 +138,7 @@ useEffect(() => {
          [&_li>p]:inline [&_li>p]:m-0"
 
           dangerouslySetInnerHTML={{
-            __html: checkData(DataVideo.description.slice(0, 500)),
+            __html: sanitizeHtml(checkData(DataVideo.description), 500).html,
           }}
         />
       ) : (
@@ -146,7 +147,7 @@ useEffect(() => {
          [&_ol]:list-decimal [&_ol]:pl-5
          [&_li>p]:inline [&_li>p]:m-0"
           dangerouslySetInnerHTML={{
-            __html: checkData(DataVideo.description),
+            __html: sanitizeHtml(checkData(DataVideo.description)).html,
           }}
         />
       )}

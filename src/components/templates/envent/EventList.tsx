@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 // import { useRouter } from "next/navigation";
 import htmlTruncate from "html-truncate";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
+import { sanitizeHtml } from "@/components/utils/sanitizeHtml";
 import { switchDigits } from "@/components/utils/DigitSwitch";
 import moment from "moment-jalaali";
 import { Like, Dislike, View } from "@/components/svgs/SvgEducation";
@@ -702,7 +703,7 @@ const EventList: React.FC<CalendarFilterProps> = ({
          [&_ol]:list-decimal [&_ol]:pl-5
          [&_li>p]:inline [&_li>p]:m-0 leading-8"
                 dangerouslySetInnerHTML={{
-                  __html: showFullMap[event.id] ? event.desc : truncatedHtml,
+                  __html: sanitizeHtml(showFullMap[event.id] ? event.desc : truncatedHtml).html,
                 }}
               />
 

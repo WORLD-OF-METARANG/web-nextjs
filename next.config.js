@@ -81,7 +81,41 @@ const nextConfig = {
   },
 
   async headers() {
+    const allowedOrigin = process.env.NEXT_PUBLIC_BASE_URL || "https://metarang.com";
+    const securityHeaders = [
+      {
+        key: "X-Frame-Options",
+        value: "DENY",
+      },
+      {
+        key: "X-Content-Type-Options",
+        value: "nosniff",
+      },
+      {
+        key: "Referrer-Policy",
+        value: "strict-origin-when-cross-origin",
+      },
+      {
+        key: "Permissions-Policy",
+        value: "camera=(), microphone=(), geolocation=(self)",
+      },
+      {
+        key: "Strict-Transport-Security",
+        value: "max-age=63072000; includeSubDomains; preload",
+      },
+      {
+        key: "Content-Security-Policy",
+        value:
+          "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+      },
+    ];
+
     return [
+      {
+        source: "/(.*)",
+        headers: securityHeaders,
+      },
+
       {
         source: "/data/:path*",
         headers: [
@@ -97,7 +131,11 @@ const nextConfig = {
         headers: [
           {
             key: "Access-Control-Allow-Origin",
-            value: "*",
+            value: allowedOrigin,
+          },
+          {
+            key: "Vary",
+            value: "Origin",
           },
           {
             key: "Access-Control-Allow-Methods",
@@ -174,17 +212,11 @@ const nextConfig = {
       { protocol: "https", hostname: "s3.metarang.com", pathname: "/**" },
       { protocol: "https", hostname: "api.metarang.com", pathname: "/**" },
       { protocol: "https", hostname: "dev-api.metarang.com", pathname: "/**" },
-      { protocol: "http", hostname: "api.metarang.com", pathname: "/**" },
       { protocol: "https", hostname: "admin.metarang.com", pathname: "/**" },
       { protocol: "https", hostname: "dev-admin.metarang.com", pathname: "/**" },
-      { protocol: "http", hostname: "admin.metarang.com", pathname: "/**" },
-
       { protocol: "https", hostname: "**.irpsc.com", pathname: "/**" },
       { protocol: "https", hostname: "rgb.irpsc.com" },
-      { protocol: "http", hostname: "rgb.irpsc.com" },
-
-      { protocol: "http", hostname: "localhost" },
-
+      ...(process.env.NODE_ENV !== "production" ? [{ protocol: "http", hostname: "localhost" }] : []),
       { protocol: "https", hostname: "frdevelop2.irpsc.com" },
       { protocol: "https", hostname: "supabase.com" },
       { protocol: "https", hostname: "3d.irpsc.com" },

@@ -35,8 +35,9 @@ const stripHTML = (html: string): string => {
   return sanitized.trim();
 };
 
-const VideoCard = memo(
-  ({ item, params, theme, categorySlug, subCategorySlug, categoryName, subCategoryName }: VideoCardProps) => {
+const VideoCard = memo(function VideoCard(
+  { item, params, theme, categorySlug, subCategorySlug, categoryName, subCategoryName }: VideoCardProps
+) {
     const titleRef = useRef<HTMLParagraphElement>(null);
     const [isTruncated, setIsTruncated] = useState(false);
 

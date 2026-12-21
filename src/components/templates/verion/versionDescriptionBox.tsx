@@ -3,6 +3,7 @@
 import { switchDigits } from "@/components/utils/DigitSwitch";
 import { useState, useEffect } from "react";
 import { formatDate } from "@/components/utils/formatDate";
+import { sanitizeHtml } from "@/components/utils/sanitizeHtml";
 import { Skeleton } from "@/components/ui/skeleton";
 // import { findByUniqueId } from "@/components/utils/findByUniqueId";
 
@@ -142,7 +143,7 @@ const DescriptionBox: React.FC<DescriptionBoxProps> = ({
         <div
           className="justify-between  px-3 ltr lg:px-[30px] "
           dangerouslySetInnerHTML={{
-            __html: selectedVersion.description || "",
+            __html: sanitizeHtml(selectedVersion.description || "").html,
           }}
         />
       </div>

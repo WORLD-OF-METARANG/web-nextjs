@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
+import { sanitizeHtml } from "@/components/utils/sanitizeHtml";
 import { switchDigits } from "@/components/utils/DigitSwitch";
 import moment from "moment-jalaali";
 import { Like, Dislike, View } from "@/components/svgs/SvgEducation";
@@ -280,7 +281,7 @@ const SingleEvent: React.FC<SingleEventProps> = ({
         <div className="text-base lg:w-[95%] wrap-break-word whitespace-normal text-[#868B90] dark:text-[#C4C4C4] mb-4 text-justify leading-6 w-[97%] font-normal font-[Vazir] 2xl:text-xl 2xl:leading-8">
           <div
             dangerouslySetInnerHTML={{
-              __html: event.desc, // همیشه متن کامل
+              __html: sanitizeHtml(event.desc).html,
             }}
           />
         </div>

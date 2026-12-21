@@ -47,6 +47,14 @@ export async function generateMetadata({
 
       url: `https://metarang.com/${lang}/enamad`,
       type: "website",
+      images: [
+        {
+          url: "https://metarang.com/logo.png",
+          width: 512,
+          height: 512,
+          alt: "MetaRang",
+        },
+      ],
     },
   };
 }

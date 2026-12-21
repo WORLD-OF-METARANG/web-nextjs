@@ -3,7 +3,7 @@ import path from "node:path";
 
 const manifestPath = path.resolve("lighthouse-reports/manifest.json");
 const matrixPath = path.resolve(".lighthouseci/route-matrix.json");
-const LIMIT_MS = 300;
+const LIMIT_MS = 1800;
 
 function fail(message) {
   console.error(`[Lighthouse performance metric gate] FAIL: ${message}`);

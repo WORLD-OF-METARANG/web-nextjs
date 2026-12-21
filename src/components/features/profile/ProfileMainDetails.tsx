@@ -15,7 +15,7 @@ const ProfileMainDetails = ({
   langData,
   params,
 }: any) => {
-  const [showSocial, setShowSocial] = useState<Boolean>(false);
+  const [showSocial, setShowSocial] = useState<boolean>(false);
 
   const numberScore = profileData.data?.score_percentage_to_next_level
     ? 100 - parseInt(profileData.data.score_percentage_to_next_level, 10)

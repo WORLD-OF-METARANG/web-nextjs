@@ -26,7 +26,7 @@ export default async function InviteChartLoader({
   const convertToPersianDigits = (str: any) =>
     str?.toString()?.replace(/\d/g, (d: any) => "۰۱۲۳۴۵۶۷۸۹"[d]);
 
-  let initChartData = {
+  const initChartData = {
     labels: [],
     data: [[], []],
   };
