@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "repo_slug": "web-nextjs",
+  "science_branch": "frontend-engineering",
+  "generated_at": "2026-12-21T07:34:52Z",
+  "shared_ci_profile": "WORLD-OF-METARANG/ci-actions@v2",
+  "atomic_lock_peers": [
+    "shared-sdk",
+    "i18n-engine",
+    "ui-ux",
+    "core-microservices",
+    "admin-panel",
+    "sso-web",
+    "ci-actions"
+  ],
+  "shared_contract_refs": [
+    "bundle_sha256",
+    "chainId",
+    "contracts",
+    "network"
+  ],
+  "indexed_symbol_count": 620,
+  "sample_exported_symbols": [
+    "API",
+    "ASSET_CONFIG",
+    "ASSET_ORDER",
+    "About",
+    "AboutLayout",
+    "AboutPage",
+    "Accordion",
+    "AccordionSkeleton",
+    "Action",
+    "ActiveMenuIcon",
+    "ActiveSearchModule",
+    "AdminArticles",
+    "AdminArticlesWrapper",
+    "AdminLayout",
+    "AdminNews",
+    "AdminNewsWrapper",
+    "AnimatedReveal",
+    "Arrow",
+    "ArrowLeftEdu",
+    "ArrowMenu"
+  ],
+  "manifest_sha256": "74553eca8fc1918c2a877ee70597040c72d1268af1d6959bc9e88ff9f80432ab"
+}

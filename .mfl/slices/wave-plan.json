@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "repo_slug": "web-nextjs",
+  "epic_uid": "EP-MFL-CORE-00",
+  "auto_spawn_enabled": false,
+  "max_wave_fanout": 16,
+  "cascade_topology": "2 -> 4 -> 16 -> Convergence",
+  "bottleneck_score": 60.5,
+  "waves": [
+    {
+      "wave": 1,
+      "target_fanout": 2,
+      "focus": "Critical security & CI gate remediation"
+    },
+    {
+      "wave": 2,
+      "target_fanout": 4,
+      "focus": "Contract drift & automated test hardening"
+    },
+    {
+      "wave": 3,
+      "target_fanout": 16,
+      "focus": "Atomic-leaf module convergence & 7-lang parity"
+    }
+  ]
+}

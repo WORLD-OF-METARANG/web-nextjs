@@ -1,0 +1,10 @@
+{
+  "repo_slug": "web-nextjs",
+  "bottleneck_score": 60.5,
+  "audit_readiness_pct": 85.0,
+  "critical_alerts": 1,
+  "high_alerts": 3,
+  "test_case_count": 179,
+  "source_loc": 67774,
+  "symbol_count": 620
+}

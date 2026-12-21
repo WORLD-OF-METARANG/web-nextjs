@@ -1,0 +1,8 @@
+# Auto-extracted MFL commonality manifest for WORLD-OF-METARANG/web-nextjs
+world web_nextjs {
+  law readiness(85.0) bottleneck(60.5)
+  space "https://github.com/WORLD-OF-METARANG/web-nextjs" spawn(0, 0, 0)
+  use governance.ci_actions(version: "v2", branch: "frontend-engineering")
+  contract "shared-contracts/core/v1"
+  device "tier1-mcu-c99,tier2-gateway-edge,tier3-web-wasm-ts,tier4-spatial-unity-mcp"
+}
