@@ -150,4 +150,12 @@ describe("web-nextjs Wave 1 Security & Hygiene Remediation (SEC-WN-01..05, DEBT-
     const layout = fs.readFileSync(path.join(REPO_ROOT, "src/app/[lang]/layout.tsx"), "utf8");
     expect(layout).toMatch(/<html[\s\S]*?dir=\{htmlDir\}/);
   });
+
+  it("permits legitimate embedded iframes (Aparat, YouTube, Google Maps) and MetaRang/IRPSC SSO form-action origins in CSP without weakening frame-ancestors", () => {
+    const nextCfg = fs.readFileSync(path.join(REPO_ROOT, "next.config.js"), "utf8");
+    expect(nextCfg).toContain("frame-src 'self' https://www.aparat.com https://www.youtube.com https://www.google.com https://*.irpsc.com https://*.metarang.com");
+    expect(nextCfg).toContain("form-action 'self' https://*.irpsc.com https://*.metarang.com");
+    expect(nextCfg).toContain("frame-ancestors 'none'");
+    expect(nextCfg).toContain("object-src 'none'");
+  });
 });
