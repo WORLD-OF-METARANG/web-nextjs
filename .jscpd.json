@@ -1,0 +1,11 @@
+{
+  "minLines": 5,
+  "minTokens": 50,
+  "ignore": [
+    "**/*.json",
+    "**/*.test.*",
+    "**/*.spec.*",
+    "src/data/**",
+    "public/**"
+  ]
+}

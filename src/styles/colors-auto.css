@@ -57,8 +57,8 @@ html:not(.dark) {
 
 html.dark {
 
-  /* Primary Colors - Dark */
-  --color-primary: 145 0 217;
+  /* Primary Colors - Dark (WCAG 2.1 AA contrast >= 4.5:1 on #0d0014 / #1a1a18) */
+  --color-primary: 196 112 255;
   --color-primary-tint-1: 221 153 255;
   --color-primary-tint-2: 190 59 255;
   --color-primary-shade-1: 71 0 107;
@@ -84,8 +84,8 @@ html.dark {
   --color-line: 67 67 67;
   --color-icon: 150 150 150;
 
-  --color-text-3: 88 88 88;
-  --color-text-2: 134 139 144;
+  --color-text-3: 163 163 163;
+  --color-text-2: 168 173 178;
   --color-text-1: 242 242 242;
 
   --color-title-1: 26 26 24;
@@ -108,7 +108,7 @@ html.dark {
 
   html:not(.light) {
 
-    --color-primary: 145 0 217;
+    --color-primary: 196 112 255;
     --color-primary-tint-1: 221 153 255;
     --color-primary-tint-2: 190 59 255;
     --color-primary-shade-1: 71 0 107;
@@ -130,8 +130,8 @@ html.dark {
     --color-line: 67 67 67;
     --color-icon: 150 150 150;
 
-    --color-text-3: 88 88 88;
-    --color-text-2: 134 139 144;
+    --color-text-3: 163 163 163;
+    --color-text-2: 168 173 178;
     --color-text-1: 242 242 242;
 
     --color-title-1: 26 26 24;

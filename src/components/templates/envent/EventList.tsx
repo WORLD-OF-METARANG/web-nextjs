@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 // import { useRouter } from "next/navigation";
 import htmlTruncate from "html-truncate";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
+import { sanitizeHtml } from "@/components/utils/sanitizeHtml";
 import { switchDigits } from "@/components/utils/DigitSwitch";
 import moment from "moment-jalaali";
 import { Like, Dislike, View } from "@/components/svgs/SvgEducation";
@@ -16,6 +17,7 @@ import {
 } from "@/utils/mapEvents";
 import Link from "next/link";
 import Image from "next/image";
+import { SafeHtml } from "@/components/utils/SafeHtml";
 
 // تابع برای پارس تاریخ جلالی
 function parseJalaliDatetime(jalaliStr: string): Date {
@@ -697,13 +699,11 @@ const EventList: React.FC<CalendarFilterProps> = ({
 
             {/* توضیحات ایونت */}
             <div className="w-[97%] lg:w-[95%]">
-              <div className="text-base w-full wrap-break-word whitespace-normal text-[#868B90] dark:text-[#C4C4C4] mb-4 text-justify font-normal font-[Vazir] 2xl:text-xl 2xl:leading-10
+              <SafeHtml as="div" className="text-base w-full wrap-break-word whitespace-normal text-[#868B90] dark:text-[#C4C4C4] mb-4 text-justify font-normal font-[Vazir] 2xl:text-xl 2xl:leading-10
          [&_ul]:list-disc [&_ul]:pl-5
          [&_ol]:list-decimal [&_ol]:pl-5
          [&_li>p]:inline [&_li>p]:m-0 leading-8"
-                dangerouslySetInnerHTML={{
-                  __html: showFullMap[event.id] ? event.desc : truncatedHtml,
-                }}
+                html={showFullMap[event.id] ? event.desc : truncatedHtml}
               />
 
 

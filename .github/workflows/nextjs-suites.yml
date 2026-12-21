@@ -95,6 +95,8 @@ jobs:
     needs: detect-docs-only
     if: needs.detect-docs-only.outputs.is_docs_only != 'true'
     uses: WORLD-OF-METARANG/ci-actions/.github/workflows/reusable-nextjs-code-quality.yml@v2
+    with:
+      jscpd_threshold: "10"
 
   isolated-tests:
     needs: detect-docs-only

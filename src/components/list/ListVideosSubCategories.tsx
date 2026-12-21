@@ -6,6 +6,7 @@ import Link from "next/link";
 import randomcolor from "randomcolor";
 import { Like, Dislike, View } from "@/components/svgs/SvgEducation";
 import { formatNumber } from "@/components/utils/education";
+import { SafeHtml } from "@/components/utils/SafeHtml";
 
 function stripAnchorTags(html: string) {
   if (!html) return "";
@@ -81,10 +82,7 @@ export default function ListVideos({ videos, params, subCategoryData, loadMore, 
                   </Link>
 
                   {/* توضیحات خارج از لینک و بدون <a> داخلی */}
-                  <p
-                    className="text-center dark:text-[#868B90] line-clamp-2  text-[#656565] text-xs md:text-sm"
-                    dangerouslySetInnerHTML={{ __html: sanitizedDesc }}
-                  />
+                  <SafeHtml as="p" className="text-center dark:text-[#868B90] line-clamp-2  text-[#656565] text-xs md:text-sm" html={sanitizedDesc} />
                 </div>
 
                 <div className="w-full flex flex-row justify-between items-center border-[#D9D9D9] dark:border-[#434343] border-t border-x-0 border-b-0 pt-3 border-solid">

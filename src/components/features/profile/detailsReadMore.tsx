@@ -12,7 +12,7 @@ const ProfileReadMore = ({
   // userProperty,
   mainData,
 }: any) => {
-  const [showModal, setShowModal] = useState<Boolean>(false);
+  const [showModal, setShowModal] = useState<boolean>(false);
   const [dataModal, setDataModal] = useState({});
   const submitModalCard = (title: any, data: any, type: string, id: number) => {
     if (!data) return;

@@ -1,12 +1,14 @@
 "use client";
 import { useState, useEffect } from "react";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
+import { sanitizeHtml } from "@/components/utils/sanitizeHtml";
 import { switchDigits } from "@/components/utils/DigitSwitch";
 import moment from "moment-jalaali";
 import { Like, Dislike, View } from "@/components/svgs/SvgEducation";
 import LoginButtonModule from "@/components/features/video/LoginButtonModule";
 import { MappedEventItem } from "@/utils/mapEvents";
 import Image from "next/image";
+import { SafeHtml } from "@/components/utils/SafeHtml";
 
 // تابع برای پارس تاریخ جلالی
 function parseJalaliDatetime(jalaliStr: string): Date {
@@ -278,11 +280,7 @@ const SingleEvent: React.FC<SingleEventProps> = ({
 
         {/* توضیحات ایونت */}
         <div className="text-base lg:w-[95%] wrap-break-word whitespace-normal text-[#868B90] dark:text-[#C4C4C4] mb-4 text-justify leading-6 w-[97%] font-normal font-[Vazir] 2xl:text-xl 2xl:leading-8">
-          <div
-            dangerouslySetInnerHTML={{
-              __html: event.desc, // همیشه متن کامل
-            }}
-          />
+          <SafeHtml as="div" html={event.desc} />
         </div>
 
         {/* شمارش معکوس */}

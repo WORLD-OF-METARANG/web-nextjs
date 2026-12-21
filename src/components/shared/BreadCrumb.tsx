@@ -43,9 +43,9 @@ export default function BreadCrumb({ params, eventTitle, title, articleCat }: { 
           }
         );
 
-        let temp = response.data.data;
-        let firstName = temp?.kyc?.fname ? temp?.kyc?.fname : "";
-        let lastName = temp?.kyc?.lname ? temp?.kyc?.lname : "";
+        const temp = response.data.data;
+        const firstName = temp?.kyc?.fname ? temp?.kyc?.fname : "";
+        const lastName = temp?.kyc?.lname ? temp?.kyc?.lname : "";
         if (lang?.toLowerCase() === "fa") {
           setUserName(`${firstName} ${lastName}`);
         } else if (lang?.toLowerCase() === "en") {
@@ -455,8 +455,8 @@ export default function BreadCrumb({ params, eventTitle, title, articleCat }: { 
        
   ];
 
-  let temp = pathname.split("/").filter((x) => x);
-  let direction = temp[0] === "fa" ? "rtl" : "ltr";
+  const temp = pathname.split("/").filter((x) => x);
+  const direction = temp[0] === "fa" ? "rtl" : "ltr";
 
   let buildedArray: any[] = [
     {

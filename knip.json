@@ -1,0 +1,42 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "scripts/*.mjs",
+    ".lighthouserc.cjs",
+    "ecosystem.config.js",
+    "public/maplibre/*.mjs"
+  ],
+  "ignore": [
+    "src/components/features/**",
+    "src/components/list/**",
+    "src/components/Search/**",
+    "src/components/shared/**",
+    "src/components/skeleton/**",
+    "src/components/svgs/**",
+    "src/components/templates/**",
+    "src/components/ui/**",
+    "src/components/utils/**",
+    "src/app/[lang]/loading-disable.tsx",
+    "src/styles/Home.module.css",
+    "src/types/**",
+    "src/schemas/**"
+  ],
+  "ignoreDependencies": [
+    "sharp",
+    "webpack",
+    "moment",
+    "react-player",
+    "yup",
+    "@svgr/webpack"
+  ],
+  "ignoreBinaries": [
+    "standard-version",
+    "json-server"
+  ],
+  "ignoreExportsUsedInFile": true,
+  "rules": {
+    "exports": "warn",
+    "types": "warn",
+    "duplicates": "warn"
+  }
+}

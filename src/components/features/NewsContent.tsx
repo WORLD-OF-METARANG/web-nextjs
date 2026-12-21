@@ -3,6 +3,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import NewsGallery from "./NewsGallery";
+import { SafeHtml } from "@/components/utils/SafeHtml";
 
 type NewsContentProps = {
   content: string;
@@ -234,13 +235,7 @@ export default function NewsContent({
   return (
     <div className="flex w-full min-w-0 max-w-full flex-col gap-6 self-stretch">
       {/* Content before the gallery */}
-      <div
-        dir="auto"
-        className={contentClassName}
-        dangerouslySetInnerHTML={{
-          __html: renderContentWithGallery.before,
-        }}
-      />
+      <SafeHtml as="div" dir="auto" className={contentClassName} html={renderContentWithGallery.before} />
 
       {/* Gallery and loading skeleton */}
       {hasGallery && (
@@ -259,13 +254,7 @@ export default function NewsContent({
 
       {/* Content after the gallery */}
       {renderContentWithGallery.after && (
-        <div
-          dir="auto"
-          className={contentClassName}
-          dangerouslySetInnerHTML={{
-            __html: renderContentWithGallery.after,
-          }}
-        />
+        <SafeHtml as="div" dir="auto" className={contentClassName} html={renderContentWithGallery.after} />
       )}
     </div>
   );

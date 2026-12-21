@@ -109,20 +109,25 @@ export default async function LangLayout({
      * Render
      * ---------------------------------------------------------- */
 
+    const htmlDir =
+      langData.direction === "rtl" || langData.direction === "ltr"
+        ? langData.direction
+        : lang === "fa" || lang === "ar"
+          ? "rtl"
+          : "ltr";
+
     return (
       <html
         className="dark"
         lang={lang}
+        dir={htmlDir}
         suppressHydrationWarning
       >
         <body
           className={`${azarMehr.variable} ${rokh.variable} font-azarMehr h-screen light-scrollbar dark:dark-scrollbar`}
         >
-          <Script
-            id="sidebar-state-init"
-            strategy="beforeInteractive"
-            dangerouslySetInnerHTML={{
-              __html: `
+          <Script id="sidebar-state-init" strategy="beforeInteractive">
+            {`
               try {
                 var v = localStorage.getItem('sidebarClosed');
                 document.documentElement.setAttribute(
@@ -132,9 +137,8 @@ export default async function LangLayout({
               } catch (e) {
                 document.documentElement.setAttribute('data-sidebar-state', 'closed');
               }
-            `,
-            }}
-          />
+            `}
+          </Script>
 
           {lang !== "en" && <VPNDetector />}
 

@@ -6,6 +6,7 @@ import { CLoseIcon } from "@/svgs/index";
 import { findByUniqueId } from "../utils/findByUniqueId";
 import { sanitizeHtml } from "../utils/sanitizeHtml";
 import { motion } from "motion/react";
+import { SafeHtml } from "@/components/utils/SafeHtml";
 
 const DEFAULT_IMAGE = "/defult-alayeg.jpg";
 
@@ -108,10 +109,7 @@ export default function ModalCard({
               </div>
             ) : (
               /* همه پاسخ‌های متنی مودال با حفظ قالب‌بندی و پاک‌سازی امن نمایش داده می‌شوند */
-              <div
-                className={`${bodyClasses} ${RICH_TEXT_CLASSES}`}
-                dangerouslySetInnerHTML={{ __html: sanitizeHtml(dataModal.data).html }}
-              />
+              <SafeHtml as="div" className={`${bodyClasses} ${RICH_TEXT_CLASSES}`} html={dataModal.data} />
             )}
           </div>
         </motion.div>

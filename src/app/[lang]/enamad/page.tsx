@@ -47,6 +47,14 @@ export async function generateMetadata({
 
       url: `https://metarang.com/${lang}/enamad`,
       type: "website",
+      images: [
+        {
+          url: "https://metarang.com/logo.png",
+          width: 512,
+          height: 512,
+          alt: "MetaRang",
+        },
+      ],
     },
   };
 }
@@ -96,11 +104,22 @@ export default async function EnamadPage({
 
             {/* Enamad Logo */}
             <div className="flex items-center justify-center ">
-              <div
-                dangerouslySetInnerHTML={{
-                  __html: `<a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=721065&Code=fLkLFNhooBCR33C1ntVXIBxJFAj9gf3q'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=721065&Code=fLkLFNhooBCR33C1ntVXIBxJFAj9gf3q' alt='${isFa ? "نماد اعتماد الکترونیکی" : "Electronic Trust Symbol"}' style='cursor:pointer' code='fLkLFNhooBCR33C1ntVXIBxJFAj9gf3q'></a>`,
-                }}
-              />
+              <div>
+                <a
+                  referrerPolicy="origin"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://trustseal.enamad.ir/?id=721065&Code=fLkLFNhooBCR33C1ntVXIBxJFAj9gf3q"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    referrerPolicy="origin"
+                    src="https://trustseal.enamad.ir/logo.aspx?id=721065&Code=fLkLFNhooBCR33C1ntVXIBxJFAj9gf3q"
+                    alt={isFa ? "نماد اعتماد الکترونیکی" : "Electronic Trust Symbol"}
+                    style={{ cursor: "pointer" }}
+                  />
+                </a>
+              </div>
             </div>
 
 

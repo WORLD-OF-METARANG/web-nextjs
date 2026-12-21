@@ -3,7 +3,9 @@
 import { switchDigits } from "@/components/utils/DigitSwitch";
 import { useState, useEffect } from "react";
 import { formatDate } from "@/components/utils/formatDate";
+import { sanitizeHtml } from "@/components/utils/sanitizeHtml";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SafeHtml } from "@/components/utils/SafeHtml";
 // import { findByUniqueId } from "@/components/utils/findByUniqueId";
 
 interface Version {
@@ -139,12 +141,7 @@ const DescriptionBox: React.FC<DescriptionBoxProps> = ({
       </div>
 
       <div className="versionHistoryInfo flex-row flex  leading-[37px] transition-[max-height] duration-300 ease-in-out text-[90%] w-full pb-[20px] h-auto bg-transparent text-[#C4C4C4] lg:text-[#908986] lg:overflow-auto lg:h-full">
-        <div
-          className="justify-between  px-3 ltr lg:px-[30px] "
-          dangerouslySetInnerHTML={{
-            __html: selectedVersion.description || "",
-          }}
-        />
+        <SafeHtml as="div" className="justify-between  px-3 ltr lg:px-[30px] " html={selectedVersion.description || ""} />
       </div>
     </div>
   );

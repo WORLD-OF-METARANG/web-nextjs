@@ -306,9 +306,8 @@ const CommentList = ({
     <>
       {DataItem.data &&
         DataItem.data.map((itemComment: any) => (
-          <div className="flex flex-col  w-full ">
+          <div key={itemComment.id} className="flex flex-col  w-full ">
             <div
-              key={itemComment.id}
               className={`relative min-h-fit bg-[#ECECEC] dark:bg-[#333333] rounded-[20px]  md:p-5 sm:p-5 xs:p-4  flex flex-col justify-between items-center shadow-xs
               ${itemComment.user.code == code
                   ? "xl:ms-[50px] lg:ms-[50px] xs:ms-0 w-[95%] xs:w-full"

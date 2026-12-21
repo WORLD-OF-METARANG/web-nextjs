@@ -1,3 +1,4 @@
+import { SafeHtml } from "@/components/utils/SafeHtml";
 type NewsHeaderProps = {
   title:any;
   author:any;
@@ -13,7 +14,8 @@ function normalizeHtml(content: string): string {
 export default function NewsHeader({ description }: NewsHeaderProps) {
   const normalizedDescription = normalizeHtml(description);
   return (
-    <div
+    <SafeHtml
+      as="div"
       dir="auto"
       className="
         prose
@@ -53,9 +55,7 @@ export default function NewsHeader({ description }: NewsHeaderProps) {
 
         dark:prose-a:text-primary
       "
-      dangerouslySetInnerHTML={{
-        __html: normalizedDescription,
-      }} 
-       />
+      html={normalizedDescription}
+    />
   )
 }

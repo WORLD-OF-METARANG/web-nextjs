@@ -17,8 +17,8 @@ export default function LoginButtonModule({ params }: { params: any }) {
 
   const handleLogin = async () => {
     try {
-      let temp = pathname.split("/");
-      let last = temp[temp.length - 1];
+      const temp = pathname.split("/");
+      const last = temp[temp.length - 1];
       let referral;
       if (last.startsWith("hm-") || last.startsWith("HM-")) {
         referral = last;

@@ -2,6 +2,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import EmailModal from "./EmailModal";
+import { SafeHtml } from "@/components/utils/SafeHtml";
 
 interface CurrencyType {
     key: string;
@@ -130,10 +131,7 @@ const RondCard: React.FC<RondCardProps> = ({ item, mainData, params }) => {
     `}
                                                 >
                                                     <div className="flex items-center gap-3">
-                                                        <span
-                                                            className="text-lg flex items-center"
-                                                            dangerouslySetInnerHTML={{ __html: c.icon }}
-                                                        />
+                                                        <SafeHtml as="span" allowSvg className="text-lg flex items-center" html={c.icon} />
                                                         <span className="text-sm">{c.label}</span>
                                                     </div>
                                                 </button>
@@ -168,9 +166,7 @@ const RondCard: React.FC<RondCardProps> = ({ item, mainData, params }) => {
                 ${isActive ? "border-primary " : "border-transparent"}
             `}
                                         >
-                                            <div
-                                                dangerouslySetInnerHTML={{ __html: currency.icon }}
-                                            />
+                                            <SafeHtml as="div" allowSvg html={currency.icon} />
                                         </div>
                                     );
                                 })}
@@ -183,7 +179,7 @@ const RondCard: React.FC<RondCardProps> = ({ item, mainData, params }) => {
                                         className="w-[40px] h-[40px] px-1 pt-5 pb-7 flex items-center justify-center 
             border-b-2 border-primary "
                                     >
-                                        <div dangerouslySetInnerHTML={{ __html: selectedCurrency.icon }} />
+                                        <SafeHtml as="div" allowSvg html={selectedCurrency.icon} />
                                     </div>
                                 )}
 

@@ -7,6 +7,7 @@ import { switchDigits } from "@/components/utils/DigitSwitch";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import { formatDate } from "@/components/utils/formatDate";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SafeHtml } from "@/components/utils/SafeHtml";
 
 interface Version {
   id: number;
@@ -486,10 +487,7 @@ const VersionBox: React.FC<VersionBoxProps> = ({
                         <p className="description dark:text-white">
                           {findByUniqueId(mainData, 1444)}
                         </p>
-                        <div
-                          className="descriptionParagraph break-all pb-2 wrap-break-word text-[90%] text-[#414040] dark:text-[#C4C4C4]"
-                          dangerouslySetInnerHTML={{ __html: item.description }}
-                        />
+                        <SafeHtml as="div" className="descriptionParagraph break-all pb-2 wrap-break-word text-[90%] text-[#414040] dark:text-[#C4C4C4]" html={item.description} />
                       </div>
                     </div>
                   </div>

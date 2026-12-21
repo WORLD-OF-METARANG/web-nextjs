@@ -205,9 +205,8 @@ const ReplyList = ({
       {repliesData && repliesData.length > 0 ? (
         <div>
           {repliesData.map((reply: any) => (
-            <div className="border-solid border-y-0 border-e-0 ps-4 md:ps-5 lg:ps-12 border-[#F5F5F5] dark:border-[#2A2A28] ">
+            <div key={reply.id} className="border-solid border-y-0 border-e-0 ps-4 md:ps-5 lg:ps-12 border-[#F5F5F5] dark:border-[#2A2A28] ">
               <div
-                key={reply.id}
                 className="bg-[#F5F5F5] dark:bg-[#2A2A28] rounded-[15px] p-5 mb-4 flex flex-col my-5 "
               >
                 <ProfileComment
