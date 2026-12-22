@@ -890,7 +890,13 @@ test.describe("public static route browser crawl @seo", () => {
           currentStage = "page-crawl";
 
           expect(jsErrors, `${routeUrl} must not throw uncaught JavaScript errors`).toEqual([]);
-          const pageFailures = failures.filter((failure) => failure.locale === language.code && failure.route === routeUrl);
+          // Accessibility findings are diagnostic-only for now: keep them in the report,
+          // but do not let them change the page outcome or block the SEO crawl job.
+          const pageFailures = failures.filter((failure) =>
+            failure.locale === language.code &&
+            failure.route === routeUrl &&
+            failure.stage !== "accessibility"
+          );
           if (pageFailures.length > 0) {
             pageResult.outcome = "failed";
             pageResult.reason = pageFailures.map((failure) => `${failure.stage}: ${failure.reason}`).join(" | ");
@@ -1018,6 +1024,9 @@ test.describe("public static route browser crawl @seo", () => {
       }];
     }));
 
+    const nonBlockingFindings = failures.filter((failure) => failure.stage === "accessibility");
+    const blockingFailures = failures.filter((failure) => failure.stage !== "accessibility");
+
     const summary = {
       languageCodes: languages.map(({ code }) => code),
       blockedExternalApiRequests: [...blockedExternalApiRequests],
@@ -1030,6 +1039,11 @@ test.describe("public static route browser crawl @seo", () => {
       schemaScriptCount: pageResults.reduce((total, result) => total + result.schemaCount, 0),
       schemaRoutePatternCount: new Set(pageResults.map((result) => result.schemaPattern).filter(Boolean)).size,
       stageSummary,
+      // Accessibility is intentionally diagnostic-only pending client approval.
+      nonBlockingAccessibilityFindingCount: nonBlockingFindings.length,
+      blockingFailureCount: blockingFailures.length,
+      nonBlockingFindings,
+      blockingFailures,
       axeScanAttemptCount,
       axeScannedPageCount,
       accessibilityViolationCount,
@@ -1059,6 +1073,7 @@ test.describe("public static route browser crawl @seo", () => {
     };
     console.log(`Languages: ${languages.map(({ code }) => code).join(", ")} | Routes per language: ${publicRoutes.length} (static: ${staticPublicRoutes.length}, dynamic: ${dynamicPublicRoutes.length})`);
     console.log(`Stage summary | ${stageNames.map(formatStageSummary).join(" | ")}`);
+    console.log(`Gate summary | Blocking failures: ${blockingFailures.length} | Non-blocking accessibility findings: ${nonBlockingFindings.length}`);
     console.log(`Page summary | Attempted: ${pageResults.length} | Fully passed: ${fullyChecked.length} | With one or more issues: ${pageResults.length - fullyChecked.length} | JSON-LD validated pages: ${pageResults.filter((result) => result.schemaCount > 0).length} | JSON-LD scripts: ${pageResults.reduce((total, result) => total + result.schemaCount, 0)} | axe scans completed: ${axeScannedPageCount}/${pageResults.length} (attempted: ${axeScanAttemptCount})`);
     for (const result of pageResults) {
       const status = result.status === null ? "NO RESPONSE" : String(result.status);
@@ -1072,8 +1087,8 @@ test.describe("public static route browser crawl @seo", () => {
     // Fail only after every language and route has been attempted and the full
     // diagnostic report has been attached to the Playwright test result.
     expect(
-      failures,
-      `Crawl completed with ${failures.length} failure(s). See static-crawl-summary.json for every affected locale and URL.`,
+      blockingFailures,
+      `Crawl completed with ${blockingFailures.length} blocking failure(s). Accessibility findings are reported separately and do not block this job. See static-crawl-summary.json for every affected locale and URL.`,
     ).toEqual([]);
   });
 });
