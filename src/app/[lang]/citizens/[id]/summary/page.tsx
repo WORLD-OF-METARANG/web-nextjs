@@ -177,40 +177,85 @@ export async function generateMetadata({
   params: Promise<{ lang: string; id: string }>;
 }) {
   const { lang, id } = await params;
+  const canonicalUrl = `https://metarang.com/${lang}/citizens/${id}/summary`;
+  const defaultOgImage =
+    "https://s3.metarang.com/metarang/logo/metarang-logo-512.png";
 
-  // Citizen data and language metadata are independent; fetch them together
-  // so metadata generation does not wait for sequential network round trips.
   try {
     const [langData, profileData] = await Promise.all([
       getTranslation(lang),
       getUserData(id),
     ]);
-
     const mainData = await getMainFile(langData);
 
     if (!profileData?.data) {
-      return {
-        title: lang === "fa" ? "شهروند پیدا نشد | متارنگ" : "Citizen not found | MetaRang",
-        description: lang === "fa"
+      const title =
+        lang === "fa" ? "شهروند پیدا نشد | متارنگ" : "Citizen not found | MetaRang";
+      const description =
+        lang === "fa"
           ? "اطلاعات شهروند مورد نظر یافت نشد."
-          : "The requested citizen could not be found.",
+          : "The requested citizen could not be found.";
+
+      return {
+        title,
+        description,
+        openGraph: {
+          type: "website",
+          title,
+          description,
+          url: canonicalUrl,
+          siteName: "MetaRang",
+          images: [{ url: defaultOgImage }],
+        },
+        twitter: {
+          card: "summary_large_image",
+          title,
+          description,
+          images: [defaultOgImage],
+        },
       };
     }
 
     const fullName = profileData.data?.kyc?.fname
       ? `${profileData.data.kyc.fname} ${profileData.data.kyc.lname || ""}`.trim()
-      : profileData.data.name || "Citizen";
+      : profileData.data.name || (lang === "fa" ? "شهروند" : "Citizen");
 
     const titlePrefix = findByUniqueId(mainData, 58);
     const siteTitle = findByUniqueId(mainData, 148);
-    const canonicalUrl = `https://metarang.com/${lang}/citizens/${id}/summary`;
+    const title = `${titlePrefix} ${fullName} | ${siteTitle}`;
+
+    // This is the same localized explanatory copy rendered in the page UI.
+    // Using the API dictionary keeps all seven supported locales aligned.
+    const translatedDescription = findByUniqueId(mainData, 1785);
+    const description =
+      typeof translatedDescription === "string"
+        ? translatedDescription.replace(/\\s+/g, " ").trim().slice(0, 160)
+        : "";
+    const resolvedDescription = description || title;
+
+    // Only use a public HTTPS profile image. If the API value is absent or
+    // malformed, fall back to the established MetaRang brand image.
+    const profileImage = profileData.data?.profilePhotos?.[0]?.url;
+    let ogImage = defaultOgImage;
+    if (typeof profileImage === "string" && profileImage.trim()) {
+      try {
+        const parsedImageUrl = new URL(profileImage.trim());
+        if (
+          parsedImageUrl.protocol === "https:" &&
+          parsedImageUrl.hostname &&
+          !parsedImageUrl.username &&
+          !parsedImageUrl.password
+        ) {
+          ogImage = parsedImageUrl.toString();
+        }
+      } catch {
+        // Keep the verified, first-party brand image as the fallback.
+      }
+    }
 
     return {
-      title: `${titlePrefix} ${fullName} | ${siteTitle}`,
-      description:
-        lang === "fa"
-          ? "خلاصه ویژگی‌های کاربری املاک شهروندان بر اساس نوع"
-          : "Citizen property feature (karbari) summary by type",
+      title,
+      description: resolvedDescription,
       alternates: {
         canonical: canonicalUrl,
         languages: {
@@ -220,16 +265,53 @@ export async function generateMetadata({
         },
       },
       openGraph: {
+        type: "website",
+        title,
+        description: resolvedDescription,
         url: canonicalUrl,
+        siteName: siteTitle || "MetaRang",
+        images: [
+          {
+            url: ogImage,
+            alt: fullName,
+          },
+        ],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title,
+        description: resolvedDescription,
+        images: [ogImage],
       },
     };
   } catch (error) {
     console.error("[Summary generateMetadata] Failed:", error);
-    return {
-      title: lang === "fa" ? "خلاصه کاربری‌های شهروند | متارنگ" : "Citizen feature summary | MetaRang",
-      description: lang === "fa"
+    const title =
+      lang === "fa"
+        ? "خلاصه کاربری‌های شهروند | متارنگ"
+        : "Citizen feature summary | MetaRang";
+    const description =
+      lang === "fa"
         ? "خلاصه ویژگی‌های کاربری املاک شهروندان بر اساس نوع"
-        : "Citizen property feature (karbari) summary by type",
+        : "Summary of a citizen's property-use features by type";
+
+    return {
+      title,
+      description,
+      openGraph: {
+        type: "website",
+        title,
+        description,
+        url: canonicalUrl,
+        siteName: "MetaRang",
+        images: [{ url: defaultOgImage }],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title,
+        description,
+        images: [defaultOgImage],
+      },
     };
   }
 }
