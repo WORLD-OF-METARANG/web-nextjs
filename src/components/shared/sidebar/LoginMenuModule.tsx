@@ -32,6 +32,10 @@ export default function LoginMenuModule({ isClosed, tabsMenu, params, sidebarLab
     if (isMounted) {
       let params = searchParams.toString();
 
+      // فقط وقتی کاربر از لاگین SSO برگشته (query وجود دارد) کوکی ست و URL پاک‌سازی شود.
+      // قبلاً این effect روی «هر» بارگذاری صفحه router.push به همان URL می‌زد؛
+      // این navigation بی‌دلیل هم‌زمان با hydration، head (از جمله canonical) را
+      // دوباره mount می‌کرد و گاهی دو canonical در DOM می‌ماند.
       if (params) {
         const expires_at = Number(searchParams.get("expires_at"));
         const now = new Date();
@@ -42,10 +46,11 @@ export default function LoginMenuModule({ isClosed, tabsMenu, params, sidebarLab
         // ✅ پاک کردن localStorage بعد از بازگشت از بک URL
         localStorage.removeItem("referral");
         localStorage.removeItem("isDirectReferral");
-      }
 
-      const urlToUse = `${window.location.origin}${pathname.toString()}`;
-      router.push(urlToUse);
+        // replace (نه push) تا URL تمیز جایگزین شود و entry اضافه در history نماند.
+        // رفرش سرور لازم است چون سایدبار سرور کوکی auth را می‌خواند.
+        router.replace(pathname);
+      }
     }
   }, [isMounted]);
 
