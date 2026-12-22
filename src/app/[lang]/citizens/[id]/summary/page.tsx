@@ -229,7 +229,7 @@ export async function generateMetadata({
     const translatedDescription = findByUniqueId(mainData, 1785);
     const description =
       typeof translatedDescription === "string"
-        ? translatedDescription.replace(/\\s+/g, " ").trim().slice(0, 160)
+        ? translatedDescription.replace(/\s+/g, " ").trim().slice(0, 160)
         : "";
     const resolvedDescription = description || title;
 
