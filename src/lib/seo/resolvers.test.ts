@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { resolveFlatNewsOutcome, resolveFlatNewsRedirect } from "./news-resolver";
 import { resolveEducationVideoOutcome, resolveEducationVideoRedirect } from "./education-redirect";
-import robots from "../../app/robots";
+import robots, { SITEMAP_URLS } from "../../app/robots";
 import { buildStaticLanguageAlternates } from "./alternates";
 
 describe("Static hreflang alternates", () => {
@@ -102,6 +102,12 @@ describe("Typed SEO Resolvers (503 vs 404) & robots.txt Consistency", () => {
     expect(robotsSrc).not.toContain("/citizens/*/wallet");
     expect(robotsSrc).not.toContain("/citizens/*/summary");
     expect(robotsSrc).toContain('disallow: ["/api/", "/_next/", "/metaverse"]');
+    expect(robotsSrc).not.toContain('sitemap: "https://metarang.com/sitemap.xml"');
+    expect(SITEMAP_URLS).toHaveLength(63);
+    expect(SITEMAP_URLS.every((url) => url.startsWith("https://metarang.com/sitemaps/"))).toBe(true);
+    expect(SITEMAP_URLS.some((url) => url.includes("/fa/citizen.xml"))).toBe(true);
+    expect(SITEMAP_URLS.some((url) => url.includes("/tr/calendar-versions.xml"))).toBe(true);
+    expect(SITEMAP_URLS.some((url) => url.includes("news") || url.includes("articles"))).toBe(false);
     expect(typeof robots).toBe("function");
   });
 });
