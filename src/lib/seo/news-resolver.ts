@@ -65,6 +65,11 @@ export async function lookupNewsCategoryBySlug(slug: string): Promise<NewsLookup
     }
   }
 
+  // 503 BEFORE the static snapshot: a primary-store failure must never be masked by stale news.json
+  if (upstreamFailed) {
+    return { status: "temporary_error", reason: upstreamErrorReason || "upstream_unreachable" };
+  }
+
   const list = Array.isArray(fallbackNewsData) ? fallbackNewsData : [];
   const item = list.find((entry: { slug?: string; categorySlug?: string }) => cleanSegment(entry?.slug) === cleaned);
   if (item?.categorySlug) {
@@ -75,10 +80,6 @@ export async function lookupNewsCategoryBySlug(slug: string): Promise<NewsLookup
         categorySlug: cleanSegment(item.categorySlug),
       },
     };
-  }
-
-  if (upstreamFailed) {
-    return { status: "temporary_error", reason: upstreamErrorReason || "upstream_unreachable" };
   }
   return { status: "not_found", reason: "slug_not_in_authoritative_store" };
 }

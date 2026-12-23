@@ -47,12 +47,12 @@ describe("SEO URL Guard, Verified RedirectRegistry & Middleware Integration (Sta
     expect(newsAdminDec).toEqual({ action: "redirect", location: "/fa/news/admin", status: 301 });
   });
 
-  it("4. Collapses legacy & corrupted-prefix URLs in ONE SINGLE 301 hop with 0 loops and 0 chains", () => {
+  it("4. Collapses exact 1-to-1 legacy/structural renames in ONE SINGLE 301 hop with 0 loops and 0 chains", () => {
     const cases: Array<[string, string]> = [
-      ["/home-blogs.html/citizens/HM-2000001/wallet-history", "/fa/citizens/hm-2000001/wallet"],
+      ["/citizens/HM-2000001/wallet-history", "/fa/citizens/hm-2000001/wallet"],
       ["/about/version/V1.1.36", "/fa/versions/V1.1.36"],
-      ["/home-news.html/news/categories/tech", "/fa/news/categories/tech"],
-      ["/undefined/citizens/HM-2000007", "/fa/citizens/hm-2000007"],
+      ["/version/V1.1.36", "/fa/versions/V1.1.36"],
+      ["/news/categories/tech", "/fa/news/categories/tech"],
       ["/fa/citizens/HM-2000001/wallet-history", "/fa/citizens/hm-2000001/wallet"],
       ["/fa/levels/citizen//general-info", "/fa/levels/citizen"],
       ["/about.html", "/fa/about"],

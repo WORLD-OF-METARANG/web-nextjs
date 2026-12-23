@@ -42,6 +42,21 @@ export function normalizeSingleHopDestination(pathname: string): string {
   return collapseSlashes(out);
 }
 
+/** Literal junk segments produced by broken client templates; never a valid 1-to-1 destination. */
+const CORRUPTED_SEGMENT_RE = /^(undefined|null|nan|\[object object\]|&|\$)$/i;
+
+function safeDecode(seg: string): string {
+  try {
+    return decodeURIComponent(seg);
+  } catch {
+    return seg; // malformed percent-encoding must never throw inside Edge middleware
+  }
+}
+
+export function hasCorruptedSegment(pathname: string): boolean {
+  return pathname.split("/").some((seg) => CORRUPTED_SEGMENT_RE.test(safeDecode(seg).trim()));
+}
+
 export function matchesPhysicalWebNextjsRoute(pathname: string): boolean {
   const normalized = collapseSlashes(pathname);
   const segments = normalized.slice(1).split("/");
@@ -63,6 +78,9 @@ export function validateRedirectCandidate(
   const locale = destination.slice(1).split("/")[0] || "";
   if (!isValidLocale(locale)) {
     return { valid: false, reason: `invalid_target_locale:${locale}` };
+  }
+  if (hasCorruptedSegment(destination) || hasCorruptedSegment(collapseSlashes(sourcePath.trim()))) {
+    return { valid: false, reason: "corrupted_path_segment" };
   }
   if (!matchesPhysicalWebNextjsRoute(destination)) {
     return { valid: false, reason: `unverified_destination_route:${destination}` };
