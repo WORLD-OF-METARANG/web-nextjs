@@ -1,30 +1,59 @@
 import { NextRequest, NextResponse } from "next/server";
+import { evaluateSeoGuard } from "./lib/seo/url-guard";
 
 export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const host = request.headers.get("host") || request.nextUrl.host || "";
+  const decision = evaluateSeoGuard(request.nextUrl.pathname, host);
 
-  // News routes are localized under a two-letter language segment.
-  // Reject legacy/malformed prefixes (for example /home-blogs.html/news/...) as real HTTP 404s.
-  const localizedNewsPath = pathname.match(/^\/([^/]+)\/news(?:\/|$)/);
-  if (localizedNewsPath && !/^[a-z]{2}$/.test(localizedNewsPath[1])) {
-    return new NextResponse("Not Found", { status: 404 });
+  if (decision.action === "redirect") {
+    let target: URL;
+    if (decision.location.startsWith("http://") || decision.location.startsWith("https://")) {
+      target = new URL(decision.location);
+      target.search = request.nextUrl.search;
+    } else {
+      target = request.nextUrl.clone();
+      target.pathname = decision.location;
+    }
+    const response = NextResponse.redirect(target, decision.status);
+    if (decision.headers) {
+      for (const [key, value] of Object.entries(decision.headers)) {
+        response.headers.set(key, value);
+      }
+    }
+    return response;
   }
 
-  const match = pathname.match(/^\/([a-z]{2})\/citizens\/(HM-\d+)$/);
-
-  if (match) {
-    const lang = match[1];
-    const id = match[2].toLowerCase();
-
-    const url = request.nextUrl.clone();
-    url.pathname = `/${lang}/citizens/${id}`;
-
-    return NextResponse.redirect(url, 301);
+  if (decision.action === "gone") {
+    return new NextResponse("Gone", {
+      status: 410,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        ...decision.headers,
+      },
+    });
   }
 
-  return NextResponse.next();
+  if (decision.action === "not_found") {
+    return new NextResponse("Not Found", {
+      status: 404,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        ...decision.headers,
+      },
+    });
+  }
+
+  const response = NextResponse.next();
+  if (decision.headers) {
+    for (const [key, value] of Object.entries(decision.headers)) {
+      response.headers.set(key, value);
+    }
+  }
+  return response;
 }
 
 export const config = {
-  matcher: ["/:lang/news/:path*", "/:lang/citizens/:id*"],
+  matcher: [
+    "/((?!_next/|api/|sitemaps/|uploads/|fonts/|data/|firstpage/|lang/|robots\\.txt|sitemap\\.xml|favicon\\.ico|.*\\.(?:png|jpg|jpeg|gif|webp|svg|ico|css|js|map|woff|woff2|ttf|eot|otf|mp4|webm|xml|json|txt|pdf)$).*)",
+  ],
 };

@@ -37,7 +37,7 @@ export default function LoginMenuModule({ isClosed, tabsMenu, params, sidebarLab
         const now = new Date();
         const realExpireTime = now.getTime() + expires_at * 60 * 1000;
         params += `&realExpireTime=${realExpireTime}`;
-        setCookie("auth", params);
+        setCookie("auth", params, { path: "/" });
 
         // ✅ پاک کردن localStorage بعد از بازگشت از بک URL
         localStorage.removeItem("referral");
@@ -109,7 +109,7 @@ export default function LoginMenuModule({ isClosed, tabsMenu, params, sidebarLab
           localStorage.removeItem("referral");
         }
       } catch (err) {
-        // console.error("Error fetching user data:", err);
+        console.warn("[LoginMenuModule] Error fetching user data:", err);
       }
     };
 
@@ -202,7 +202,7 @@ export default function LoginMenuModule({ isClosed, tabsMenu, params, sidebarLab
       );
       // console.log("✅ Referral registered successfully:", res.data);
     } catch (err) {
-      // console.error("❌ Error registering referral:", err);
+      console.warn("[LoginMenuModule] Error registering referral:", err);
     }
   };
 

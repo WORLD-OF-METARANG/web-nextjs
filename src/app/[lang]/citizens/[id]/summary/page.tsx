@@ -191,6 +191,7 @@ export async function generateMetadata({
         description: lang === "fa"
           ? "اطلاعات شهروند مورد نظر یافت نشد."
           : "The requested citizen could not be found.",
+        robots: { index: false, follow: false },
       };
     }
 
@@ -200,6 +201,7 @@ export async function generateMetadata({
 
     const titlePrefix = findByUniqueId(mainData, 58);
     const siteTitle = findByUniqueId(mainData, 148);
+    const indexCitizenSubtabs = process.env.NEXT_PUBLIC_INDEX_CITIZEN_SUBTABS === "true";
 
     return {
       title: `${titlePrefix} ${fullName} | ${siteTitle}`,
@@ -207,6 +209,9 @@ export async function generateMetadata({
         lang === "fa"
           ? "خلاصه ویژگی‌های کاربری املاک شهروندان بر اساس نوع"
           : "Citizen property feature (karbari) summary by type",
+      robots: indexCitizenSubtabs
+        ? { index: true, follow: true }
+        : { index: false, follow: true },
       alternates: {
         canonical: `https://metarang.com/${lang}/citizens/${id}/summary`,
         languages: {
