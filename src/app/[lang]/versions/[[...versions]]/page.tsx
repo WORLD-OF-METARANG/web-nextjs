@@ -147,7 +147,7 @@ export async function generateMetadata({
   const resolvedParams = await params;
   const { lang } = resolvedParams;
   const versionSlug = getVersionSlug(resolvedParams);
-  const siteUrl = (process.env.SITE_URL || "https://metarang.com").replace(/\\/+$/, "");
+  const siteUrl = (process.env.SITE_URL || "https://metarang.com").replace(/\/+$/, "");
   const routePath = versionSlug
     ? `/${lang}/versions/${encodeURIComponent(versionSlug)}`
     : `/${lang}/versions`;
