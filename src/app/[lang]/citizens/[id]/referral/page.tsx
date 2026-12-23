@@ -212,9 +212,16 @@ export async function generateMetadata({
         ? `${profileData.data.kyc.fname} ${profileData.data.kyc.lname}`
         : profileData.data.name || "Citizen";
 
-    const description =
-      profileData.data?.customs?.about?.slice(0, 155) ||
-      "Citizen referral page";
+    const referralDescriptions: Record<string, string> = {
+      fa: `دعوتی‌های ${fullName} در متاورس رنگ؛ مشاهده اطلاعات معرفی کاربران و فعالیت‌های دعوت در حساب شهروندی.`,
+      en: `View referral information and invitation activity associated with ${fullName} on MetaRang.`,
+      ar: `عرض إحالات ${fullName} ونشاط الدعوات المرتبط بحسابه على منصة متارنگ.`,
+      ru: `Просмотрите приглашения и реферальную активность пользователя ${fullName} на платформе MetaRang.`,
+      zh: `查看 ${fullName} 在 MetaRang 上的邀请记录及推荐活动信息。`,
+      ja: `MetaRangにおける${fullName}の招待情報と紹介アクティビティを確認できます。`,
+      tr: `MetaRang üzerinde ${fullName} ile ilişkili davet bilgilerini ve yönlendirme etkinliğini görüntüleyin.`,
+    };
+    const description = (referralDescriptions[lang] || referralDescriptions.en).slice(0, 155);
 
     return {
       title:
