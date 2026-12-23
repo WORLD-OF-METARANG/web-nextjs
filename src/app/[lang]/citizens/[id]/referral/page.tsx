@@ -132,6 +132,9 @@ export default async function CitizenReferral({
             </div>
 
             <div className="xl:px-8 lg:px-8 md:px-5 sm:px-5 xs:px-1">
+              <h1 className="mb-4 text-xl font-bold font-rokh text-matn-1 dark:text-white">
+                {lang === "fa" ? `دعوت دوستان ${citizenName}` : `Referrals for ${citizenName}`}
+              </h1>
               <InviteBox
                 params={resolvedParams}
                 mainData={mainData}
