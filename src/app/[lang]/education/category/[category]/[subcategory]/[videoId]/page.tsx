@@ -164,6 +164,11 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
             <section
               className={`w-full relative overflow-y-auto overflow-x-clip flex flex-col justify-start items-center`}
             >
+              <h1 className="w-full px-4 py-3 text-xl lg:text-2xl font-bold text-matn-1 dark:text-white">
+                {typeof DataVideo?.title === "string" && DataVideo.title.trim()
+                  ? DataVideo.title.trim()
+                  : lang === "fa" ? "ویدئوی آموزشی" : "Educational Video"}
+              </h1>
               <VideoSection
                 mainData={mainData}
                 params={resolvedParams}
