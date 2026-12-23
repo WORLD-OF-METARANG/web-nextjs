@@ -2,7 +2,7 @@ import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
 const sourceBaseUrl = (process.env.TRANSLATION_SOURCE_API_URL || "https://admin.metarang.com").replace(/\/$/, "");
-const expectedLocales = (process.env.SCHEMA_EXPECTED_ACTIVE_LOCALES || "")
+const expectedLocales = (process.env.SCHEMA_EXPECTED_ACTIVE_LOCALES || "fa,en,ar,ru,zh,tr,ja")
   .split(",")
   .map((locale) => locale.trim())
   .filter(Boolean);

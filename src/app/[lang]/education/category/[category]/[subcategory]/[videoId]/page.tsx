@@ -18,6 +18,7 @@ import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
 import NotFoundPage from "@/components/error/NotFoundPage"; // فرض کردم صفحه 404 اینجاست
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
+import { resolveTranslationWithFallback } from "../../../../../../../lib/seo/locale-fallback";
 
 // Cache کردن getSingleVideoData برای جلوگیری از درخواست‌های تکراری در generateMetadata و صفحه اصلی
 const getCachedSingleVideoData = cache(async (videoId: string) => {
@@ -32,8 +33,8 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
   const resolvedParams = await params;
   const { lang } = resolvedParams;
   try {
-    const [langData, langArray] = await Promise.all([
-      getTranslation(lang),
+    const [{ langData, resolvedLocale }, langArray] = await Promise.all([
+      resolveTranslationWithFallback(lang),
       getLangArray(),
     ]);
 
@@ -41,7 +42,7 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
 
     // استفاده از cached function برای DataVideo
     const DataVideo = await getCachedSingleVideoData(resolvedParams.videoId);
-    const canonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}/${encodeURIComponent(resolvedParams.videoId)}`;
+    const canonicalUrl = `https://metarang.com/${resolvedLocale}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}/${encodeURIComponent(resolvedParams.videoId)}`;
 
     // اگر ویدئو پیدا نشد، 404 نمایش بده
     if (!DataVideo) {
@@ -197,14 +198,12 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
 export async function generateMetadata({ params }:EducationVideoProps) {
        const resolvedParams = await params;
   const { lang } = resolvedParams;
-    const [ langData] = await Promise.all([
-    getTranslation(lang),
-  ]);
+    const { langData, resolvedLocale } = await resolveTranslationWithFallback(lang);
   const mainData = await getMainFile(langData);
   try {
     // استفاده از cached function برای DataVideo
     const DataVideo = await getCachedSingleVideoData(resolvedParams.videoId);
-    const canonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}/${encodeURIComponent(resolvedParams.videoId)}`;
+    const canonicalUrl = `https://metarang.com/${resolvedLocale}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}/${encodeURIComponent(resolvedParams.videoId)}`;
 
     function stripHtmlTags(str: string): string {
       if (!str) return "";
