@@ -18,59 +18,46 @@ interface NewsCategoriesPageProps {
 export async function generateMetadata({
   params,
 }: NewsCategoriesPageProps) {
-  const resolvedParams = await params;
-  const { lang } = resolvedParams;
+  const { lang } = await params;
+  const fullPageUrl = `https://metarang.com/${lang}/news/categories`;
+  const siteName = "MetaRang";
+  const labels: Record<string, string> = {
+    fa: "دسته‌بندی اخبار",
+    en: "News Categories",
+    ar: "تصنيفات الأخبار",
+    ru: "Категории новостей",
+    zh: "新闻分类",
+    ja: "ニュースカテゴリー",
+    tr: "Haber Kategorileri",
+  };
+  const descriptions: Record<string, string> = {
+    fa: "دسته‌بندی اخبار متارنگ؛ آخرین خبرها و گزارش‌ها درباره فناوری، توسعه متاورس، زیرساخت و رویدادهای دنیای دیجیتال.",
+    en: "Explore MetaRang news categories for reports on metaverse technology, platform development, infrastructure, and digital events.",
+    ar: "استكشف تصنيفات أخبار متارنگ لمتابعة التقارير حول تقنيات الميتافيرس وتطوير المنصة والبنية التحتية والفعاليات الرقمية.",
+    ru: "Категории новостей MetaRang: материалы о технологиях метавселенной, развитии платформы, инфраструктуре и цифровых событиях.",
+    zh: "浏览 MetaRang 新闻分类，了解元宇宙技术、平台发展、基础设施及数字活动的最新报道。",
+    ja: "MetaRangのニュースカテゴリーから、メタバース技術、プラットフォーム開発、インフラ、デジタルイベントの最新情報をご覧ください。",
+    tr: "MetaRang haber kategorilerinde metaverse teknolojisi, platform gelişimi, altyapı ve dijital etkinliklerle ilgili haberleri keşfedin.",
+  };
+  const title = `${labels[lang] || labels.en} | ${siteName}`.slice(0, 70);
+  const description = (descriptions[lang] || descriptions.en).slice(0, 155);
+  const image = "https://metarang.com/_next/image?url=%2Flogo.png&w=128&q=75";
 
-  try {
-    const baseUrl = "https://metarang.com";
-    const fullPageUrl = `${baseUrl}/${lang}/news/categories`;
-
-    const langData = await getTranslation(lang);
-    const mainData = await getMainFile(langData);
-
-    const title = `${findByUniqueId(mainData, 1516)} | ${findByUniqueId(mainData, 148)}`.slice(0, 70);
-
-    const description = (findByUniqueId(mainData, 1592) ||
-      (lang === "fa"
-        ? "دسته‌بندی اخبار متاورس رنگ درباره فناوری، متاورس، بلاک‌چین و هوش مصنوعی."
-        : "Browse MetaRang news categories covering technology, the metaverse, blockchain, and artificial intelligence.")).slice(0, 155);
-
-    return {
+  return {
+    title,
+    description,
+    alternates: { canonical: fullPageUrl },
+    openGraph: {
       title,
       description,
-
-      alternates: {
-        canonical: fullPageUrl,
-      },
-
-      openGraph: {
-        title,
-        description,
-        url: fullPageUrl,
-        siteName: "MetaRang",
-        images:
-          "https://metarang.com/_next/image?url=%2Flogo.png&w=128&q=75",
-        locale: getOpenGraphLocale(lang),
-        type: "website",
-      },
-
-      twitter: {
-        card: "summary_large_image",
-        title,
-        description,
-        images:
-          "https://metarang.com/_next/image?url=%2Flogo.png&w=128&q=75",
-      },
-    };
-  } catch (error) {
-    console.error("❌ News categories metadata error:", error);
-    return {
-      title: lang === "fa" ? "دسته‌بندی اخبار | متاورس رنگ" : "News Categories | MetaRang",
-      description: lang === "fa" ? "مرور دسته‌بندی‌ها و موضوعات اخبار متاورس رنگ." : "Browse news categories and topics published by MetaRang.",
-      alternates: { canonical: `https://metarang.com/${lang}/news/categories` },
-      robots: { index: false, follow: false },
-    };
-  }
+      url: fullPageUrl,
+      siteName,
+      images: [{ url: image, width: 800, height: 600, alt: title }],
+      locale: getOpenGraphLocale(lang),
+      type: "website",
+    },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
+  };
 }
 
 export const revalidate = 0;
