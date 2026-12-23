@@ -151,7 +151,9 @@ export default async function ArticlesPage({
         <div className="px-5  mt-[60px] lg:mt-0">
           <BreadCrumb params={resolvedParams} />
         </div>
-
+        <h1 className="mx-auto mt-5 mb-6 max-w-5xl text-2xl lg:text-3xl font-bold font-rokh text-center text-matn-1 dark:text-white">
+          {findByUniqueId(mainData, 1756)}
+        </h1>
 
 <PressureLayout
   center={
