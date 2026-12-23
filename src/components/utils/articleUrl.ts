@@ -9,14 +9,9 @@ function encodeRouteSegment(value: unknown): string | null {
   const trimmed = value.replace(/[\r\n]+/g, "").trim();
   if (!trimmed) return null;
 
-  let decoded: string;
-  try {
-    decoded = decodeURIComponent(trimmed);
-  } catch {
-    return null;
-  }
-
-  const normalized = decoded.replace(/[\r\n]+/g, "").trim();
+  // Next.js route params are already decoded. Do not decode a second time:
+  // a literal "%2F" slug must remain data, not become a path separator.
+  const normalized = trimmed;
   if (
     !normalized ||
     normalized === "." ||
