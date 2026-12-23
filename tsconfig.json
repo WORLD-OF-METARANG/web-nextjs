@@ -56,6 +56,9 @@
       "@/layout/*": [
         "./src/components/layout/*"
       ],
+      "@/lib/*": [
+        "./src/lib/*"
+      ],
       "@/context/*": [
         "./src/components/context/*"
       ],
