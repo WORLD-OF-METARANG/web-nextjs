@@ -156,7 +156,10 @@ export async function generateMetadata({ params }: NewsCategoryPageProps) {
     const { category, categoryDec, categoryImage } = data[0];
     const resolvedCategory = category || categorySlug;
     const description = categoryDec || `اخبار مرتبط با ${resolvedCategory}`;
-    const title = `${resolvedCategory} | ${findByUniqueId(mainData, 148)}`;
+    const sectionLabels: Record<string, string> = {
+      fa: "اخبار", en: "News", ar: "الأخبار", ru: "Новости", zh: "新闻", ja: "ニュース", tr: "Haberler",
+    };
+    const title = `${resolvedCategory} | ${sectionLabels[lang] || "News"} | ${findByUniqueId(mainData, 148)}`.slice(0, 70);
 
     return {
       title,
