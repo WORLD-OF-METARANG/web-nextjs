@@ -19,6 +19,7 @@ export { VALID_LOCALES, isValidLocale, type ValidLocale };
 const NOINDEX_HEADERS = { "X-Robots-Tag": "noindex, nofollow" } as const;
 const EMPTY_LEVEL_RE = /^\/([a-z]{2})\/levels\/citizen\/\/(general-info|licenses|gem|gift|prize)\/?$/i;
 const CITIZEN_SUBTAB_RE = /^\/([a-z]{2})\/citizens\/[^/]+\/(wallet|summary|buildings)\/?$/i;
+const ADMIN_PANEL_RE = /^\/[a-z]{2}\/(news\/)?admin(\/|$)/i;
 const CONFIRMED_CORRUPTED_TRAP_RE = /^\/(undefined|&|\$)(?:\/|$)/i;
 
 export type SeoGuardDecision =
@@ -83,6 +84,8 @@ export function evaluateSeoGuard(pathname: string, host: string): SeoGuardDecisi
         };
       }
     }
+    // Final-hop noindex for admin panels on every host (incl. production), after the /admin -> /fa/admin redirect
+    if (ADMIN_PANEL_RE.test(pathname)) return { action: "next", headers: { ...NOINDEX_HEADERS } };
     if (npHeaders) return { action: "next", headers: npHeaders };
     if (!shouldIndexCitizenSubtabs() && CITIZEN_SUBTAB_RE.test(pathname)) {
       return { action: "next", headers: { "X-Robots-Tag": "noindex, follow" } };

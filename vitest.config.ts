@@ -37,6 +37,7 @@ export default defineConfig({
       'node_modules',
       '.next',
       'tests/e2e/**',
+      'src/test/http/**',
     ],
     clearMocks: true,
     restoreMocks: true,

@@ -67,7 +67,7 @@ describe("Typed SEO Resolvers (503 vs 404) & robots.txt Consistency", () => {
     const robotsSrc = fs.readFileSync(path.resolve(__dirname, "../../app/robots.ts"), "utf8");
     expect(robotsSrc).not.toContain("/citizens/*/wallet");
     expect(robotsSrc).not.toContain("/citizens/*/summary");
-    expect(robotsSrc).toContain('disallow: ["/api/", "/_next/"]');
+    expect(robotsSrc).toContain('disallow: ["/api/", "/_next/", "/metaverse"]');
     expect(typeof robots).toBe("function");
   });
 });

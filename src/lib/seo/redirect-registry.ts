@@ -1,6 +1,8 @@
 /**
  * Central Verified RedirectRegistry for web-nextjs SEO remediation (<= 140 LOC).
- * Only explicitly verified legacy/corrupted prefixes and known unprefixed routes are matched.
+ * Only exact 1-to-1 legacy/structural renames and known unprefixed routes are matched. Multi-segment
+ * prefix stripping is intentionally absent: Edge middleware cannot prove content identity (no blocking
+ * DB/fs I/O), so concatenated spider-trap URLs fall through to a clean 404 (corrupted traps -> 410).
  */
 import {
   collapseSlashes,
@@ -45,18 +47,6 @@ const EXACT_RULE_MAP = new Map<string, RedirectRule>(
   VERIFIED_EXACT_REDIRECT_RULES.map((rule) => [rule.sourcePattern.toLowerCase(), rule]),
 );
 
-const VERIFIED_LEGACY_PREFIXES = new Set<string>([
-  "home-blogs.html",
-  "home-news.html",
-  "about.html",
-  "contact.html",
-  "undefined",
-  "&",
-  "$",
-  "forgot-password",
-  "version",
-]);
-
 const UNPREFIXED_PUBLIC_SECTION_RE =
   /^\/(news|articles|education|calendar|levels\/citizen|versions|whitepaper|citizens\/hm-\d+)(?:\/|$)/i;
 
@@ -85,12 +75,21 @@ export function matchVerifiedRedirect(pathname: string): RegistryMatch | null {
   }
 
   // Single-hop collapse: /about/version/<ver> -> /fa/versions/<ver>
-  const aboutVersion = collapsed.match(/^\/about\/version(?:\/(.+))?$/i);
+  const aboutVersion = collapsed.match(/^\/about\/version(?:\/([A-Za-z0-9._-]+))?$/i);
   if (aboutVersion) {
     const candidate = aboutVersion[1] ? `/fa/versions/${aboutVersion[1]}` : "/fa/versions";
     const check = validateRedirectCandidate(collapsed, candidate);
     if (check.valid) {
       return { destination: check.destination, statusCode: 301, reason: "Single-hop legacy /about/version collapse", contentIdentity: "section:versions" };
+    }
+  }
+
+  // Exact 1-to-1 rename: /version/<slug> -> /fa/versions/<slug> (single segment, strict slug allowlist)
+  const legacyVersion = collapsed.match(/^\/version\/([A-Za-z0-9._-]+)$/i);
+  if (legacyVersion) {
+    const check = validateRedirectCandidate(collapsed, `/fa/versions/${legacyVersion[1]}`);
+    if (check.valid) {
+      return { destination: check.destination, statusCode: 301, reason: "Legacy singular version page", contentIdentity: "section:versions" };
     }
   }
 
@@ -100,22 +99,6 @@ export function matchVerifiedRedirect(pathname: string): RegistryMatch | null {
     const check = validateRedirectCandidate(collapsed, candidate);
     if (check.valid) {
       return { destination: check.destination, statusCode: 301, reason: "Unprefixed verified public section", contentIdentity: `public:${collapsed.split("/")[1]?.toLowerCase() || "section"}` };
-    }
-  }
-
-  // Verified corrupted/legacy prefix ONLY (never strip arbitrary unknown first segments)
-  const slashIdx = collapsed.indexOf("/", 1);
-  if (slashIdx > 1) {
-    const firstSeg = collapsed.slice(1, slashIdx).toLowerCase();
-    const tail = collapseSlashes(collapsed.slice(slashIdx));
-    if (VERIFIED_LEGACY_PREFIXES.has(firstSeg)) {
-      const candidate = firstSeg === "version"
-        ? normalizeSingleHopDestination(`/fa/versions${tail}`)
-        : normalizeSingleHopDestination(`/fa${tail}`);
-      const check = validateRedirectCandidate(collapsed, candidate);
-      if (check.valid) {
-        return { destination: check.destination, statusCode: 301, reason: `Verified legacy prefix strip (${firstSeg})`, contentIdentity: `rescued:${firstSeg}` };
-      }
     }
   }
 
