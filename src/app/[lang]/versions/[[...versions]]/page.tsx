@@ -144,101 +144,117 @@ async function fetchVersions(
 export async function generateMetadata({
   params,
 }: VersionPageProps): Promise<Metadata> {
+  const resolvedParams = await params;
+  const { lang } = resolvedParams;
+  const versionSlug = getVersionSlug(resolvedParams);
+  const siteUrl = (process.env.SITE_URL || "https://metarang.com").replace(/\\/+$/, "");
+  const routePath = versionSlug
+    ? `/${lang}/versions/${encodeURIComponent(versionSlug)}`
+    : `/${lang}/versions`;
+  const pageUrl = new URL(routePath, siteUrl + "/").toString();
+  const localeMap: Record<string, string> = { fa: "fa_IR", en: "en_US" };
+  const locale = localeMap[lang] || "en_US";
+  const fallbackTitle = lang === "fa" ? "نسخه‌های متاورس رنگ | متارنگ" : "MetaRang Versions";
+  const fallbackDescription = lang === "fa"
+    ? "فهرست نسخه‌ها و به‌روزرسانی‌های متاورس رنگ."
+    : "Browse MetaRang versions and product updates.";
+
   try {
-    const resolvedParams = await params;
-    const { lang } = resolvedParams;
-    const versionSlug = getVersionSlug(resolvedParams);
+    const rawVersions = await fetchVersions(versionSlug);
+    const versions = rawVersions.map((item) => ({
+      title: item.title,
+      description: truncateText(stripHtmlTags(item.description), 200),
+      version: item.version,
+      image: item.image,
+    }));
+    const currentVersion = findBySlug(versions, versionSlug) || versions[0];
 
-    const localeMap: Record<string, string> = {
-      fa: "fa_IR",
-      en: "en_US",
-    };
-    const locale = localeMap[lang] || "en_US";
-
-    try {
-      const rawVersions = await fetchVersions(versionSlug);
-
-      const versions = rawVersions.map((item) => ({
-        title: item.title,
-        description: truncateText(stripHtmlTags(item.description), 200),
-        version: item.version,
-        image: item.image,
-      }));
-
-      const currentVersion =
-        findBySlug(versions, versionSlug) || versions[0];
-
-      if (!currentVersion) {
+    if (!currentVersion) {
+      if (versionSlug) {
         return {
           title: "نسخه یافت نشد",
           description: "نسخه مورد نظر در دسترس نیست.",
-          openGraph: { locale },
+          robots: { index: false, follow: false },
+          openGraph: {
+            title: "نسخه یافت نشد",
+            description: "نسخه مورد نظر در دسترس نیست.",
+            url: pageUrl,
+            locale,
+            type: "website",
+            images: [{ url: DEFAULT_IMAGE, width: 1200, height: 630, alt: "MetaRang" }],
+          },
         };
       }
 
-      const langData = await getTranslation(lang);
-      const mainData = await getMainFile(langData);
-
-      // برای /version تایتل کلی صفحه، برای /version/xxx تایتل مخصوص همون نسخه
-      const title = versionSlug
-        ? `${currentVersion.title} - نسخه ${currentVersion.version} | ${findByUniqueId(mainData, 148)}`
-        : `${findByUniqueId(mainData, 1458)} | ${findByUniqueId(mainData, 148)}`;
-      const fallbackDescription =
-        findByUniqueId(mainData, 1452).trim() || currentVersion.title.trim();
-      const description = versionSlug
-        ? (currentVersion.description.trim() || fallbackDescription).slice(0, 155)
-        : fallbackDescription.slice(0, 155);
-
-      const siteUrl = process.env.SITE_URL || "https://metarang.com";
-      const pageUrl = versionSlug
-        ? `${siteUrl}/${lang}/versions/${encodeURIComponent(versionSlug)}`
-        : `${siteUrl}/${lang}/versions`;
-      const image = currentVersion.image;
-
       return {
-        title,
-        description,
+        title: fallbackTitle,
+        description: fallbackDescription,
+        alternates: { canonical: pageUrl },
         openGraph: {
-          title,
-          description,
+          title: fallbackTitle,
+          description: fallbackDescription,
           url: pageUrl,
           locale,
           type: "website",
-          images: [
-            {
-              url: image || "",
-              alt: title,
-              width: 1200,
-              height: 630,
-            },
-          ],
+          images: [{ url: DEFAULT_IMAGE, width: 1200, height: 630, alt: "MetaRang" }],
         },
-        twitter: {
-          card: "summary_large_image",
-          title,
-          description,
-          images: [image || ""],
-        },
-        alternates: {
-          canonical: pageUrl,
-          languages: {
-            [lang]: pageUrl,
-          },
-        },
-      };
-    } catch (error) {
-      console.error("generateMetadata Error:", error);
-      return {
-        title: "خطا در بارگذاری صفحه",
-        description: "متاسفانه مشکلی در بارگذاری داده‌ها پیش آمد.",
-        openGraph: { locale },
+        robots: { index: false, follow: true },
       };
     }
-  } catch (error) {
-    console.error("❌ Metadata error (VersionPage):", error);
+
+    const langData = await getTranslation(lang);
+    const mainData = await getMainFile(langData);
+    const translatedSiteName = findByUniqueId(mainData, 148);
+    const siteName = typeof translatedSiteName === "string" && translatedSiteName.trim()
+      ? translatedSiteName.trim()
+      : "MetaRang";
+    const title = versionSlug
+      ? `${currentVersion.title} - ${lang === "fa" ? "نسخه" : "Version"} ${currentVersion.version} | ${siteName}`
+      : `${findByUniqueId(mainData, 1458) || fallbackTitle} | ${siteName}`;
+    const fallbackVersionDescription =
+      findByUniqueId(mainData, 1452)?.trim?.() || currentVersion.title.trim();
+    const description = versionSlug
+      ? (currentVersion.description.trim() || fallbackVersionDescription).slice(0, 155)
+      : String(fallbackVersionDescription || fallbackDescription).slice(0, 155);
+    const image = currentVersion.image || DEFAULT_IMAGE;
+
     return {
-      title: "خطا",
-      description: "مشکلی در بارگذاری صفحه رخ داده است",
+      title,
+      description,
+      openGraph: {
+        title,
+        description,
+        url: pageUrl,
+        locale,
+        type: "website",
+        images: [{ url: image, alt: title, width: 1200, height: 630 }],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title,
+        description,
+        images: [image],
+      },
+      alternates: {
+        canonical: pageUrl,
+        languages: { [lang]: pageUrl },
+      },
+    };
+  } catch (error) {
+    console.error("[Versions generateMetadata] Failed:", error);
+    return {
+      title: fallbackTitle,
+      description: fallbackDescription,
+      alternates: { canonical: pageUrl },
+      openGraph: {
+        title: fallbackTitle,
+        description: fallbackDescription,
+        url: pageUrl,
+        locale,
+        type: "website",
+        images: [{ url: DEFAULT_IMAGE, width: 1200, height: 630, alt: "MetaRang" }],
+      },
+      robots: { index: false, follow: true },
     };
   }
 }
