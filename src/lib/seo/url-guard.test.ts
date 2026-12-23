@@ -97,6 +97,22 @@ describe("SEO URL Guard, Verified RedirectRegistry & Middleware Integration (Sta
     expect(invalidLoc.action).toBe("not_found");
   });
 
+  it("8. Does not redirect unverified legacy home-news/home-blogs URLs to unrelated sections", () => {
+    for (const path of [
+      "/home-news.html",
+      "/home-blogs.html",
+      "/home-news.html/news",
+      "/home-blogs.html/news",
+    ]) {
+      const decision = evaluateSeoGuard(path, "metarang.com");
+      expect(decision.action).toBe("not_found");
+      if (decision.action === "not_found") {
+        expect(decision.status).toBe(404);
+        expect(decision.headers["X-Robots-Tag"]).toBe("noindex, nofollow");
+      }
+    }
+  });
+
   it("7. Enforces X-Robots-Tag: noindex, nofollow on dev-nextjs.metarang.com and runs real NextRequest middleware", () => {
     const devReq = new NextRequest("https://dev-nextjs.metarang.com/fa/about", {
       headers: { host: "dev-nextjs.metarang.com" },
