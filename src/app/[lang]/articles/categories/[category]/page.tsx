@@ -12,6 +12,7 @@ import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
+import { getArticleCategoryPath } from "@/components/utils/articleUrl";
 
 interface CategoryPageProps {
   params: Promise<{
@@ -27,7 +28,15 @@ export async function generateMetadata({ params  }: CategoryPageProps) {
     const mainData = await getMainFile(langData);
   try {
     const categorySlug = decodeURIComponent(resolvedParams.category);
-    const siteUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://metarang.com";
+    const categoryPath = getArticleCategoryPath(lang, categorySlug);
+    if (!categoryPath) {
+      return {
+        title: "دسته‌بندی نامعتبر",
+        robots: { index: false, follow: false },
+      };
+    }
+    const siteUrl = (process.env.NEXT_PUBLIC_BASE_URL || "https://metarang.com").replace(/\/+$/, "");
+    const canonicalUrl = new URL(categoryPath, siteUrl + "/").toString();
 
     const { data: articlesData } = await supabase
       .from("articles")
@@ -42,7 +51,7 @@ export async function generateMetadata({ params  }: CategoryPageProps) {
         title: `دسته ${categorySlug}  مقالات   |  ${findByUniqueId(mainData, 148)}`,
         description: `هیچ مقاله‌ای در دسته ${categorySlug} یافت نشد.`,
         alternates: {
-          canonical: `${siteUrl}/${lang}/articles/categories/${categorySlug}`,
+          canonical: canonicalUrl,
         },
         robots: { index: false, follow: false },
       };
@@ -58,11 +67,11 @@ export async function generateMetadata({ params  }: CategoryPageProps) {
     return {
       title,
       description,
-      alternates: { canonical: `${siteUrl}/${lang}/articles/categories/${categorySlug}` },
+      alternates: { canonical: canonicalUrl },
       openGraph: {
         title,
         description,
-        url: `${siteUrl}/${lang}/articles/categories/${categorySlug}`,
+        url: canonicalUrl,
         type: "website",
         siteName: "متاورس رنگ",
         locale: lang === "fa" ? "fa_IR" : "en_US",
