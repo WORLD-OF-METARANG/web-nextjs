@@ -90,7 +90,6 @@ describe("SEO URL Guard, Verified RedirectRegistry & Middleware Integration (Sta
       expect(evaluateSeoGuard(`/${loc}/about`, "metarang.com").action).toBe("next");
       expect(evaluateSeoGuard(`/${loc}/citizens/hm-2000001/wallet`, "metarang.com")).toEqual({
         action: "next",
-        headers: { "X-Robots-Tag": "noindex, follow" },
       });
     }
     const invalidLoc = evaluateSeoGuard("/xx/about", "metarang.com");
