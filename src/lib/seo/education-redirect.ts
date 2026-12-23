@@ -37,8 +37,8 @@ export async function resolveEducationVideoRedirect(
         );
         return NextResponse.redirect(target, 301);
       }
-    } catch {
-      // Fall through to 410 Gone when video cannot be resolved.
+    } catch (error) {
+      console.warn("[education-redirect] Video lookup failed; returning 410 Gone:", error);
     }
   }
 

@@ -33,8 +33,8 @@ export async function lookupNewsCategoryBySlug(
           categorySlug: cleanSegment(data.categorySlug),
         };
       }
-    } catch {
-      // Fall back to local news.json index.
+    } catch (error) {
+      console.warn("[news-resolver] Supabase lookup failed; falling back to news.json:", error);
     }
   }
 
