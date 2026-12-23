@@ -21,48 +21,69 @@ interface CategoryPageProps {
   }>;
 }
 
-export async function generateMetadata({ params  }: CategoryPageProps) {
+export async function generateMetadata({ params }: CategoryPageProps) {
   const resolvedParams = await params;
   const { lang } = resolvedParams;
+  const categorySlug = resolvedParams.category;
+  const categoryPath = getArticleCategoryPath(lang, categorySlug);
+  if (!categoryPath) {
+    return { title: "دسته‌بندی نامعتبر", robots: { index: false, follow: false } };
+  }
+
+  const siteUrl = (process.env.NEXT_PUBLIC_BASE_URL || "https://metarang.com").replace(/\\/+$/, "");
+  const canonicalUrl = new URL(categoryPath, siteUrl + "/").toString();
+  const sectionLabels: Record<string, string> = {
+    fa: "مقالات",
+    en: "Articles",
+    ar: "المقالات",
+    ru: "Статьи",
+    zh: "文章",
+    ja: "記事",
+    tr: "Makaleler",
+  };
+  const fallbackTitle = `دسته ${categorySlug} | ${sectionLabels[lang] || "Articles"}`;
+  const fallbackDescription = lang === "fa"
+    ? `مطالب و مقالات مرتبط با دسته ${categorySlug} در متاورس رنگ.`
+    : `Articles and resources in the ${categorySlug} category on MetaRang.`;
+  const fallbackImage = "https://metarang.com/default.jpg";
+
+  try {
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
-  try {
-    const categorySlug = resolvedParams.category;
-    const categoryPath = getArticleCategoryPath(lang, categorySlug);
-    if (!categoryPath) {
-      return {
-        title: "دسته‌بندی نامعتبر",
-        robots: { index: false, follow: false },
-      };
-    }
-    const siteUrl = (process.env.NEXT_PUBLIC_BASE_URL || "https://metarang.com").replace(/\/+$/, "");
-    const canonicalUrl = new URL(categoryPath, siteUrl + "/").toString();
-
     const { data: articlesData } = await supabase
       .from("articles")
       .select("*")
       .eq("categorySlug", categorySlug)
       .order("date", { ascending: false });
-
     const categoryArticles = articlesData || [];
 
     if (categoryArticles.length === 0) {
       return {
-        title: `دسته ${categorySlug}  مقالات   |  ${findByUniqueId(mainData, 148)}`,
-        description: `هیچ مقاله‌ای در دسته ${categorySlug} یافت نشد.`,
-        alternates: {
-          canonical: canonicalUrl,
+        title: fallbackTitle,
+        description: fallbackDescription,
+        alternates: { canonical: canonicalUrl },
+        openGraph: {
+          title: fallbackTitle,
+          description: fallbackDescription,
+          url: canonicalUrl,
+          type: "website",
+          siteName: "MetaRang",
+          locale: lang === "fa" ? "fa_IR" : "en_US",
+          images: [{ url: fallbackImage, width: 1200, height: 630, alt: fallbackTitle }],
         },
         robots: { index: false, follow: false },
       };
     }
 
-    const { category: catName, categoryDec, categoryImage } = categoryArticles[0];
-    const title = `${catName} | ${findByUniqueId(mainData, 148)}`;
-    const description = categoryDec || `مطالب و مقالات مرتبط با ${catName}`;
-    const image = categoryImage?.startsWith("http")
+    const { category: categoryName, categoryDec, categoryImage } = categoryArticles[0];
+    const siteName = findByUniqueId(mainData, 148) || "MetaRang";
+    const title = `${categoryName} | ${sectionLabels[lang] || "Articles"} | ${siteName}`.slice(0, 70);
+    const description = typeof categoryDec === "string" && categoryDec.trim()
+      ? categoryDec.trim().slice(0, 155)
+      : fallbackDescription;
+    const image = typeof categoryImage === "string" && /^https?:\\/\\//i.test(categoryImage)
       ? categoryImage
-      : `${siteUrl}${categoryImage?.startsWith("/") ? "" : "/"}${categoryImage || "default.jpg"}`;
+      : fallbackImage;
 
     return {
       title,
@@ -73,23 +94,28 @@ export async function generateMetadata({ params  }: CategoryPageProps) {
         description,
         url: canonicalUrl,
         type: "website",
-        siteName: "متاورس رنگ",
+        siteName: "MetaRang",
         locale: lang === "fa" ? "fa_IR" : "en_US",
-        images: [{ url: image, width: 1200, height: 630, alt: catName }],
+        images: [{ url: image, width: 1200, height: 630, alt: categoryName }],
       },
-      twitter: {
-        card: "summary_large_image",
-        title,
-        description,
-        images: [image],
-      },
+      twitter: { card: "summary_large_image", title, description, images: [image] },
     };
   } catch (error) {
-    console.error("❌ Metadata error (LevelsPage):", error);
-
+    console.error("[Article category metadata] Failed:", error);
     return {
-      title: "خطا",
-      description: "مشکلی در بارگذاری صفحه رخ داده است",
+      title: fallbackTitle,
+      description: fallbackDescription,
+      alternates: { canonical: canonicalUrl },
+      openGraph: {
+        title: fallbackTitle,
+        description: fallbackDescription,
+        url: canonicalUrl,
+        type: "website",
+        siteName: "MetaRang",
+        locale: lang === "fa" ? "fa_IR" : "en_US",
+        images: [{ url: fallbackImage, width: 1200, height: 630, alt: fallbackTitle }],
+      },
+      robots: { index: false, follow: true },
     };
   }
 }
