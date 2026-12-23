@@ -24,4 +24,14 @@ describe('middleware', () => {
 
     expect(response.headers.get('x-middleware-next')).toBe('1');
   });
+
+  it('returns a real 404 for an unknown level tab', () => {
+    const url = 'https://metarang.com/en/levels/citizen/governor-baguette/%7B%22fbx%22%7D';
+    expect(middleware(new NextRequest(url)).status).toBe(404);
+  });
+
+  it.each(['general-info', 'licenses', 'gem', 'gift', 'prize'])('passes the %s level tab through', (tab) => {
+    const url = `https://metarang.com/fa/levels/citizen/governor-baguette/${tab}`;
+    expect(middleware(new NextRequest(url)).headers.get('x-middleware-next')).toBe('1');
+  });
 });

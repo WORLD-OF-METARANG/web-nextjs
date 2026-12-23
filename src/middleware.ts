@@ -10,6 +10,13 @@ export function middleware(request: NextRequest) {
     return new NextResponse("Not Found", { status: 404 });
   }
 
+  // The page calls notFound() after streaming has started, which yields a 200.
+  // Reject unknown level tabs here so they get a real 404 status.
+  const levelTab = pathname.match(/^\/[a-z]{2}\/levels\/citizen\/[^/]+\/([^/]+)\/?$/);
+  if (levelTab && !/^(general-info|licenses|gem|gift|prize)$/.test(levelTab[1])) {
+    return new NextResponse("Not Found", { status: 404 });
+  }
+
   const match = pathname.match(/^\/([a-z]{2})\/citizens\/(HM-\d+)$/);
 
   if (match) {
@@ -26,5 +33,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/:lang/news/:path*", "/:lang/citizens/:id*"],
+  matcher: ["/:lang/news/:path*", "/:lang/citizens/:id*", "/:lang/levels/citizen/:path*"],
 };
