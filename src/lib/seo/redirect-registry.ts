@@ -26,8 +26,6 @@ export const VERIFIED_EXACT_REDIRECT_RULES: readonly RedirectRule[] = [
   { sourcePattern: "/about.html", destination: "/fa/about", statusCode: 301, reason: "Legacy HTML about URL", locale: "fa", verified: true, contentIdentity: "page:about" },
   { sourcePattern: "/contact", destination: "/fa/contact", statusCode: 301, reason: "Unprefixed known root page", locale: "fa", verified: true, contentIdentity: "page:contact" },
   { sourcePattern: "/contact.html", destination: "/fa/contact", statusCode: 301, reason: "Legacy HTML contact URL", locale: "fa", verified: true, contentIdentity: "page:contact" },
-  { sourcePattern: "/home-news.html", destination: "/fa/news", statusCode: 301, reason: "Legacy HTML news index", locale: "fa", verified: true, contentIdentity: "section:news" },
-  { sourcePattern: "/home-blogs.html", destination: "/fa/articles", statusCode: 301, reason: "Legacy HTML articles index", locale: "fa", verified: true, contentIdentity: "section:articles" },
   { sourcePattern: "/news", destination: "/fa/news", statusCode: 301, reason: "Unprefixed known news section", locale: "fa", verified: true, contentIdentity: "section:news" },
   { sourcePattern: "/articles", destination: "/fa/articles", statusCode: 301, reason: "Unprefixed known articles section", locale: "fa", verified: true, contentIdentity: "section:articles" },
   { sourcePattern: "/education", destination: "/fa/education", statusCode: 301, reason: "Unprefixed known education section", locale: "fa", verified: true, contentIdentity: "section:education" },
