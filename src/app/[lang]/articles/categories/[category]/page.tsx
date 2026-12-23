@@ -27,7 +27,7 @@ export async function generateMetadata({ params  }: CategoryPageProps) {
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
   try {
-    const categorySlug = decodeURIComponent(resolvedParams.category);
+    const categorySlug = resolvedParams.category;
     const categoryPath = getArticleCategoryPath(lang, categorySlug);
     if (!categoryPath) {
       return {
@@ -98,7 +98,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const resolvedParams = await params;
   const { lang } = resolvedParams;
   try {
-    const categorySlug = decodeURIComponent(resolvedParams.category);
+    const categorySlug = resolvedParams.category;
 
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
