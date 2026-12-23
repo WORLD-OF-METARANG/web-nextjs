@@ -2,6 +2,40 @@ import { describe, expect, it } from "vitest";
 import { resolveFlatNewsOutcome, resolveFlatNewsRedirect } from "./news-resolver";
 import { resolveEducationVideoOutcome, resolveEducationVideoRedirect } from "./education-redirect";
 import robots from "../../app/robots";
+import { buildStaticLanguageAlternates } from "./alternates";
+
+describe("Static hreflang alternates", () => {
+  it("uses only active API locales and emits x-default only when Persian is active", () => {
+    expect(buildStaticLanguageAlternates("/calendar", [
+      { code: "fa" }, { code: "en" }, { code: "ar" }, { code: "ru" },
+      { code: "zh" }, { code: "ja" }, { code: "tr" }, { code: "inactive" },
+    ])).toEqual({
+      "fa-IR": "https://metarang.com/fa/calendar",
+      "en-US": "https://metarang.com/en/calendar",
+      ar: "https://metarang.com/ar/calendar",
+      ru: "https://metarang.com/ru/calendar",
+      "zh-CN": "https://metarang.com/zh/calendar",
+      ja: "https://metarang.com/ja/calendar",
+      tr: "https://metarang.com/tr/calendar",
+      "x-default": "https://metarang.com/fa/calendar",
+    });
+  });
+
+  it("does not invent alternate locales when the API fallback contains only fa/en", () => {
+    expect(buildStaticLanguageAlternates("", [{ code: "fa" }, { code: "en" }])).toEqual({
+      "fa-IR": "https://metarang.com/fa",
+      "en-US": "https://metarang.com/en",
+      "x-default": "https://metarang.com/fa",
+    });
+  });
+
+  it("does not add x-default when Persian is not active", () => {
+    expect(buildStaticLanguageAlternates("/about", [{ code: "en" }, { code: "ar" }])).toEqual({
+      "en-US": "https://metarang.com/en/about",
+      ar: "https://metarang.com/ar/about",
+    });
+  });
+});
 
 describe("Typed SEO Resolvers (503 vs 404) & robots.txt Consistency", () => {
   it("News resolver: returns 301 on RESOLVED, 503 + Retry-After on UPSTREAM_TEMPORARY_ERROR, 404 on CONFIRMED_NOT_FOUND (never 410)", async () => {
