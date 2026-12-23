@@ -30,53 +30,63 @@ export async function generateMetadata({
 }: {
   params: Promise<PageParams>;
 }) {
+  const { lang } = await params;
+  const canonicalUrl = `https://metarang.com/${lang}/rand-id/hm`;
+  const fallbackTitle = lang === "fa" ? "دریافت شناسه شهروندی | متارنگ" : "Get a MetaRang Citizen ID";
+  const fallbackDescription = lang === "fa"
+    ? "برای دریافت و بررسی شناسه شهروندی متاورس رنگ از ابزار شناسه‌ساز متارنگ استفاده کنید."
+    : "Generate and check a citizen ID for the MetaRang metaverse.";
+
   try {
-    const { lang } = await params;
-
-    const activeLanguages = await getLangArray();
-    if (!activeLanguages.some((language: { code: string }) => language.code === lang)) {
-      return {
-        title: "Not Found",
-        robots: { index: false, follow: false },
-      };
-    }
-
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
+    const translatedTitle = findByUniqueId(mainData, 1484);
+    const translatedDescription = findByUniqueId(mainData, 1527);
+    const title = typeof translatedTitle === "string" && translatedTitle.trim()
+      ? `${translatedTitle} | ${findByUniqueId(mainData, 148)}`
+      : fallbackTitle;
+    const description = typeof translatedDescription === "string" && translatedDescription.trim()
+      ? translatedDescription.trim().slice(0, 155)
+      : fallbackDescription;
 
     return {
-      title: `${findByUniqueId(mainData, 1484)} | ${findByUniqueId(mainData, 148)}`,
-      description:
-       findByUniqueId(mainData, 1527).slice(0,155),
-      alternates: {
-        canonical: `https://metarang.com/${lang}/rand-id/hm`,
-        languages: {
-          "fa-IR": "https://metarang.com/fa/rand-id/hm",
-          "en-US": "https://metarang.com/en/rand-id/hm",
-          "x-default": "https://metarang.com/fa/rand-id/hm",
-        },
-      },
+      title,
+      description,
+      alternates: { canonical: canonicalUrl },
       openGraph: {
         type: "website",
-        title: `${findByUniqueId(mainData, 593)}| ${findByUniqueId(mainData, 148)}`,
-        description: findByUniqueId(mainData, 1527).slice(0,155),
+        title,
+        description,
         locale: lang === "fa" ? "fa_IR" : "en_US",
-        url: `https://metarang.com/${lang}/rand-id/hm`,
-        images: [
-          {
-            url: "https://s3.metarang.com/metarang/logo/metarang-logo-512.png",
-            width: 800,
-            height: 600,
-          },
-        ],
+        url: canonicalUrl,
+        images: [{
+          url: "https://s3.metarang.com/metarang/logo/metarang-logo-512.png",
+          width: 800,
+          height: 600,
+          alt: "MetaRang",
+        }],
       },
     };
   } catch (error) {
-    console.error("❌ Metadata error (Rond HM Page):", error);
+    console.error("[RandId generateMetadata] Translation unavailable:", error);
     return {
-      title: "خطا",
-      description: "مشکلی در بارگذاری اطلاعات صفحه رخ داده است",
-      robots: { index: false, follow: false },
+      title: fallbackTitle,
+      description: fallbackDescription,
+      alternates: { canonical: canonicalUrl },
+      openGraph: {
+        type: "website",
+        title: fallbackTitle,
+        description: fallbackDescription,
+        locale: lang === "fa" ? "fa_IR" : "en_US",
+        url: canonicalUrl,
+        images: [{
+          url: "https://s3.metarang.com/metarang/logo/metarang-logo-512.png",
+          width: 800,
+          height: 600,
+          alt: "MetaRang",
+        }],
+      },
+      robots: { index: false, follow: true },
     };
   }
 }
