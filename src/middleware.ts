@@ -17,14 +17,18 @@ export function middleware(request: NextRequest) {
     return new NextResponse("Not Found", { status: 404 });
   }
 
-  const match = pathname.match(/^\/([a-z]{2})\/citizens\/(HM-\d+)$/);
+  // Profile and its tabs share one lowercase URL, matching their canonical tags.
+  const match = pathname.match(
+    /^\/([a-z]{2})\/citizens\/(HM-\d+)(\/(?:wallet|summary|buildings|referral))?$/,
+  );
 
   if (match) {
     const lang = match[1];
     const id = match[2].toLowerCase();
+    const tab = match[3] ?? "";
 
     const url = request.nextUrl.clone();
-    url.pathname = `/${lang}/citizens/${id}`;
+    url.pathname = `/${lang}/citizens/${id}${tab}`;
 
     return NextResponse.redirect(url, 301);
   }

@@ -20,6 +20,9 @@ import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
 
 // Cache کردن getSingleVideoData برای جلوگیری از درخواست‌های تکراری در generateMetadata و صفحه اصلی
+import { videoCanonicalUrl } from "../../../../../../../lib/seo/video-canonical";
+import { resolveLegacyVideo } from "../../../../../../../lib/seo/legacy-content";
+
 const getCachedSingleVideoData = cache(async (videoId: string) => {
   return await getSingleVideoData(videoId);
 });
@@ -41,7 +44,7 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
 
     // استفاده از cached function برای DataVideo
     const DataVideo = await getCachedSingleVideoData(resolvedParams.videoId);
-    const canonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}/${encodeURIComponent(resolvedParams.videoId)}`;
+    const canonicalUrl = videoCanonicalUrl(lang, resolvedParams as { category: string; subcategory: string; videoId: string }, DataVideo);
 
     // اگر ویدئو پیدا نشد، 404 نمایش بده
     if (!DataVideo) {
@@ -204,7 +207,7 @@ export async function generateMetadata({ params }:EducationVideoProps) {
   try {
     // استفاده از cached function برای DataVideo
     const DataVideo = await getCachedSingleVideoData(resolvedParams.videoId);
-    const canonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}/${encodeURIComponent(resolvedParams.videoId)}`;
+    const canonicalUrl = videoCanonicalUrl(lang, resolvedParams as { category: string; subcategory: string; videoId: string }, DataVideo);
 
     function stripHtmlTags(str: string): string {
       if (!str) return "";
@@ -230,7 +233,10 @@ export async function generateMetadata({ params }:EducationVideoProps) {
     if (!DataVideo) {
       return {
         title: "ویدئو یافت نشد",
-        robots: { index: false, follow: false },
+        // noindex only when the API confirms the video is gone, not during an outage.
+        ...((await resolveLegacyVideo(lang, resolvedParams.videoId)).status === "missing"
+          ? { robots: { index: false, follow: false } }
+          : {}),
         description: "ویدئو مورد نظر یافت نشد",
         openGraph: {
           type: "website",

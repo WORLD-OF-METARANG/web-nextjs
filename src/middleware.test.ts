@@ -34,4 +34,11 @@ describe('middleware', () => {
     const url = `https://metarang.com/fa/levels/citizen/governor-baguette/${tab}`;
     expect(middleware(new NextRequest(url)).headers.get('x-middleware-next')).toBe('1');
   });
+
+  it.each(['wallet', 'summary', 'buildings', 'referral'])('lowercases the identifier on the %s tab', (tab) => {
+    const response = middleware(new NextRequest(`https://metarang.com/fa/citizens/HM-123/${tab}`));
+
+    expect(response.status).toBe(301);
+    expect(response.headers.get('location')).toBe(`https://metarang.com/fa/citizens/hm-123/${tab}`);
+  });
 });
