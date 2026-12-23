@@ -311,6 +311,11 @@ export default async function VersionPage({ params }: VersionPageProps) {
             <div className="px-12">
               <BreadCrumb params={normalizedParams} />
             </div>
+            <h1 className="px-5 mt-4 text-xl lg:text-2xl font-bold font-rokh text-matn-1 dark:text-white">
+              {versionSlug
+                ? `${findByUniqueId(mainData, 1458)} ${initialVersion || versionSlug}`
+                : findByUniqueId(mainData, 1458)}
+            </h1>
 
             <div className="mainContainer w-full lg:h-auto  flex flex-col gap-[10px] lg:flex-row lg:items-start lg:justify-between px-2 lg:px-0">
               <div className="centerItem w-full   lg:px-7">
