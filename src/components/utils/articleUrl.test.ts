@@ -22,6 +22,12 @@ describe("article canonical URL builders", () => {
     },
   );
 
+  it("preserves literal percent sequences as data instead of decoding them twice", () => {
+    expect(getArticlePath("fa", "technology", "%2F")).toBe(
+      "/fa/articles/categories/technology/%252F",
+    );
+  });
+
   it("rejects malformed locale prefixes", () => {
     expect(getArticleCategoryPath("fa-IR", "technology")).toBeNull();
     expect(getArticlePath("../", "technology", "article")).toBeNull();
