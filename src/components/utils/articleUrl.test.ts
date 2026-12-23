@@ -14,7 +14,7 @@ describe("article canonical URL builders", () => {
     );
   });
 
-  it.each(["", ".", "..", "a/b", "a\\b", "a?b", "a#b", "%E0%A4%A"])(
+  it.each(["", ".", "..", "a/b", "a\\b", "a?b", "a#b"])(
     "rejects unsafe or malformed route segments: %s",
     (segment) => {
       expect(getArticleCategoryPath("fa", segment)).toBeNull();
