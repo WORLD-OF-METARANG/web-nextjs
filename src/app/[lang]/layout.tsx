@@ -27,6 +27,8 @@ import Icon from "../../components/system/Icon";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
 
+import { isLanguageListUnverified } from "../../lib/seo/language-availability";
+
 // Language routes are resolved on demand so the production build does not
 // depend on the translation API or attempt to prerender every active language.
 export const dynamicParams = true;
@@ -69,6 +71,11 @@ export default async function LangLayout({
 
   // Keep unknown language segments as real 404s; do not fall back to Persian.
   if (!langData) {
+    // The offline fallback only knows fa/en, so it cannot prove that another
+    // language does not exist. Fail temporarily (5xx) instead of a false 404.
+    if (isLanguageListUnverified(lang, langArray)) {
+      throw new Error("Active language list is temporarily unavailable.");
+    }
     notFound();
   }
 
