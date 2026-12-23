@@ -207,9 +207,14 @@ export async function generateMetadata({
     const ogImage =
       profileData.data?.profilePhotos?.[0]?.url || "https://s3.metarang.com/metarang/logo/metarang-logo-512.png";
 
+    const indexCitizenSubtabs = process.env.NEXT_PUBLIC_INDEX_CITIZEN_SUBTABS === "true";
+
     return {
       title,
       description,
+      robots: indexCitizenSubtabs
+        ? { index: true, follow: true }
+        : { index: false, follow: true },
       keywords: isFa
         ? [fullName, "تاریخچه دارایی", "کیف پول", "متاورس رنگ", profileData.data.code]
         : [fullName, "wallet history", "asset history", "Metarang metaverse", profileData.data.code],

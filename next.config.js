@@ -48,33 +48,18 @@ const nextConfig = {
         permanent: true,
       },
       {
-        source: "/fa/version/V1.1.24",
-        destination: "/fa/versions/V1.1.24",
+        source: "/:lang/version",
+        destination: "/:lang/versions",
         permanent: true,
       },
       {
-        source: "/en/version/V1.1.24",
-        destination: "/en/versions/V1.1.24",
+        source: "/:lang/version/:slug*",
+        destination: "/:lang/versions/:slug*",
         permanent: true,
       },
       {
-        source: "/fa/version/V1.1.31",
-        destination: "/fa/versions/V1.1.31",
-        permanent: true,
-      },
-      {
-        source: "/fa/version/V1.1.30",
-        destination: "/fa/versions/V1.1.30",
-        permanent: true,
-      },
-      {
-        source: "/ru/version",
-        destination: "/ru/versions",
-        permanent: true,
-      },
-      {
-        source: "/fa/education/categorys",
-        destination: "/fa/education/category",
+        source: "/:lang/education/categorys",
+        destination: "/:lang/education/category",
         permanent: true,
       },
     ];
