@@ -34,7 +34,8 @@ export function isNonProdHost(host: string): boolean {
 }
 
 export function shouldIndexCitizenSubtabs(): boolean {
-  return process.env.NEXT_PUBLIC_INDEX_CITIZEN_SUBTABS === "true";
+  // Valid public citizen sub-tabs are indexable; only the two admin routes are excluded.
+  return true;
 }
 
 function hasMalformedLevelJson(pathname: string): boolean {
