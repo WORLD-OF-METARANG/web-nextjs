@@ -95,7 +95,7 @@ export default function PoweredBy({ mainData, params }: PoweredByProps) {
         </div>
 
         <div className="w-full p-5 pt-3 lg:px-10 pb-10   text-start ">
-          <h1 className="font-black pb-3 lg:text-xl!">{subtitle}</h1>
+          <h2 className="font-black pb-3 lg:text-xl!">{subtitle}</h2>
           <p className="ltr:leading-5">{description}</p>
           <ClipButton clip={params.lang == "fa" ? "bl" : "br"}
             className="w-[230px]  h-[60px] group mt-3 cursor-pointer duration-300 hover:text-[#9100D9]">
