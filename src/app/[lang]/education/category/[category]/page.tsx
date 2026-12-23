@@ -131,37 +131,57 @@ export default async function EducationCategory({ params }: EducationCategoryPro
 
 export async function generateMetadata({ params }: EducationCategoryProps) {
   const resolvedParams = await params;
-  const { lang } = resolvedParams;
+  const { lang, category } = resolvedParams;
+  const canonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(category)}`;
+  const fallbackTitle = lang === "fa" ? `آموزش ${category} | متاورس رنگ` : `${category} Education | MetaRang`;
+  const fallbackDescription = lang === "fa"
+    ? `آموزش‌ها و منابع مرتبط با ${category} در متاورس رنگ.`
+    : `Educational resources and learning materials in the ${category} category on MetaRang.`;
+
   try {
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
-    const CategoryData = await getEducationSingleCategory(resolvedParams.category);
+    const categoryData = await getEducationSingleCategory(category);
+    if (!categoryData) throw new Error("Education category data is unavailable");
 
-    const canonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}`;
+    const translatedPrefix = findByUniqueId(mainData, 455);
+    const siteName = findByUniqueId(mainData, 148);
+    const title = `${translatedPrefix || (lang === "fa" ? "آموزش" : "Education")} ${categoryData.name} | ${siteName || "MetaRang"}`;
+    const description = await makeLessCharacter(categoryData.description) || fallbackDescription;
 
     return {
-      title: findByUniqueId(mainData, 455) + " " + CategoryData.name + " | " + findByUniqueId(mainData, 148) ,
-      description: await makeLessCharacter(CategoryData.description),
+      title,
+      description,
       alternates: { canonical: canonicalUrl },
       openGraph: {
         type: "website",
-        title: findByUniqueId(mainData, 455) + " " + CategoryData.name,
-        description: await makeLessCharacter(CategoryData.description),
-        locale: lang == "fa" ? "fa_IR" : "en_US",
+        title,
+        description,
+        locale: lang === "fa" ? "fa_IR" : "en_US",
         url: canonicalUrl,
-        images: [
-          {
-            url: CategoryData.image,
-            width: 800,
-            height: 400,
-          },
-        ],
+        images: [{
+          url: categoryData.image || "https://metarang.com/default.png",
+          width: 800,
+          height: 400,
+          alt: categoryData.name || category,
+        }],
       },
     };
-  } catch {
+  } catch (error) {
+    console.error("[Education category metadata] Failed:", error);
     return {
-      title: "خطایی رخ داده است صفحه یافت نشد",
-      description: "دسته بندی یافت نشد",
+      title: fallbackTitle,
+      description: fallbackDescription,
+      alternates: { canonical: canonicalUrl },
+      openGraph: {
+        type: "website",
+        title: fallbackTitle,
+        description: fallbackDescription,
+        locale: lang === "fa" ? "fa_IR" : "en_US",
+        url: canonicalUrl,
+        images: [{ url: "https://metarang.com/default.png", width: 800, height: 400, alt: fallbackTitle }],
+      },
+      robots: { index: false, follow: true },
     };
   }
 }
