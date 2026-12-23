@@ -168,6 +168,9 @@ export default async function EventPage({ params }: EventPageProps ) {
           <div className="px-12">
             <BreadCrumb params={resolvedParams} eventTitle={cleanTitle} />
           </div>
+          <h1 className="px-12 mt-4 text-xl lg:text-2xl font-bold text-matn-1 dark:text-white">
+            {cleanTitle}
+          </h1>
 
           <div className=" w-full h-auto flex flex-col items-center lg:gap-0 font-['AzarMehr'] lg:flex-row lg:items-start">
             <div className="flex flex-col w-full items-center py-5 lg:px-10">
