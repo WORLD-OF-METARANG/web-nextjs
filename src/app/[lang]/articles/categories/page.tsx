@@ -15,19 +15,34 @@ interface CategoriesPageProps {
 }
 
 export async function generateMetadata({ params }: CategoriesPageProps) {
-  const resolvedParams = await params;
-  const { lang } = resolvedParams;
+  const { lang } = await params;
+  const baseUrl = "https://metarang.com";
+  const fullPageUrl = `${baseUrl}/${lang}/articles/categories`;
+  const sectionLabels: Record<string, string> = {
+    fa: "مقالات",
+    en: "Articles",
+    ar: "المقالات",
+    ru: "Статьи",
+    zh: "文章",
+    ja: "記事",
+    tr: "Makaleler",
+  };
+  const fallbackTitle = lang === "fa" ? "دسته‌بندی مقالات | متاورس رنگ" : "Article Categories | MetaRang";
+  const fallbackDescription = lang === "fa"
+    ? "دسته‌بندی مقالات متاورس رنگ درباره فناوری متاورس، هوش مصنوعی، بلاک‌چین و دنیای دیجیتال."
+    : "Browse MetaRang articles about the metaverse, artificial intelligence, blockchain, and digital technology.";
+  const image = "https://metarang.com/_next/image?url=%2Flogo.png&w=128&q=75";
+
   try {
-    const baseUrl = "https://metarang.com";
-    const langPrefix = lang ? `/${lang}` : "";
-    const fullPageUrl = `${baseUrl}${langPrefix}/articles/categories`;
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
-    const title = `${findByUniqueId(mainData, 1516)} | ${findByUniqueId(mainData, 148)}`.slice(0, 70);
-    const description = (findByUniqueId(mainData, 1592) ||
-      (lang === "fa"
-        ? "دسته‌بندی مقالات متاورس رنگ درباره فناوری متاورس، هوش مصنوعی، بلاک‌چین و دنیای دیجیتال."
-        : "Browse MetaRang articles about the metaverse, artificial intelligence, blockchain, and digital technology.")).slice(0, 155);
+    const translatedCategoryTitle = findByUniqueId(mainData, 1516);
+    const siteName = findByUniqueId(mainData, 148);
+    const title = `${translatedCategoryTitle || fallbackTitle} | ${sectionLabels[lang] || sectionLabels.en} | ${siteName || "MetaRang"}`.slice(0, 70);
+    const translatedDescription = findByUniqueId(mainData, 1592);
+    const description = (typeof translatedDescription === "string" && translatedDescription.trim()
+      ? translatedDescription.trim()
+      : fallbackDescription).slice(0, 155);
 
     return {
       title,
@@ -38,24 +53,28 @@ export async function generateMetadata({ params }: CategoriesPageProps) {
         description,
         url: fullPageUrl,
         siteName: "MetaRang",
-        images: "https://metarang.com/_next/image?url=%2Flogo.png&w=128&q=75",
+        images: [{ url: image, width: 800, height: 600, alt: title }],
         locale: getOpenGraphLocale(lang),
         type: "website",
       },
-      twitter: {
-        card: "summary_large_image",
-        title,
-        description,
-        images: "https://metarang.com/_next/image?url=%2Flogo.png&w=128&q=75",
-      },
+      twitter: { card: "summary_large_image", title, description, images: [image] },
     };
   } catch (error) {
-    console.error("❌ Articles categories metadata error:", error);
+    console.error("[Articles categories metadata] Failed:", error);
     return {
-      title: lang === "fa" ? "دسته‌بندی مقالات | متاورس رنگ" : "Article Categories | MetaRang",
-      description: lang === "fa" ? "مرور دسته‌بندی‌ها و موضوعات مقالات متاورس رنگ." : "Browse article categories and topics published by MetaRang.",
-      alternates: { canonical: `https://metarang.com/${lang}/articles/categories` },
-      robots: { index: false, follow: false },
+      title: fallbackTitle,
+      description: fallbackDescription,
+      alternates: { canonical: fullPageUrl },
+      openGraph: {
+        title: fallbackTitle,
+        description: fallbackDescription,
+        url: fullPageUrl,
+        siteName: "MetaRang",
+        images: [{ url: image, width: 800, height: 600, alt: fallbackTitle }],
+        locale: getOpenGraphLocale(lang),
+        type: "website",
+      },
+      robots: { index: false, follow: true },
     };
   }
 }
