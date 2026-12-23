@@ -195,77 +195,86 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
 }
 
 // SEO
-export async function generateMetadata({ params }:EducationVideoProps) {
-       const resolvedParams = await params;
-  const { lang } = resolvedParams;
-    const { langData, resolvedLocale } = await resolveTranslationWithFallback(lang);
-  const mainData = await getMainFile(langData);
+export async function generateMetadata({ params }: EducationVideoProps) {
+  const resolvedParams = await params;
+  const { lang, category, subcategory, videoId } = resolvedParams;
+  // This is a dynamic content route. Keep its canonical on the requested URL;
+  // translation fallback must not manufacture a different locale URL.
+  const canonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(category)}/${encodeURIComponent(subcategory)}/${encodeURIComponent(videoId)}`;
+  const fallbackTitle = lang === "fa" ? "ویدئوی آموزشی | متاورس رنگ" : "Educational Video | MetaRang";
+  const fallbackDescription = lang === "fa"
+    ? "مشاهده ویدئوی آموزشی در بخش آموزش متاورس رنگ."
+    : "Watch this educational video in the MetaRang learning section.";
+  const fallbackImage = "https://metarang.com/default.png";
+
+  function stripHtmlTags(value: unknown): string {
+    if (typeof value !== "string") return "";
+    return value.replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ")
+      .replace(/&amp;/gi, "&").replace(/\s+/g, " ").trim();
+  }
+
   try {
-    // استفاده از cached function برای DataVideo
-    const DataVideo = await getCachedSingleVideoData(resolvedParams.videoId);
-    const canonicalUrl = `https://metarang.com/${resolvedLocale}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}/${encodeURIComponent(resolvedParams.videoId)}`;
+    const { langData } = await resolveTranslationWithFallback(lang);
+    const mainData = await getMainFile(langData);
+    const dataVideo = await getCachedSingleVideoData(videoId);
 
-    function stripHtmlTags(str: string): string {
-      if (!str) return "";
-
-      // SSR / Node
-      if (typeof window === "undefined") {
-        return str.replace(/<|>/g, "").trim();
-      }
-
-      // Browser
-      const div = document.createElement("div");
-      div.innerHTML = str;
-
-      return (div.textContent || div.innerText || "").trim();
-    }
-
-    async function makeLessCharacter(_desc: any) {
-      const clean = stripHtmlTags(_desc);
-      return clean.slice(0, 155);
-    }
-
-
-    if (!DataVideo) {
+    if (!dataVideo) {
       return {
-        title: "ویدئو یافت نشد",
+        title: fallbackTitle,
+        description: fallbackDescription,
+        alternates: { canonical: canonicalUrl },
         robots: { index: false, follow: false },
-        description: "ویدئو مورد نظر یافت نشد",
         openGraph: {
           type: "website",
-          title: "ویدئو یافت نشد",
-          description: "ویدئو مورد نظر یافت نشد",
-          locale: lang.toLowerCase() === "fa" ? "fa_IR" : "en_US",
+          title: fallbackTitle,
+          description: fallbackDescription,
+          locale: lang === "fa" ? "fa_IR" : "en_US",
           url: canonicalUrl,
+          images: [{ url: fallbackImage, width: 800, height: 400, alt: fallbackTitle }],
         },
       };
     }
 
+    const translatedSiteName = findByUniqueId(mainData, 148);
+    const siteName = typeof translatedSiteName === "string" && translatedSiteName.trim()
+      ? translatedSiteName.trim()
+      : "MetaRang";
+    const title = typeof dataVideo.title === "string" && dataVideo.title.trim()
+      ? `${dataVideo.title.trim()} | ${siteName}`
+      : fallbackTitle;
+    const description = stripHtmlTags(dataVideo.description).slice(0, 155) || fallbackDescription;
+    const imageUrl = typeof dataVideo.image_url === "string" && dataVideo.image_url.trim()
+      ? new URL(dataVideo.image_url.trim(), "https://metarang.com").toString()
+      : fallbackImage;
+
     return {
-      title: `${DataVideo.title} | ${findByUniqueId(mainData, 148)}`,
-      description: await makeLessCharacter(DataVideo.description),
+      title,
+      description,
       alternates: { canonical: canonicalUrl },
       openGraph: {
         type: "website",
-        title: DataVideo.title,
-        description: await makeLessCharacter(DataVideo.description),
-        locale: lang.toLowerCase() === "fa" ? "fa_IR" : "en_US",
+        title,
+        description,
+        locale: lang === "fa" ? "fa_IR" : "en_US",
         url: canonicalUrl,
-        images: [
-          {
-            url: DataVideo.image_url,
-            width: 400,
-            height: 400,
-          },
-        ],
+        images: [{ url: imageUrl, width: 800, height: 400, alt: title }],
       },
     };
   } catch (error) {
-    console.error("❌ Metadata error (LevelsPage):", error);
-
+    console.error("[Education video metadata] Failed:", error);
     return {
-      title: "خطا",
-      description: "مشکلی در بارگذاری صفحه رخ داده است",
+      title: fallbackTitle,
+      description: fallbackDescription,
+      alternates: { canonical: canonicalUrl },
+      robots: { index: false, follow: false },
+      openGraph: {
+        type: "website",
+        title: fallbackTitle,
+        description: fallbackDescription,
+        locale: lang === "fa" ? "fa_IR" : "en_US",
+        url: canonicalUrl,
+        images: [{ url: fallbackImage, width: 800, height: 400, alt: fallbackTitle }],
+      },
     };
   }
 }
