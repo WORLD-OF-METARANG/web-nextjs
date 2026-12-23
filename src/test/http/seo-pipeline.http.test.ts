@@ -14,7 +14,7 @@ afterAll(() => stop());
 
 describe("Full Next.js pipeline over HTTP (redirect: manual, hop-by-hop)", () => {
   it("spider-trap concatenations return clean 404 + noindex (no unverified 301)", async () => {
-    for (const p of ["/forgot-password/about", "/about.html/news", "/about.html/levels/citizen/undefined/gem", "/home-blogs.html/articles/x/y/news_10006"]) {
+    for (const p of ["/forgot-password/about", "/about.html/news", "/about.html/levels/citizen/undefined/gem", "/home-blogs.html/articles/x/y/news_10006", "/home-news.html", "/home-blogs.html", "/home-news.html/news", "/home-blogs.html/news"]) {
       const hops = await follow(base, p, PROD);
       expect(hops, p).toHaveLength(1);
       expect(hops[0].status, p).toBe(404);
@@ -29,7 +29,7 @@ describe("Full Next.js pipeline over HTTP (redirect: manual, hop-by-hop)", () =>
   });
 
   it("exact 1-to-1 legacy pages are a single 301 hop to a non-redirecting page", async () => {
-    for (const [src, dest] of [["/about.html", "/fa/about"], ["/contact.html", "/fa/contact"], ["/home-news.html", "/fa/news"], ["/home-blogs.html", "/fa/articles"]]) {
+    for (const [src, dest] of [["/about.html", "/fa/about"], ["/contact.html", "/fa/contact"]]) {
       const hops = await follow(base, src, PROD);
       expect(hops[0].status, src).toBe(301);
       expect(hops[0].location, src).toBe(dest);
