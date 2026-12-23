@@ -1,32 +1,31 @@
-export const VALID_LOCALES = ["fa", "en", "ar", "ru", "zh", "tr", "ja"] as const;
-export type ValidLocale = (typeof VALID_LOCALES)[number];
+/**
+ * Deterministic SEO URL Guard (<= 140 LOC).
+ * - Returns 410 Gone ONLY for explicitly confirmed corrupted crawler-trap patterns.
+ * - Uses central verified RedirectRegistry + DestinationValidator for single-hop 301s.
+ * - Returns clean 404 Not Found (noindex, nofollow) for unknown unprefixed paths (never blanket 410).
+ */
+import {
+  collapseSlashes,
+  isValidLocale,
+  normalizeSingleHopDestination,
+  validateRedirectCandidate,
+  VALID_LOCALES,
+  type ValidLocale,
+} from "./destination-validator";
+import { matchVerifiedRedirect } from "./redirect-registry";
 
-const LOCALE_SET = new Set<string>(VALID_LOCALES);
+export { VALID_LOCALES, isValidLocale, type ValidLocale };
+
 const NOINDEX_HEADERS = { "X-Robots-Tag": "noindex, nofollow" } as const;
-
-const LEGACY_ROOT_REDIRECTS: Readonly<Record<string, string>> = {
-  "/about": "/fa/about",
-  "/about.html": "/fa/about",
-  "/contact.html": "/fa/contact",
-  "/home-news.html": "/fa/news",
-  "/home-blogs.html": "/fa/articles",
-  "/version": "/fa/versions",
-};
-
-const PUBLIC_SECTION_RE =
-  /^\/(news|articles|education|calendar|levels\/citizen|versions|whitepaper|citizens\/hm-\d+)(?:\/|$)/i;
 const EMPTY_LEVEL_RE = /^\/([a-z]{2})\/levels\/citizen\/\/(general-info|licenses|gem|gift|prize)\/?$/i;
-const CITIZEN_UPPER_RE = /^\/([a-z]{2})\/citizens\/(HM-\d+)(\/.*)?$/;
 const CITIZEN_SUBTAB_RE = /^\/([a-z]{2})\/citizens\/[^/]+\/(wallet|summary|buildings)\/?$/i;
+const CONFIRMED_CORRUPTED_TRAP_RE = /^\/(undefined|&|\$)(?:\/|$)/i;
 
 export type SeoGuardDecision =
-  | { action: "redirect"; location: string; status: 301; headers?: Record<string, string> }
+  | { action: "redirect"; location: string; status: 301 | 308; headers?: Record<string, string> }
   | { action: "gone"; status: 410; headers: Record<string, string> }
+  | { action: "not_found"; status: 404; headers: Record<string, string> }
   | { action: "next"; headers?: Record<string, string> };
-
-export function isValidLocale(segment: string): segment is ValidLocale {
-  return LOCALE_SET.has(segment);
-}
 
 export function isNonProdHost(host: string): boolean {
   const h = host.split(":")[0].trim().toLowerCase();
@@ -37,26 +36,12 @@ export function shouldIndexCitizenSubtabs(): boolean {
   return process.env.NEXT_PUBLIC_INDEX_CITIZEN_SUBTABS === "true";
 }
 
-function hasMalformedLevel(pathname: string): boolean {
+function hasMalformedLevelJson(pathname: string): boolean {
   const lower = pathname.toLowerCase();
-  return lower.includes("/levels/citizen/") && (lower.includes("{") || lower.includes("%7b"));
-}
-
-function collapseSlashes(path: string): string {
-  return path.replace(/\/{2,}/g, "/");
-}
-
-function lowercaseCitizenId(path: string): string {
-  return path.replace(/(\/citizens\/)(HM-\d+)(\/|$)/g, (_, pre, id, tail) => `${pre}${id.toLowerCase()}${tail}`);
-}
-
-function extractRescuableSuffix(pathname: string): string | null {
-  const collapsed = collapseSlashes(pathname);
-  if (PUBLIC_SECTION_RE.test(collapsed)) return lowercaseCitizenId(collapsed);
-  const idx = collapsed.indexOf("/", 1);
-  if (idx === -1) return null;
-  const tail = collapseSlashes(collapsed.slice(idx));
-  return PUBLIC_SECTION_RE.test(tail) ? lowercaseCitizenId(tail) : null;
+  return (
+    lower.includes("/levels/citizen/") &&
+    (lower.includes("{") || lower.includes("%7b") || lower.includes('"fbx"') || lower.includes("%22fbx%22"))
+  );
 }
 
 export function evaluateSeoGuard(pathname: string, host: string): SeoGuardDecision {
@@ -70,28 +55,33 @@ export function evaluateSeoGuard(pathname: string, host: string): SeoGuardDecisi
   if (pathname === "/") {
     return npHeaders ? { action: "next", headers: npHeaders } : { action: "next" };
   }
-  if (hasMalformedLevel(pathname)) {
+  if (hasMalformedLevelJson(pathname)) {
     return { action: "gone", status: 410, headers: { ...NOINDEX_HEADERS } };
   }
 
   const emptyLevel = pathname.match(EMPTY_LEVEL_RE);
   if (emptyLevel && isValidLocale(emptyLevel[1])) {
-    return { action: "redirect", location: `/${emptyLevel[1]}/levels/citizen`, status: 301, ...(npHeaders ? { headers: npHeaders } : {}) };
+    return {
+      action: "redirect",
+      location: `/${emptyLevel[1]}/levels/citizen`,
+      status: 301,
+      ...(npHeaders ? { headers: npHeaders } : {}),
+    };
   }
 
   const firstSegment = pathname.slice(1).split("/")[0] || "";
   if (isValidLocale(firstSegment)) {
-    const upper = pathname.match(CITIZEN_UPPER_RE);
-    if (upper) {
-      return {
-        action: "redirect",
-        location: collapseSlashes(`/${upper[1]}/citizens/${upper[2].toLowerCase()}${upper[3] || ""}`),
-        status: 301,
-        ...(npHeaders ? { headers: npHeaders } : {}),
-      };
-    }
-    if (pathname.includes("//")) {
-      return { action: "redirect", location: collapseSlashes(pathname), status: 301, ...(npHeaders ? { headers: npHeaders } : {}) };
+    const normalized = normalizeSingleHopDestination(pathname);
+    if (normalized !== collapseSlashes(pathname) || pathname.includes("//")) {
+      const check = validateRedirectCandidate(pathname, normalized);
+      if (check.valid) {
+        return {
+          action: "redirect",
+          location: check.destination,
+          status: 301,
+          ...(npHeaders ? { headers: npHeaders } : {}),
+        };
+      }
     }
     if (npHeaders) return { action: "next", headers: npHeaders };
     if (!shouldIndexCitizenSubtabs() && CITIZEN_SUBTAB_RE.test(pathname)) {
@@ -100,16 +90,21 @@ export function evaluateSeoGuard(pathname: string, host: string): SeoGuardDecisi
     return { action: "next" };
   }
 
-  const legacyTarget = LEGACY_ROOT_REDIRECTS[pathname.toLowerCase()];
-  if (legacyTarget) {
-    return { action: "redirect", location: legacyTarget, status: 301, ...(npHeaders ? { headers: npHeaders } : {}) };
+  const verified = matchVerifiedRedirect(pathname);
+  if (verified) {
+    return {
+      action: "redirect",
+      location: verified.destination,
+      status: verified.statusCode,
+      ...(npHeaders ? { headers: npHeaders } : {}),
+    };
   }
 
-  const rescued = extractRescuableSuffix(pathname);
-  if (rescued) {
-    if (hasMalformedLevel(rescued)) return { action: "gone", status: 410, headers: { ...NOINDEX_HEADERS } };
-    return { action: "redirect", location: `/fa${rescued}`, status: 301, ...(npHeaders ? { headers: npHeaders } : {}) };
+  // Confirmed permanently corrupted crawler-trap patterns ONLY -> 410 Gone
+  if (CONFIRMED_CORRUPTED_TRAP_RE.test(collapseSlashes(pathname))) {
+    return { action: "gone", status: 410, headers: { ...NOINDEX_HEADERS } };
   }
 
-  return { action: "gone", status: 410, headers: { ...NOINDEX_HEADERS } };
+  // Unknown unprefixed paths (including /login, /register, unknown slugs) -> clean 404 Not Found
+  return { action: "not_found", status: 404, headers: { ...NOINDEX_HEADERS } };
 }

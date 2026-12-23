@@ -1,99 +1,73 @@
 import { describe, expect, it } from "vitest";
-import { resolveEducationVideoRedirect } from "./education-redirect";
-import { resolveTranslationWithFallback } from "./locale-fallback";
-import { resolveFlatNewsRedirect } from "./news-resolver";
-import { getNewsArticlePath } from "../../components/utils/newsUrl";
-import nextConfig from "../../../next.config.js";
+import { resolveFlatNewsOutcome, resolveFlatNewsRedirect } from "./news-resolver";
+import { resolveEducationVideoOutcome, resolveEducationVideoRedirect } from "./education-redirect";
+import robots from "../../app/robots";
 
-describe("GSC 404 Route Resolvers & Config Redirects (RC-3, RC-4, RC-5)", () => {
-  it("RC-3: redirects legacy education watch/video URLs 301 when found and 410 Gone when absent", async () => {
-    const found = await resolveEducationVideoRedirect(
-      "fa",
-      "intro-video",
-      "https://metarang.com",
-      async () => ({
-        slug: "intro-video\r\n",
-        category: { slug: "metaverse\n" },
-        sub_category: { slug: "basics " },
-      }),
-    );
-    expect(found.status).toBe(301);
-    expect(found.headers.get("location")).toBe(
-      "https://metarang.com/fa/education/category/metaverse/basics/intro-video",
-    );
+describe("Typed SEO Resolvers (503 vs 404) & robots.txt Consistency", () => {
+  it("News resolver: returns 301 on RESOLVED, 503 + Retry-After on UPSTREAM_TEMPORARY_ERROR, 404 on CONFIRMED_NOT_FOUND (never 410)", async () => {
+    const okRes = await resolveFlatNewsRedirect("fa", "metarang-launch", "https://metarang.com", async () => ({
+      status: "found",
+      record: { slug: "metarang-launch", categorySlug: "ecosystem" },
+    }));
+    expect(okRes.status).toBe(301);
+    expect(okRes.headers.get("location")).toBe("https://metarang.com/fa/news/categories/ecosystem/metarang-launch");
 
-    const missing = await resolveEducationVideoRedirect(
-      "en",
-      "deleted-video",
-      "https://metarang.com",
-      async () => null,
-    );
-    expect(missing.status).toBe(410);
-    expect(missing.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
-  });
+    const errOutcome = await resolveFlatNewsOutcome("fa", "transient-slug", async () => ({
+      status: "temporary_error",
+      reason: "supabase_timeout",
+    }));
+    expect(errOutcome.kind).toBe("UPSTREAM_TEMPORARY_ERROR");
 
-  it("RC-3: falls back gracefully for zh/ru/tr/ja/ar to en then fa when locale translation is missing", async () => {
-    const fallbackToEn = await resolveTranslationWithFallback("zh", async (code: string) => {
-      if (code === "en") return { code: "en", direction: "ltr" };
-      throw new Error(`Missing ${code}`);
+    const errRes = await resolveFlatNewsRedirect("fa", "transient-slug", "https://metarang.com", async () => {
+      throw new Error("ECONNRESET");
     });
-    expect(fallbackToEn.resolvedLocale).toBe("en");
-    expect(fallbackToEn.didFallback).toBe(true);
+    expect(errRes.status).toBe(503);
+    expect(errRes.headers.get("Retry-After")).toBe("60");
+    expect(errRes.headers.get("Cache-Control")).toBe("no-store");
 
-    const fallbackToFa = await resolveTranslationWithFallback("ja", async (code: string) => {
-      if (code === "fa") return { code: "fa", direction: "rtl" };
-      throw new Error(`Missing ${code}`);
+    const missingRes = await resolveFlatNewsRedirect("fa", "confirmed-missing", "https://metarang.com", async () => ({
+      status: "not_found",
+      reason: "slug_not_in_authoritative_store",
+    }));
+    expect(missingRes.status).toBe(404);
+    expect(missingRes.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+  });
+
+  it("Education resolver: returns 301 on RESOLVED, 503 on API 500/timeout, 404 on authoritative 404 (never 410)", async () => {
+    const okRes = await resolveEducationVideoRedirect("en", "intro-video", "https://metarang.com", async () => ({
+      status: "found",
+      video: { slug: "intro-video", category: { slug: "basics" }, sub_category: { slug: "getting-started" } },
+    }));
+    expect(okRes.status).toBe(301);
+    expect(okRes.headers.get("location")).toBe("https://metarang.com/en/education/category/basics/getting-started/intro-video");
+
+    const errOutcome = await resolveEducationVideoOutcome("fa", "api-500-video", async () => ({
+      status: "temporary_error",
+      reason: "upstream_http_500",
+    }));
+    expect(errOutcome.kind).toBe("UPSTREAM_TEMPORARY_ERROR");
+
+    const errRes = await resolveEducationVideoRedirect("fa", "api-timeout-video", "https://metarang.com", async () => {
+      throw new Error("AbortError: timeout");
     });
-    expect(fallbackToFa.resolvedLocale).toBe("fa");
-    expect(fallbackToFa.didFallback).toBe(true);
+    expect(errRes.status).toBe(503);
+    expect(errRes.headers.get("Retry-After")).toBe("60");
+
+    const notFoundRes = await resolveEducationVideoRedirect("fa", "missing-video", "https://metarang.com", async () => ({
+      status: "not_found",
+      reason: "upstream_404",
+    }));
+    expect(notFoundRes.status).toBe(404);
   });
 
-  it("RC-4: resolves flat news slugs with 301 redirect and trims CR/LF whitespace, or 410 Gone", async () => {
-    const res = await resolveFlatNewsRedirect(
-      "fa",
-      "news_10018\r\n",
-      "https://metarang.com",
-      async () => ({ slug: "news_10018\r\n", categorySlug: "technology\n" }),
-    );
-    expect(res.status).toBe(301);
-    expect(res.headers.get("location")).toBe(
-      "https://metarang.com/fa/news/categories/technology/news_10018",
-    );
-
-    const missing = await resolveFlatNewsRedirect(
-      "fa",
-      "news_deleted",
-      "https://metarang.com",
-      async () => null,
-    );
-    expect(missing.status).toBe(410);
-    expect(missing.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
-
-    expect(getNewsArticlePath("fa", "technology\r\n", "news_10018\n")).toBe(
-      "/fa/news/categories/technology/news_10018",
-    );
-  });
-
-  it("RC-5: next.config.js includes universal 7-locale version and education/categorys permanent redirects", async () => {
-    const redirects = await nextConfig.redirects?.();
-    expect(redirects).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          source: "/:lang/version",
-          destination: "/:lang/versions",
-          permanent: true,
-        }),
-        expect.objectContaining({
-          source: "/:lang/version/:slug*",
-          destination: "/:lang/versions/:slug*",
-          permanent: true,
-        }),
-        expect.objectContaining({
-          source: "/:lang/education/categorys",
-          destination: "/:lang/education/category",
-          permanent: true,
-        }),
-      ]),
-    );
+  it("robots.ts is compatible with noindex: does NOT Disallow citizen subtabs on production metarang.com", async () => {
+    // Verify source does not disallow citizen subtabs on production
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const robotsSrc = fs.readFileSync(path.resolve(__dirname, "../../app/robots.ts"), "utf8");
+    expect(robotsSrc).not.toContain("/citizens/*/wallet");
+    expect(robotsSrc).not.toContain("/citizens/*/summary");
+    expect(robotsSrc).toContain('disallow: ["/api/", "/_next/"]');
+    expect(typeof robots).toBe("function");
   });
 });

@@ -33,6 +33,16 @@ export function middleware(request: NextRequest) {
     });
   }
 
+  if (decision.action === "not_found") {
+    return new NextResponse("Not Found", {
+      status: 404,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        ...decision.headers,
+      },
+    });
+  }
+
   const response = NextResponse.next();
   if (decision.headers) {
     for (const [key, value] of Object.entries(decision.headers)) {
