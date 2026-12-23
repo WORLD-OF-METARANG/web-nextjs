@@ -3,6 +3,7 @@ import { Metadata } from "next";
 import {
   getTranslation,
   getMainFile,
+  getLangArray,
 } from "@/components/utils/actions";
 import BreadCrumb from "@/components/shared/BreadCrumb";
 import EventsCalendarClient from "@/components/templates/envent/EventCalendarClient";
@@ -13,6 +14,7 @@ import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
 import FixLinks from "../../../components/templates/envent/FixLinks";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
 import { getBreadcrumbLabel, getOpenGraphLocale, getSchemaLanguage } from "@/schemas/json-ld/breadcrumb-labels";
+import { buildStaticLanguageAlternates } from "@/lib/seo/alternates";
 
 interface CalendarPageProps {
   params: Promise<{ lang: string }>;
@@ -117,6 +119,7 @@ export async function generateMetadata({
 }: CalendarPageProps): Promise<Metadata> {
   const { lang } = await params;
   const canonicalUrl = `https://metarang.com/${lang}/calendar`;
+  const activeLanguages = await getLangArray();
 
   // Keep Persian SEO metadata independent from translation API latency.
   if (lang === "fa") {
@@ -124,10 +127,7 @@ export async function generateMetadata({
     return {
       title, description,
       keywords: ["تقویم رویدادها", "رویدادهای متاورس", "رویدادهای مهم"],
-      alternates: { canonical: canonicalUrl, languages: {
-        "fa-IR": "https://metarang.com/fa/calendar",
-        "en-US": "https://metarang.com/en/calendar",
-      } },
+      alternates: { canonical: canonicalUrl, languages: buildStaticLanguageAlternates("/calendar", activeLanguages) },
       robots: { index: true, follow: true },
       openGraph: {
         title,
