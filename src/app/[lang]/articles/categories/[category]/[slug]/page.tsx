@@ -24,6 +24,7 @@ import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import JsonLdScript from "../../../../../../schemas/json-ld/JsonLdScript";
+import { getArticlePath } from "@/components/utils/articleUrl";
 
 function toPublicImageUrl(value: unknown): string | undefined {
   if (typeof value !== "string" || !value.trim()) return undefined;
@@ -128,7 +129,15 @@ export async function generateMetadata({ params  }: ArticlePageProps) {
       };
     }
 
-    const canonicalUrl = `https://metarang.com/${lang}/articles/categories/${article.categorySlug}/${article.slug}`;
+    const articlePath = getArticlePath(lang, article.categorySlug, article.slug);
+    if (!articlePath) {
+      return {
+        title: "مقاله یافت نشد",
+        description: "آدرس مقاله معتبر نیست",
+        robots: { index: false, follow: false },
+      };
+    }
+    const canonicalUrl = new URL(articlePath, "https://metarang.com").toString();
 
     return {
       title: `${article.title} | ${findByUniqueId(mainData, 148)}`,
