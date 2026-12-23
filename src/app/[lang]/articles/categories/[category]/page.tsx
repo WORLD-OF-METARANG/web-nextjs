@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: CategoryPageProps) {
     return { title: "دسته‌بندی نامعتبر", robots: { index: false, follow: false } };
   }
 
-  const siteUrl = (process.env.NEXT_PUBLIC_BASE_URL || "https://metarang.com").replace(/\\/+$/, "");
+  const siteUrl = new URL(process.env.NEXT_PUBLIC_BASE_URL || "https://metarang.com").origin;
   const canonicalUrl = new URL(categoryPath, siteUrl + "/").toString();
   const sectionLabels: Record<string, string> = {
     fa: "مقالات",
@@ -81,7 +81,7 @@ export async function generateMetadata({ params }: CategoryPageProps) {
     const description = typeof categoryDec === "string" && categoryDec.trim()
       ? categoryDec.trim().slice(0, 155)
       : fallbackDescription;
-    const image = typeof categoryImage === "string" && /^https?:\\/\\//i.test(categoryImage)
+    const image = typeof categoryImage === "string" && (categoryImage.startsWith("https://") || categoryImage.startsWith("http://"))
       ? categoryImage
       : fallbackImage;
 
