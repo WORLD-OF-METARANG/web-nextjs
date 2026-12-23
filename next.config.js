@@ -72,6 +72,25 @@ const nextConfig = {
         destination: "/ru/versions",
         permanent: true,
       },
+      // Legacy static-site pages: exact matches only. Paths nested under these
+      // names are deliberately left as 404 (their content identity is unknown).
+      ...[
+        ["/about.html", "/fa/about"],
+        ["/contact.html", "/fa/contact"],
+        ["/home-news.html", "/fa/news"],
+        ["/home-blogs.html", "/fa/articles"],
+      ].map(([source, destination]) => ({ source, destination, permanent: true })),
+      // Singular /version was renamed to /versions.
+      {
+        source: "/:lang(fa|en|ar|ru|zh|ja|tr)/version",
+        destination: "/:lang/versions",
+        permanent: true,
+      },
+      {
+        source: "/:lang(fa|en|ar|ru|zh|ja|tr)/version/:version(V\\d+\\.\\d+\\.\\d+)",
+        destination: "/:lang/versions/:version",
+        permanent: true,
+      },
       {
         source: "/fa/education/categorys",
         destination: "/fa/education/category",
