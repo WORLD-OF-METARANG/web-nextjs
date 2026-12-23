@@ -13,9 +13,11 @@ import LastContent from '@/components/templates/firstpage/LastContent';
 import {
   getTranslation,
   getMainFile,
+  getLangArray,
 } from "@/components/utils/actions";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import JsonLdScript from "../../schemas/json-ld/JsonLdScript";
+import { buildStaticLanguageAlternates } from "@/lib/seo/alternates";
 import { getHomeVersions } from "@/components/templates/firstpage/homeData";
 import { Skeleton } from "@/components/ui/skeleton";
 import CardsSectionSkeleton from "@/components/skeleton/CardsSectionSkeleton";
@@ -55,7 +57,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const { lang } = await params;
 
   try {
-    const langData = await getTranslation(lang);
+    const [langData, activeLanguages] = await Promise.all([getTranslation(lang), getLangArray()]);
     const mainData = await getMainFile(langData);
 
     const title = findByUniqueId(mainData, 1457).slice(0, 145) || (lang === 'fa' ? "متاورس رنگ - پلتفرم واقعیت افزوده و متاورس ایرانی" : "Metaverse Rang - Iranian AR/VR & Metaverse Platform");
@@ -70,11 +72,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
       metadataBase: new URL('https://metarang.com'),
       alternates: {
         canonical,
-        languages: {
-          'fa-IR': 'https://metarang.com/fa',
-          'en-US': 'https://metarang.com/en',
-          'x-default': 'https://metarang.com/fa',
-        },
+        languages: buildStaticLanguageAlternates("", activeLanguages),
       },
       openGraph: {
         title,
