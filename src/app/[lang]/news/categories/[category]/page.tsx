@@ -3,7 +3,7 @@ import BreadCrumb from "@/components/shared/BreadCrumb";
 import CategoryHeader from "../../../../../components/ui/header/ArticleCategoryHeader";
 // import CategoryItemsGrid from "../../../../../components/features/CategoryItemsGrid";
 import SearchComponent from "@/components/Search/SearchComponent";
-import { getTranslation, getMainFile, getLangArray } from "@/components/utils/actions";
+import { getTranslation, getMainFile } from "@/components/utils/actions";
 import { supabase } from "@/utils/lib/supabaseClient";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
@@ -110,38 +110,44 @@ async function fetchNewsByCategoryWithFallback(categorySlug: string) {
 export async function generateMetadata({ params }: NewsCategoryPageProps) {
   const resolvedParams = await params;
   const { lang } = resolvedParams;
-  const categorySlug = decodeURIComponent(resolvedParams.category);
+  // Next.js has already decoded dynamic route params.
+  const categorySlug = resolvedParams.category;
   const categoryPath = getNewsCategoryPath(lang, categorySlug);
-  const siteUrl = "https://metarang.com";
   if (!categoryPath) {
     return { title: "Not Found", robots: { index: false, follow: false } };
   }
 
-  try {
-    const activeLanguages = await getLangArray();
-    if (!activeLanguages.some((language: { code: string }) => language.code === lang)) {
-      return {
-        title: "Not Found",
-        robots: { index: false, follow: false },
-      };
-    }
+  const siteUrl = "https://metarang.com";
+  const canonicalUrl = new URL(categoryPath, siteUrl).toString();
+  const fallbackTitle = `${categorySlug} | ${lang === "fa" ? "اخبار متارنگ" : "MetaRang News"}`;
+  const fallbackDescription = lang === "fa"
+    ? `آخرین اخبار دسته ${categorySlug} در متارنگ`
+    : `Latest news in the ${categorySlug} category on MetaRang.`;
 
-    // The news query does not depend on translations. Run both concurrently
-    // to avoid serial network waits delaying the document title.
+  try {
+    // The [lang] layout is the single authority for active-locale validation.
+    // Re-checking getLangArray here could disagree with the layout during API
+    // fallback and suppress all metadata for an otherwise valid route.
     const [langData, newsResult] = await Promise.all([
       getTranslation(lang),
       fetchNewsByCategoryWithFallback(categorySlug),
     ]);
-
     const mainData = await getMainFile(langData);
     const { data } = newsResult;
 
     if (!data || data.length === 0) {
       return {
-        title: `دسته ${categorySlug} | اخبار`,
-        description: `خبری در دسته ${categorySlug} یافت نشد`,
-        alternates: {
-          canonical: `${siteUrl}${categoryPath}`,
+        title: fallbackTitle,
+        description: fallbackDescription,
+        alternates: { canonical: canonicalUrl },
+        openGraph: {
+          title: fallbackTitle,
+          description: fallbackDescription,
+          url: canonicalUrl,
+          siteName: "MetaRang",
+          type: "website",
+          locale: lang === "fa" ? "fa_IR" : "en_US",
+          images: [{ url: "https://metarang.com/default.png", width: 1200, height: 630, alt: fallbackTitle }],
         },
         robots: { index: false, follow: false },
       };
@@ -150,39 +156,41 @@ export async function generateMetadata({ params }: NewsCategoryPageProps) {
     const { category, categoryDec, categoryImage } = data[0];
     const resolvedCategory = category || categorySlug;
     const description = categoryDec || `اخبار مرتبط با ${resolvedCategory}`;
+    const title = `${resolvedCategory} | ${findByUniqueId(mainData, 148)}`;
 
     return {
-      title: `${resolvedCategory} | ${findByUniqueId(mainData, 148)}`,
+      title,
       description,
-      alternates: {
-        canonical: `${siteUrl}${categoryPath}`,
-      },
+      alternates: { canonical: canonicalUrl },
       openGraph: {
         title: `${resolvedCategory} | اخبار`,
         description,
-        url: `${siteUrl}${categoryPath}`,
+        url: canonicalUrl,
         siteName: "MetaRang",
         type: "website",
         locale: lang === "fa" ? "fa_IR" : "en_US",
-        images: [
-          {
-            url: categoryImage || "/default.png",
-            width: 1200,
-            height: 630,
-            alt: resolvedCategory,
-          },
-        ],
+        images: [{
+          url: categoryImage || "https://metarang.com/default.png",
+          width: 1200,
+          height: 630,
+          alt: resolvedCategory,
+        }],
       },
     };
   } catch (error) {
     console.error("[NewsCategory generateMetadata] Failed:", error);
     return {
-      title: `${categorySlug} | ${lang === "fa" ? "اخبار متارنگ" : "MetaRang News"}`,
-      description: lang === "fa"
-        ? `آخرین اخبار دسته ${categorySlug} در متارنگ`
-        : `Latest news in the ${categorySlug} category on MetaRang`,
-      alternates: {
-        canonical: `${siteUrl}${categoryPath}`,
+      title: fallbackTitle,
+      description: fallbackDescription,
+      alternates: { canonical: canonicalUrl },
+      openGraph: {
+        title: fallbackTitle,
+        description: fallbackDescription,
+        url: canonicalUrl,
+        siteName: "MetaRang",
+        type: "website",
+        locale: lang === "fa" ? "fa_IR" : "en_US",
+        images: [{ url: "https://metarang.com/default.png", width: 1200, height: 630, alt: fallbackTitle }],
       },
       robots: { index: false, follow: false },
     };
