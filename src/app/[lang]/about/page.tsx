@@ -19,40 +19,50 @@ interface AboutPageProps {
 }
 
 export async function generateMetadata({ params }: AboutPageProps) {
-  const resolvedParams = await params;
-  const { lang } = resolvedParams;
-      const [langData] = await Promise.all([getTranslation(lang)]);
-    const mainData = await getMainFile(langData);
+  const { lang } = await params;
+  const canonicalUrl = `https://metarang.com/${lang}/about`;
+  const title = lang.toLowerCase() === "fa" ? "درباره ما | متارنگ" : "About Us | MetaRang";
+  const fallbackDescription = lang.toLowerCase() === "fa"
+    ? "متارنگ بستری برای نوآوری، کارآفرینی و توسعه کسب‌وکار در اقتصاد دیجیتال است."
+    : "Learn about MetaRang, its mission, team, and work across the digital metaverse.";
+  const openGraphTitle = lang.toLowerCase() === "fa" ? "درباره ما" : "About Us";
+
   try {
+    const langData = await getTranslation(lang);
+    const mainData = await getMainFile(langData);
+    const translatedDescription = findByUniqueId(mainData, 1557);
+    const description = typeof translatedDescription === "string" && translatedDescription.trim()
+      ? translatedDescription.trim().slice(0, 155)
+      : fallbackDescription;
+
     return {
-      title: lang.toLowerCase() === "fa" ? "درباره ما | متارنگ" : "About Us | Metarang",
-      description:
-        findByUniqueId(mainData, 1557).slice(0, 155),
-      alternates: { canonical: `https://metarang.com/${lang}/about` },
+      title,
+      description,
+      alternates: { canonical: canonicalUrl },
       openGraph: {
         type: "website",
-        url: `https://metarang.com/${lang}/about`,
-        title: lang.toLowerCase() === "fa" ? "درباره ما" : "About Us",
-        description:
-          lang.toLowerCase() === "fa"
-            ? "متارنگ با تأکید بر نوآوری و کارآفرینی، بستری را فراهم کرده است که افراد می‌توانند از طریق آن به توسعه‌ی کسب و کارها و اقتصاد بین‌المللی بپردازند."
-            : "With a focus on innovation and entrepreneurship, MetaRang provides a foundation for individuals to develop businesses and contribute to the international economy.",
+        url: canonicalUrl,
+        title: openGraphTitle,
+        description,
         locale: lang.toLowerCase() === "fa" ? "fa_IR" : "en_US",
-        images: [
-          {
-            url: "/team.webp",
-            width: 1920,
-            height: 1440,
-            alt: "تیم متاورس رنگ",
-          },
-        ],
+        images: [{ url: "/team.webp", width: 1920, height: 1440, alt: "MetaRang team" }],
       },
     };
   } catch (error) {
-    console.error("❌ Metadata error (AboutPage):", error);
+    console.error("[AboutPage generateMetadata] Translation unavailable:", error);
     return {
-      title: "خطا",
-      description: "مشکلی در بارگذاری صفحه رخ داده است",
+      title,
+      description: fallbackDescription,
+      alternates: { canonical: canonicalUrl },
+      openGraph: {
+        type: "website",
+        url: canonicalUrl,
+        title: openGraphTitle,
+        description: fallbackDescription,
+        locale: lang.toLowerCase() === "fa" ? "fa_IR" : "en_US",
+        images: [{ url: "/team.webp", width: 1920, height: 1440, alt: "MetaRang team" }],
+      },
+      robots: { index: false, follow: true },
     };
   }
 }
