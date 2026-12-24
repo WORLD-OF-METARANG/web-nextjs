@@ -12,9 +12,12 @@ describe("article canonical URL builders", () => {
     expect(getArticlePath("en", "technology", "new article #1")).toBe(
       "/en/articles/categories/technology/new%20article%20%231",
     );
+    expect(getArticlePath("en", "technology", "a?b")).toBe(
+      "/en/articles/categories/technology/a%3Fb",
+    );
   });
 
-  it.each(["", ".", "..", "a/b", "a\\b", "a?b", "a#b"])(
+  it.each(["", ".", "..", "a/b", "a\\b", "bad\u0000slug"])(
     "rejects unsafe or malformed route segments: %s",
     (segment) => {
       expect(getArticleCategoryPath("fa", segment)).toBeNull();
