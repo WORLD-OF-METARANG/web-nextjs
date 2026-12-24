@@ -162,10 +162,7 @@ export async function generateMetadata({
 
       alternates: {
         canonical: canonicalUrl,
-        languages: {
-          "fa-IR": "https://metarang.com/fa/calendar",
-          "en-US": "https://metarang.com/en/calendar",
-        },
+        languages: buildStaticLanguageAlternates("/calendar", activeLanguages),
       },
 
       openGraph: {
@@ -188,10 +185,32 @@ export async function generateMetadata({
   } catch (error) {
     console.error("❌ Calendar generateMetadata error:", error);
 
+    const fallbackTitle = `${calendarSeoFallbacks[lang]?.title || calendarSeoFallbacks.en.title} | ${calendarSeoFallbacks[lang]?.brand || calendarSeoFallbacks.en.brand}`;
+    const fallbackDescription = calendarSeoFallbacks[lang]?.description || calendarSeoFallbacks.en.description;
+    const fallbackImage = "https://metarang.com/logo.png";
+
     return {
-      title: `${calendarSeoFallbacks[lang]?.title || calendarSeoFallbacks.en.title} | ${calendarSeoFallbacks[lang]?.brand || calendarSeoFallbacks.en.brand}`,
-      description: calendarSeoFallbacks[lang]?.description || calendarSeoFallbacks.en.description,
-      alternates: { canonical: canonicalUrl },
+      title: fallbackTitle,
+      description: fallbackDescription,
+      alternates: {
+        canonical: canonicalUrl,
+        languages: buildStaticLanguageAlternates("/calendar", activeLanguages),
+      },
+      openGraph: {
+        title: fallbackTitle,
+        description: fallbackDescription,
+        url: canonicalUrl,
+        siteName: "MetaRang",
+        type: "website",
+        locale: getOpenGraphLocale(lang),
+        images: [{ url: fallbackImage, width: 512, height: 512, alt: "MetaRang" }],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: fallbackTitle,
+        description: fallbackDescription,
+        images: [fallbackImage],
+      },
       robots: { index: true, follow: true },
     };
   }
