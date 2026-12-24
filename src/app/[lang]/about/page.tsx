@@ -1,9 +1,10 @@
-import { getLangArray } from "@/components/utils/actions";
-import { buildStaticLanguageAlternates } from "@/lib/seo/alternates";
+import {
+  buildStaticLanguageAlternates } from "@/lib/seo/alternates";
 import { Suspense } from "react";
 import {
   getTranslation,
   getMainFile,
+  getLangArray,
 } from "@/components/utils/actions";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import JsonLdScript from "../../../schemas/json-ld/JsonLdScript";
