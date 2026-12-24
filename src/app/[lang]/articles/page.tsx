@@ -26,6 +26,7 @@ interface ArticlesPageProps {
 
 export async function generateMetadata({ params }: ArticlesPageProps) {
   const { lang } = await params;
+  const activeLanguages = await getLangArray();
   const url = `${baseUrl}/${lang}/articles`;
   const title = lang === "fa"
     ? "مقالات متاورس رنگ | متارنگ"
@@ -64,7 +65,6 @@ export default async function ArticlesPage({ params }: ArticlesPageProps) {
   const resolvedParams = await params;
   const { lang } = resolvedParams;
   try {
-    const activeLanguages = await getLangArray();
     // ❌ قبلاً یه Promise.all روی فقط یک پرامیس بود (بی‌فایده، فقط گیج‌کننده).
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
