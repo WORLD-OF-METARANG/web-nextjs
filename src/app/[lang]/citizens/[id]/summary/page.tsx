@@ -1,3 +1,4 @@
+import { noindexIfMissing } from "../../../../../lib/seo/confirmed-missing";
 import SideBar from "@/components/shared/sidebar/SideBar";
 import BreadCrumb from "@/components/shared/BreadCrumb";
 import NotFoundPage from "@/components/error/NotFoundPage";
@@ -199,6 +200,7 @@ export async function generateMetadata({
       return {
         title,
         description,
+        ...(await noindexIfMissing("citizen", id.toLowerCase())),
         openGraph: {
           type: "website",
           title,

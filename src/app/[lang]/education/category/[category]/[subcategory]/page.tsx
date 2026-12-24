@@ -1,3 +1,4 @@
+import { noindexIfMissing } from "../../../../../../lib/seo/confirmed-missing";
 import dynamic from "next/dynamic";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import NotFoundPage from "@/components/error/NotFoundPage";
@@ -217,7 +218,7 @@ export async function generateMetadata({ params }:EducationSubcategoryProps) {
       title: lang === "fa" ? decodeURIComponent(resolvedParams.subcategory) + " | آموزش متاورس رنگ" : decodeURIComponent(resolvedParams.subcategory) + " | MetaRang Education",
       description: lang === "fa" ? "اطلاعات و آموزش‌های این زیر‌دسته در متاورس رنگ." : "Educational content and resources in this MetaRang subcategory.",
       alternates: { canonical: "https://metarang.com/" + lang + "/education/category/" + encodeURIComponent(resolvedParams.category) + "/" + encodeURIComponent(resolvedParams.subcategory) },
-      robots: { index: false, follow: false },
+      ...(await noindexIfMissing("tutorials", "categories", resolvedParams.category, resolvedParams.subcategory)),
     };
   }
 }

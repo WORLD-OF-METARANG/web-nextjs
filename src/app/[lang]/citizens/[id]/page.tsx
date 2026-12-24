@@ -1,3 +1,4 @@
+import { noindexIfMissing } from "../../../../lib/seo/confirmed-missing";
 import dynamic from "next/dynamic";
 import { Suspense } from "react";
 
@@ -225,6 +226,7 @@ export async function generateMetadata({
       return {
         title: "صفحه یافت نشد",
         description: "شهروند مورد نظر پیدا نشد",
+        ...(await noindexIfMissing("citizen", id.toLowerCase())),
       };
     }
 

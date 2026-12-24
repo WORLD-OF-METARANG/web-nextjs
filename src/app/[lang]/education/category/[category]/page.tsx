@@ -1,3 +1,4 @@
+import { noindexIfMissing } from "../../../../../lib/seo/confirmed-missing";
 import dynamic from "next/dynamic";
 // import { Suspense } from "react";
 import NotFoundPage from "@/components/error/NotFoundPage";
@@ -162,6 +163,7 @@ export async function generateMetadata({ params }: EducationCategoryProps) {
     return {
       title: "خطایی رخ داده است صفحه یافت نشد",
       description: "دسته بندی یافت نشد",
+      ...(await noindexIfMissing("tutorials", "categories", resolvedParams.category)),
     };
   }
 }

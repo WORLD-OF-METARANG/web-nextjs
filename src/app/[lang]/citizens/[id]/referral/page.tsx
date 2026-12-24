@@ -1,4 +1,5 @@
 // app/[lang]/citizens/[id]/referral/page.tsx
+import { noindexIfMissing } from "../../../../../lib/seo/confirmed-missing";
 import { Suspense } from "react";
 import SideBar from "@/components/shared/sidebar/SideBar";
 import BreadCrumb from "@/components/shared/BreadCrumb";
@@ -207,6 +208,7 @@ export async function generateMetadata({
       return {
         title: "404 - پیدا نشد",
         description: "صفحه مورد نظر یافت نشد",
+        ...(await noindexIfMissing("citizen", id.toLowerCase())),
       };
     }
 

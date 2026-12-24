@@ -1,3 +1,4 @@
+import { noindexIfMissing } from "../../../../../lib/seo/confirmed-missing";
 import SideBar from "@/components/shared/sidebar/SideBar";
 import BreadCrumb from "@/components/shared/BreadCrumb";
 import NotFoundPage from "@/components/error/NotFoundPage";
@@ -190,7 +191,7 @@ export async function generateMetadata({
         description: isFa
           ? "صفحه مورد نظر یافت نشد"
           : "The requested page could not be found",
-        robots: { index: false, follow: false },
+        ...(await noindexIfMissing("citizen", id.toLowerCase())),
       };
     }
 
