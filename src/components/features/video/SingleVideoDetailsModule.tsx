@@ -112,9 +112,9 @@ useEffect(() => {
 
   return (
     <div className="w-full pt-6 bg-white dark:bg-dark-background rounded-b-[20px] pb-10 px-5">
-      <h1 className="w-full text-start text-singleVideo_title xs:text-[16px] text-matn-2 dark:text-white font-azarMehr font-bold">
+      <h2 className="w-full text-start text-singleVideo_title xs:text-[16px] text-matn-2 dark:text-white font-azarMehr font-bold">
         {checkData(DataVideo?.title)}
-      </h1>
+      </h2>
       <div className="w-full xl:hidden flex flex-row justify-start gap-5 mt-4 items-center bg-white dark:bg-dark-background relative">
         <div className="flex flex-row justify-center items-center gap-2">
           <p className="font-azarMehr font-normal text-singleVideo_medium text-black dark:text-white xs:text-[12px]">
