@@ -1,3 +1,5 @@
+import { getLangArray } from "@/components/utils/actions";
+import { buildStaticLanguageAlternates } from "@/lib/seo/alternates";
 // app/[lang]/levels/citizen/page.tsx
 
 import { Suspense } from "react";
@@ -31,6 +33,7 @@ export async function generateMetadata({
   params: Promise<PageParams>;
 }) {
   try {
+    const activeLanguages = await getLangArray();
     const { lang } = await params;
 
     // توجه: generateMetadata جدا از خود صفحه اجرا می‌شه، پس اینجا
@@ -45,7 +48,7 @@ export async function generateMetadata({
     return {
       title: `${findByUniqueId(mainData, 587)} | ${findByUniqueId(mainData, 148)}`,
       description,
-      alternates: { canonical: `https://metarang.com/${lang}/levels/citizen` },
+      alternates: { canonical: `https://metarang.com/${lang}/levels/citizen`, languages: buildStaticLanguageAlternates("/levels/citizen", activeLanguages) },
       openGraph: {
         type: "website",
         title: findByUniqueId(mainData, 587),
