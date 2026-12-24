@@ -1,22 +1,17 @@
 /**
  * Build canonical article paths only from valid route segments.
- * Dynamic article slugs are content identifiers; never concatenate them raw
- * into canonical URLs because reserved characters can change URL structure.
+ * Dynamic article slugs are content identifiers; encode reserved URL
+ * characters as data while rejecting characters that can change path shape.
  */
 function encodeRouteSegment(value: unknown): string | null {
   if (typeof value !== "string") return null;
 
-  const trimmed = value.replace(/[\r\n]+/g, "").trim();
-  if (!trimmed) return null;
-
-  // Next.js route params are already decoded. Do not decode a second time:
-  // a literal "%2F" slug must remain data, not become a path separator.
-  const normalized = trimmed;
+  const normalized = value.replace(/[\r\n]+/g, "").trim();
   if (
     !normalized ||
     normalized === "." ||
     normalized === ".." ||
-    /[\/\\?#]/u.test(normalized) ||
+    /[\/\\]/u.test(normalized) ||
     /[\u0000-\u001f\u007f]/u.test(normalized)
   ) {
     return null;
