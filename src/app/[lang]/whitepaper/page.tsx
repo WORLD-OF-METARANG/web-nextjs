@@ -1,3 +1,5 @@
+import { getLangArray } from "@/components/utils/actions";
+import { buildStaticLanguageAlternates } from "@/lib/seo/alternates";
 import BreadCrumb from "@/components/shared/BreadCrumb";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
@@ -47,6 +49,7 @@ export async function generateMetadata({
   params: Promise<{ lang: string }>;
 }) {
   try {
+    const activeLanguages = await getLangArray();
     const resolvedParams = await params;
     const { lang } = resolvedParams;
     const url = `${baseUrl}/${lang}/whitepaper`;
@@ -63,9 +66,7 @@ export async function generateMetadata({
       // final document title beyond the SEO crawl limit.
       title: { absolute: title },
       description,
-        alternates: {
-    canonical: url,
-  },
+        alternates: { canonical: url, languages: buildStaticLanguageAlternates("/whitepaper", activeLanguages) },
       openGraph: {
         title,
         description,
