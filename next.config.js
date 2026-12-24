@@ -67,6 +67,12 @@ const nextConfig = {
 
   async headers() {
     const allowedOrigin = process.env.NEXT_PUBLIC_BASE_URL || "https://metarang.com";
+    // Allow the isolated CI translation/auth mock only in CI builds; never expose this HTTP origin in production.
+    const localMockApiSource =
+      process.env.CI === "true" &&
+      process.env.NEXT_PUBLIC_API_BASE_URL === "http://127.0.0.1:9999"
+        ? " http://127.0.0.1:9999"
+        : "";
     const securityHeaders = [
       {
         key: "X-Frame-Options",
@@ -91,7 +97,7 @@ const nextConfig = {
       {
         key: "Content-Security-Policy",
         value:
-          "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src 'self' https://www.aparat.com https://www.youtube.com https://www.google.com https://*.irpsc.com https://*.metarang.com; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://*.irpsc.com https://*.metarang.com",
+          "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https: wss:${localMockApiSource}; media-src 'self' blob: https:; frame-src 'self' https://www.aparat.com https://www.youtube.com https://www.google.com https://*.irpsc.com https://*.metarang.com; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://*.irpsc.com https://*.metarang.com",
       },
     ];
 

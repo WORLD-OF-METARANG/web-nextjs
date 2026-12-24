@@ -10,6 +10,15 @@ import routeManifest from "../../src/schemas/json-ld/index.manifest.json";
 
 const translationAdminApiURL = (process.env.PLAYWRIGHT_TRANSLATION_API_URL || process.env.TRANSLATION_ADMIN_API_BASE_URL || "https://admin.metarang.com").replace(/\/$/, "");
 
+// Googlebot consumes the original HTTP response, not metadata added later by
+// client hydration. Count canonical/OG tags in the raw response <head> so the
+// crawl cannot mistake browser-side streaming/hydration for duplicate SSR SEO.
+function countRawHeadTag(headHtml: string, tagName: string, attributeName: string, attributeValue: string): number {
+  const tags = headHtml.match(new RegExp(`<${tagName}\\b[^>]*>`, "gi")) ?? [];
+  const attributePattern = new RegExp(`\\b${attributeName}\\s*=\\s*["']${attributeValue}["']`, "i");
+  return tags.filter((tag) => attributePattern.test(tag)).length;
+}
+
 /**
  * Static public routes discovered from page.tsx files under src/app/[lang].
  * Dynamic-segment routes are listed separately with fixture-backed parameters.
@@ -462,6 +471,10 @@ test.describe("public static route browser crawl @seo", () => {
           }
 
           expect(response, `${routeUrl} must return a document response`).not.toBeNull();
+          const rawResponseHtml = await response!.text();
+          const rawHead = rawResponseHtml.match(/<head\\b[^>]*>([\\s\\S]*?)<\\/head>/i)?.[1] ?? "";
+          const browserUserAgent = await page.evaluate(() => navigator.userAgent);
+          expect(browserUserAgent, "SEO crawl must execute with the Googlebot user agent").toContain("Googlebot");
           pageResult.status = response!.status();
           expect(response!.status(), `${routeUrl} must return HTTP 200`).toBe(200);
           expect(response!.headers()["content-type"] || "").toContain("text/html");
@@ -542,7 +555,7 @@ test.describe("public static route browser crawl @seo", () => {
             // Run each SEO assertion independently. A short title must not hide
             // missing Open Graph tags or duplicate metadata.
             const canonicalLocator = page.locator('head link[rel="canonical"]');
-            const canonicalCount = await canonicalLocator.count();
+            const canonicalCount = countRawHeadTag(rawHead, "link", "rel", "canonical");
             await runSeoCheck("canonical-count", () => {
               expect(canonicalCount, `${routeUrl} must render exactly one canonical link`).toBe(1);
             });
@@ -615,7 +628,7 @@ test.describe("public static route browser crawl @seo", () => {
             let ogUrl: URL | null = null;
             for (const property of requiredOpenGraph) {
               const locator = page.locator(`head meta[property="${property}"]`);
-              const count = await locator.count();
+              const count = countRawHeadTag(rawHead, "meta", "property", property);
               await runSeoCheck(`open-graph-${property}-count`, () => {
                 expect(count, `${routeUrl} must render exactly one ${property}`).toBe(1);
               });
