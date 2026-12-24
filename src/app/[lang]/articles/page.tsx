@@ -1,3 +1,5 @@
+import { getLangArray } from "@/components/utils/actions";
+import { buildStaticLanguageAlternates } from "@/lib/seo/alternates";
 import { Suspense } from "react";
 import BreadCrumb from "@/components/shared/BreadCrumb";
 import LatestArticlesSlider from "../../../components/shared/slider/LatestArticlesSlider";
@@ -37,7 +39,7 @@ export async function generateMetadata({ params }: ArticlesPageProps) {
   return {
     title,
     description,
-    alternates: { canonical: url },
+    alternates: { canonical: url, languages: buildStaticLanguageAlternates("/articles", activeLanguages) },
     openGraph: {
       title,
       description: openGraphDescription,
@@ -61,6 +63,7 @@ export default async function ArticlesPage({ params }: ArticlesPageProps) {
   const resolvedParams = await params;
   const { lang } = resolvedParams;
   try {
+    const activeLanguages = await getLangArray();
     // ❌ قبلاً یه Promise.all روی فقط یک پرامیس بود (بی‌فایده، فقط گیج‌کننده).
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
