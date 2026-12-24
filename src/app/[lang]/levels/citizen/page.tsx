@@ -1,5 +1,5 @@
-import { getLangArray } from "@/components/utils/actions";
-import { buildStaticLanguageAlternates } from "@/lib/seo/alternates";
+import {
+  buildStaticLanguageAlternates } from "@/lib/seo/alternates";
 // app/[lang]/levels/citizen/page.tsx
 
 import { Suspense } from "react";
@@ -8,6 +8,7 @@ import {
   getAllLevels,
   getTranslation,
   getMainFile,
+  getLangArray,
 } from "@/components/utils/actions";
 
 import Footer from "@/components/shared/footer/DynamicFooter";
