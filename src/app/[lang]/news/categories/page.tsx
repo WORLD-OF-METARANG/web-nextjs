@@ -1,12 +1,15 @@
-import { getLangArray } from "@/components/utils/actions";
-import { buildStaticLanguageAlternates } from "@/lib/seo/alternates";
+import {
+  buildStaticLanguageAlternates } from "@/lib/seo/alternates";
 // src/app/[lang]/news/categories/page.tsx
 
 import { Suspense } from "react";
 import BreadCrumb from "@/components/shared/BreadCrumb";
 import NewsCategoriesContent from "@/components/features/NewsCategoriesContent";
 import ArticleCategoriesListSkeleton from "@/components/skeleton/ArticleCategoriesListSkeleton";
-import { getTranslation, getMainFile } from "@/components/utils/actions";
+import { getTranslation,
+  getMainFile,
+  getLangArray,
+} from "@/components/utils/actions";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
