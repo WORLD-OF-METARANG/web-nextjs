@@ -1,3 +1,4 @@
+import { buildStaticLanguageAlternates } from "@/lib/seo/alternates";
 import {
   getTranslation,
   getMainFile,
@@ -19,13 +20,14 @@ export async function generateMetadata({ params }: AboutPageProps) {
       const resolvedParams = await params;
     const { lang } = resolvedParams;
   try {
+    const activeLanguages = await getLangArray();
     return {
       title: lang.toLowerCase() == "fa" ? "تماس با ما | متارنگ" : "Contact Us| Metarang",
       description:
         lang.toLowerCase() == "fa"
          ? "برای توسعه متاورس رنگ، نظرات و پیشنهادهای خود را با انجمن و دانشگاه متاورس ایران در میان بگذارید."
     : "Contact Metaverse Rang to share your ideas and suggestions with the Iranian Metaverse Association and University.",
-      alternates: { canonical: `https://metarang.com/${lang}/contact` },
+      alternates: { canonical: `https://metarang.com/${lang}/contact`, languages: buildStaticLanguageAlternates("/contact", activeLanguages) },
       openGraph: {
         type: "website",
         title: lang.toLowerCase() == "fa" ? "تماس با ما" : "Contact Us",
