@@ -1,5 +1,5 @@
-import { getLangArray } from "@/components/utils/actions";
-import { buildStaticLanguageAlternates } from "@/lib/seo/alternates";
+import {
+  buildStaticLanguageAlternates } from "@/lib/seo/alternates";
 import { Suspense } from "react";
 import BreadCrumb from "@/components/shared/BreadCrumb";
 import LatestArticlesSlider from "../../../components/shared/slider/LatestArticlesSlider";
@@ -12,6 +12,7 @@ import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
 import {
   getTranslation,
   getMainFile,
+  getLangArray,
 } from "@/components/utils/actions";
 
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
