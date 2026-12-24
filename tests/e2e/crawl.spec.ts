@@ -501,7 +501,7 @@ test.describe("public static route browser crawl @seo", () => {
             )
             .not.toBe("");
           pageResult.title = title;
-          const descriptionLocator = page.locator('meta[name="description"]');
+          const descriptionLocator = page.locator('head meta[name="description"]');
           let description = "";
           await expect
             .poll(
@@ -539,7 +539,7 @@ test.describe("public static route browser crawl @seo", () => {
 
             // Run each SEO assertion independently. A short title must not hide
             // missing Open Graph tags or duplicate metadata.
-            const canonicalLocator = page.locator('link[rel="canonical"]');
+            const canonicalLocator = page.locator('head link[rel="canonical"]');
             const canonicalCount = await canonicalLocator.count();
             await runSeoCheck("canonical-count", () => {
               expect(canonicalCount, `${routeUrl} must render exactly one canonical link`).toBe(1);
@@ -612,7 +612,7 @@ test.describe("public static route browser crawl @seo", () => {
             const requiredOpenGraph = ["og:title", "og:description", "og:url", "og:type", "og:image"];
             let ogUrl: URL | null = null;
             for (const property of requiredOpenGraph) {
-              const locator = page.locator(`meta[property="${property}"]`);
+              const locator = page.locator(`head meta[property="${property}"]`);
               const count = await locator.count();
               await runSeoCheck(`open-graph-${property}-count`, () => {
                 expect(count, `${routeUrl} must render exactly one ${property}`).toBe(1);
