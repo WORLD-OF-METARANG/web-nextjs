@@ -1,3 +1,4 @@
+import { buildStaticLanguageAlternates } from "@/lib/seo/alternates";
 // app/[lang]/rand-id/hm/page.tsx
 
 import {
@@ -38,6 +39,7 @@ export async function generateMetadata({
     : "Generate and check a citizen ID for the MetaRang metaverse.";
 
   try {
+    const activeLanguages = await getLangArray();
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
     const translatedTitle = findByUniqueId(mainData, 1484);
@@ -52,7 +54,7 @@ export async function generateMetadata({
     return {
       title,
       description,
-      alternates: { canonical: canonicalUrl },
+      alternates: { canonical: canonicalUrl, languages: buildStaticLanguageAlternates("/rand-id/hm", activeLanguages) },
       openGraph: {
         type: "website",
         title,
