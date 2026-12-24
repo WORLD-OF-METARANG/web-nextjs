@@ -1,5 +1,5 @@
-import { getLangArray } from "@/components/utils/actions";
-import { buildStaticLanguageAlternates } from "@/lib/seo/alternates";
+import {
+  buildStaticLanguageAlternates } from "@/lib/seo/alternates";
 import dynamic from "next/dynamic";
 import { Suspense } from "react";
 
@@ -9,6 +9,7 @@ const SearchComponent = dynamic(() => import("@/components/Search/SearchComponen
 import {
   getTranslation,
   getMainFile,
+  getLangArray,
 } from "@/components/utils/actions";
 
 import EducationCategoryAllContent from "@/components/list/EducationCategoryAllContent";
