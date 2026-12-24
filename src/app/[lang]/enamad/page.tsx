@@ -1,3 +1,5 @@
+import { getLangArray } from "@/components/utils/actions";
+import { buildStaticLanguageAlternates } from "@/lib/seo/alternates";
 
 import type { Metadata } from "next";
 // import Image from "next/image";
@@ -18,6 +20,7 @@ export async function generateMetadata({
   const { lang } = await params;
 
   const isFa = lang === "fa";
+  const activeLanguages = await getLangArray();
 
   return {
     title: isFa
@@ -30,10 +33,7 @@ export async function generateMetadata({
 
     alternates: {
       canonical: `https://metarang.com/${lang}/enamad`,
-      languages: {
-        fa: "https://metarang.com/fa/enamad",
-        en: "https://metarang.com/en/enamad",
-      },
+      languages: buildStaticLanguageAlternates("/enamad", activeLanguages),
     },
 
     openGraph: {
