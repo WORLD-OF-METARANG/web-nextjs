@@ -1,3 +1,5 @@
+import { getLangArray } from "@/components/utils/actions";
+import { buildStaticLanguageAlternates } from "@/lib/seo/alternates";
 import { Suspense } from "react";
 import {
   getTranslation,
@@ -105,6 +107,7 @@ export default async function CitizensPage({ params }: CitizensPageProps) {
 // SEO**
 export async function generateMetadata({ params }: CitizensPageProps) {
   try {
+    const activeLanguages = await getLangArray();
     const resolvedParams = await params;
     const { lang } = resolvedParams;
     const langData = await getTranslation(lang);
@@ -120,7 +123,7 @@ export async function generateMetadata({ params }: CitizensPageProps) {
     return {
       title: await `${findByUniqueId(mainData, 165)} |  ${findByUniqueId(mainData, 148)}` ,
       description: await makeLessCharacter(),
-      alternates: { canonical: `https://metarang.com/${lang}/education` },
+      alternates: { canonical: `https://metarang.com/${lang}/education`, languages: buildStaticLanguageAlternates("/education", activeLanguages) },
       openGraph: {
         type: "website",
         title: findByUniqueId(mainData, 593),
