@@ -1,3 +1,5 @@
+import { getLangArray } from "@/components/utils/actions";
+import { buildStaticLanguageAlternates } from "@/lib/seo/alternates";
 import dynamic from "next/dynamic";
 import { Suspense } from "react";
 
@@ -96,6 +98,7 @@ export default async function EducationCategoryAll({ params }: EducationCategory
 // SEO**
 export async function generateMetadata({ params }: EducationCategoryAllProps) {
   try {
+    const activeLanguages = await getLangArray();
     const resolvedParams = await params;
     const { lang } = resolvedParams;
     const langData = await getTranslation(lang);
@@ -104,7 +107,7 @@ export async function generateMetadata({ params }: EducationCategoryAllProps) {
     return {
       title: findByUniqueId(mainData, 340),
       description: findByUniqueId(mainData, 340),
-      alternates: { canonical: `https://metarang.com/${lang}/education/category` },
+      alternates: { canonical: `https://metarang.com/${lang}/education/category`, languages: buildStaticLanguageAlternates("/education/category", activeLanguages) },
       openGraph: {
         type: "website",
         title: `${findByUniqueId(mainData, 340)} | ${findByUniqueId(mainData, 148)}`,
