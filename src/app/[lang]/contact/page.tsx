@@ -1,7 +1,9 @@
-import { buildStaticLanguageAlternates } from "@/lib/seo/alternates";
+import {
+  buildStaticLanguageAlternates } from "@/lib/seo/alternates";
 import {
   getTranslation,
   getMainFile,
+  getLangArray,
 } from "@/components/utils/actions";
 import BreadCrumb from "@/components/shared/BreadCrumb";
 // import { WhatsAppIcon, ContactDownArrow } from "@/components/svgs";
