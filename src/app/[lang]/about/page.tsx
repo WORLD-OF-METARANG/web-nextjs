@@ -1,3 +1,5 @@
+import { getLangArray } from "@/components/utils/actions";
+import { buildStaticLanguageAlternates } from "@/lib/seo/alternates";
 import { Suspense } from "react";
 import {
   getTranslation,
@@ -28,6 +30,7 @@ export async function generateMetadata({ params }: AboutPageProps) {
   const openGraphTitle = lang.toLowerCase() === "fa" ? "درباره ما" : "About Us";
 
   try {
+    const activeLanguages = await getLangArray();
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
     const translatedDescription = findByUniqueId(mainData, 1557);
@@ -38,7 +41,7 @@ export async function generateMetadata({ params }: AboutPageProps) {
     return {
       title,
       description,
-      alternates: { canonical: canonicalUrl },
+      alternates: { canonical: canonicalUrl, languages: buildStaticLanguageAlternates("/about", activeLanguages) },
       openGraph: {
         type: "website",
         url: canonicalUrl,
