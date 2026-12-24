@@ -1,3 +1,4 @@
+import { buildStaticLanguageAlternates } from "@/lib/seo/alternates";
 // app/[lang]/news/page.tsx
 
 import BreadCrumb from "@/components/shared/BreadCrumb";
@@ -120,14 +121,7 @@ export async function generateMetadata({ params }: NewsPageProps) {
   const { lang } = resolvedParams;
   try {
     const activeLanguages = await getLangArray();
-    if (!activeLanguages.some((language: { code: string }) => language.code === lang)) {
-      return {
-        title: "Not Found",
-        robots: { index: false, follow: false },
-      };
-    }
-
-    const url = `${baseUrl}/${lang}/news`;
+const url = `${baseUrl}/${lang}/news`;
 
     return {
       title: lang === "fa" ? "اخبار متاورس رنگ | متارنگ" : "Metarangs Metaverse News | Matarang",
@@ -135,7 +129,7 @@ export async function generateMetadata({ params }: NewsPageProps) {
         lang === "fa"
           ? "آخرین اخبار و بروزرسانی‌های متاورس رنگ را در این صفحه دنبال کنید."
           : "Follow the latest news and updates of Metarang — Iran's first national metaverse.",
-      alternates: { canonical: url },
+      alternates: { canonical: url, languages: buildStaticLanguageAlternates("/news", activeLanguages) },
       openGraph: {
         title:
           lang === "fa"
