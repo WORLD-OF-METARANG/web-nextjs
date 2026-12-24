@@ -1,5 +1,5 @@
-import { getLangArray } from "@/components/utils/actions";
-import { buildStaticLanguageAlternates } from "@/lib/seo/alternates";
+import {
+  buildStaticLanguageAlternates } from "@/lib/seo/alternates";
 import BreadCrumb from "@/components/shared/BreadCrumb";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
@@ -7,7 +7,7 @@ import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
 import {
   getTranslation,
   getMainFile,
-
+  getLangArray,
 } from "@/components/utils/actions";
 
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
