@@ -1,3 +1,5 @@
+import { getLangArray } from "@/components/utils/actions";
+import { buildStaticLanguageAlternates } from "@/lib/seo/alternates";
 import {
   getTranslation,
   getMainFile,
@@ -19,6 +21,7 @@ export async function generateMetadata(
   const { lang } = await params;
 
   try {
+    const activeLanguages = await getLangArray();
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
 
@@ -29,11 +32,7 @@ export async function generateMetadata(
       description,
       alternates: {
         canonical: `https://metarang.com/${lang}/citizens`,
-        languages: {
-          'fa-IR': 'https://metarang.com/fa/citizens',
-          'en-US': 'https://metarang.com/en/citizens',
-          'x-default': 'https://metarang.com/fa/citizens',
-        },
+        languages: buildStaticLanguageAlternates("/citizens", activeLanguages),
       },
       openGraph: {
         type: 'website',
