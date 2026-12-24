@@ -1,4 +1,3 @@
-type VideoRoute = { category: string; subcategory: string; videoId: string };
 type VideoData = {
   slug?: string;
   category?: { slug?: string };
@@ -18,7 +17,7 @@ function encode(value: string) {
  * A video is reachable under any category segments, so the canonical URL must come
  * from the video's own data. The requested path is used only when data is absent.
  */
-export function videoCanonicalUrl(lang: string, route: VideoRoute, video: VideoData) {
+export function videoCanonicalUrl(lang: string, route: Record<string, string>, video: VideoData) {
   const category = video?.category?.slug;
   const subcategory = video?.sub_category?.slug;
   const [first, second, third] =

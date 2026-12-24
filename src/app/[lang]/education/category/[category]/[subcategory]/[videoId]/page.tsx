@@ -44,7 +44,7 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
 
     // استفاده از cached function برای DataVideo
     const DataVideo = await getCachedSingleVideoData(resolvedParams.videoId);
-    const canonicalUrl = videoCanonicalUrl(lang, resolvedParams as { category: string; subcategory: string; videoId: string }, DataVideo);
+    const canonicalUrl = videoCanonicalUrl(lang, resolvedParams, DataVideo);
 
     // اگر ویدئو پیدا نشد، 404 نمایش بده
     if (!DataVideo) {
@@ -207,7 +207,7 @@ export async function generateMetadata({ params }:EducationVideoProps) {
   try {
     // استفاده از cached function برای DataVideo
     const DataVideo = await getCachedSingleVideoData(resolvedParams.videoId);
-    const canonicalUrl = videoCanonicalUrl(lang, resolvedParams as { category: string; subcategory: string; videoId: string }, DataVideo);
+    const canonicalUrl = videoCanonicalUrl(lang, resolvedParams, DataVideo);
 
     function stripHtmlTags(str: string): string {
       if (!str) return "";
