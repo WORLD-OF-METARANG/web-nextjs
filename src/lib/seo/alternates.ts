@@ -21,7 +21,8 @@ export function buildStaticLanguageAlternates(
   pathname: string,
   activeLanguages: readonly ActiveLanguage[],
 ): Record<string, string> {
-  const cleanPath = pathname === "/" ? "" : `/${pathname.replace(/^\/+|\/+$/g, "")}`;
+  const normalizedPath = pathname.replace(/^\/+|\/+$/g, "");
+  const cleanPath = normalizedPath ? `/${normalizedPath}` : "";
   const languages: Record<string, string> = {};
 
   for (const language of activeLanguages) {
