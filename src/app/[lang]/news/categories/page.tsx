@@ -24,6 +24,7 @@ export async function generateMetadata({
   params,
 }: NewsCategoriesPageProps) {
   const { lang } = await params;
+  const activeLanguages = await getLangArray();
   const fullPageUrl = `https://metarang.com/${lang}/news/categories`;
   const siteName = "MetaRang";
   const labels: Record<string, string> = {
@@ -74,7 +75,6 @@ export default async function NewsCategoriesPage({
   const { lang } = resolvedParams;
 
   try {
-    const activeLanguages = await getLangArray();
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
 
