@@ -1,3 +1,5 @@
+import { getLangArray } from "@/components/utils/actions";
+import { buildStaticLanguageAlternates } from "@/lib/seo/alternates";
 // src/app/[lang]/articles/categories/page.tsx
 import { Suspense } from "react";
 import BreadCrumb from "@/components/shared/BreadCrumb";
@@ -34,6 +36,7 @@ export async function generateMetadata({ params }: CategoriesPageProps) {
   const image = "https://metarang.com/_next/image?url=%2Flogo.png&w=128&q=75";
 
   try {
+    const activeLanguages = await getLangArray();
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
     const translatedCategoryTitle = findByUniqueId(mainData, 1516);
@@ -47,7 +50,7 @@ export async function generateMetadata({ params }: CategoriesPageProps) {
     return {
       title,
       description,
-      alternates: { canonical: fullPageUrl },
+      alternates: { canonical: fullPageUrl, languages: buildStaticLanguageAlternates("/articles/categories", activeLanguages) },
       openGraph: {
         title,
         description,
