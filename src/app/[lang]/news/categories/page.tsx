@@ -1,3 +1,5 @@
+import { getLangArray } from "@/components/utils/actions";
+import { buildStaticLanguageAlternates } from "@/lib/seo/alternates";
 // src/app/[lang]/news/categories/page.tsx
 
 import { Suspense } from "react";
@@ -46,7 +48,7 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: { canonical: fullPageUrl },
+    alternates: { canonical: fullPageUrl, languages: buildStaticLanguageAlternates("/news/categories", activeLanguages) },
     openGraph: {
       title,
       description,
@@ -69,6 +71,7 @@ export default async function NewsCategoriesPage({
   const { lang } = resolvedParams;
 
   try {
+    const activeLanguages = await getLangArray();
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
 
