@@ -472,7 +472,7 @@ test.describe("public static route browser crawl @seo", () => {
 
           expect(response, `${routeUrl} must return a document response`).not.toBeNull();
           const rawResponseHtml = await response!.text();
-          const rawHead = rawResponseHtml.match(/<head\\b[^>]*>([\\s\\S]*?)<\\/head>/i)?.[1] ?? "";
+          const rawHead = rawResponseHtml.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
           const browserUserAgent = await page.evaluate(() => navigator.userAgent);
           expect(browserUserAgent, "SEO crawl must execute with the Googlebot user agent").toContain("Googlebot");
           pageResult.status = response!.status();
