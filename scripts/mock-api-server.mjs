@@ -163,11 +163,11 @@ const articleFixture = {
   content: "<p>Article content used by isolated end-to-end tests.</p>",
   image: "/team.webp",
   date: "2026-10-01",
-  category: "general",
-  subCategory: "general",
+  category: "Sandbox Article Category",
+  subCategory: "Research Articles",
   author: { name: "Sandbox Author", citizenId: "hm-2000001" },
   categoryImage: "/team.webp",
-  categoryDec: "A deterministic article category for isolated route validation.",
+  categoryDec: "A distinct mock description for the articles category, focused on educational and analytical publications.",
   stats: { likes: 2, dislikes: 0, views: 10, comments: 0 },
 };
 
@@ -181,10 +181,41 @@ const newsFixture = {
   // NewsArticle JSON-LD only accepts an absolute public image URL.
   image: "/team.webp",
   date: "2026-10-01",
-  category: "general",
+  category: "Sandbox News Category",
+  subCategory: "Announcements",
+  categoryImage: "/team.webp",
+  categoryDec: "A separate mock description for the news category, focused on platform announcements, updates, and events.",
   author: { name: "Sandbox News Author", citizenId: "hm-2000001" },
   stats: { likes: 2, dislikes: 0, views: 10, comments: 0 },
 };
+
+// Additional records prove that the local PostgREST mock respects categorySlug
+// instead of returning the same first record for every category request.
+const articleFixtures = [
+  articleFixture,
+  {
+    ...articleFixture,
+    id: 2,
+    slug: "sample-algorithm-article",
+    categorySlug: "algorithms",
+    title: "Sandbox algorithms article",
+    category: "Sandbox Algorithms",
+    categoryDec: "A separate mock description for algorithm-focused articles.",
+  },
+];
+
+const newsFixtures = [
+  newsFixture,
+  {
+    ...newsFixture,
+    id: 2,
+    slug: "sample-platform-news",
+    categorySlug: "platform-updates",
+    title: "Sandbox platform update",
+    category: "Sandbox Platform News",
+    categoryDec: "A separate mock description for platform updates and release announcements.",
+  },
+];
 
 const versionFixtures = [
   {
@@ -441,9 +472,16 @@ const server = http.createServer(async (request, response) => {
 
   // Supabase/PostgREST receives deterministic published records in E2E mode.
   if (url.pathname === "/rest/v1/news" || url.pathname === "/rest/v1/articles") {
-    const records = url.pathname.endsWith("/news") ? [newsFixture] : [articleFixture];
+    const allRecords = url.pathname.endsWith("/news") ? newsFixtures : articleFixtures;
+    const categoryFilter = url.searchParams.get("categorySlug");
+    const requestedCategory = categoryFilter?.startsWith("eq.")
+      ? categoryFilter.slice(3)
+      : categoryFilter;
+    const records = requestedCategory
+      ? allRecords.filter((record) => record.categorySlug === requestedCategory)
+      : allRecords;
     const singleRecord = request.headers.accept?.includes("application/vnd.pgrst.object+json");
-    return json(response, 200, singleRecord ? records[0] : records, {
+    return json(response, 200, singleRecord ? records[0] ?? null : records, {
       "content-range": `0-${records.length - 1}/${records.length}`,
       "access-control-allow-origin": "*",
     });
