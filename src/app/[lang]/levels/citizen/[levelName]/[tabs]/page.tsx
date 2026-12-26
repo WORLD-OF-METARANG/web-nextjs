@@ -1,3 +1,4 @@
+import { isConfirmedMissing } from "../../../../../../lib/seo/confirmed-missing";
 import { type ComponentType } from "react";
 import { notFound } from "next/navigation";
 import ReactDOM from "react-dom";
@@ -38,7 +39,14 @@ async function loadPageData({ lang, levelName, tabs }: Params) {
     getTabData(lang, levelName, tabs, levelMeta.id),
   ]);
 
-  if (!singleLevel?.data || !levelTabs?.data) notFound();
+  if (!singleLevel?.data || !levelTabs?.data) {
+    // null also means the request failed; only a confirmed 404 may become one.
+    const failed =
+      (singleLevel === null && !(await isConfirmedMissing("levels", String(levelMeta.id)))) ||
+      (levelTabs === null && !(await isConfirmedMissing("levels", String(levelMeta.id), tabs)));
+    if (failed) throw new Error("Level data is temporarily unavailable.");
+    notFound();
+  }
 
   return { levelMeta, mainData, singleLevel, levelTabs };
 }

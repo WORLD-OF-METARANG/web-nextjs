@@ -1,9 +1,9 @@
 // app/[lang]/citizens/[id]/referral/page.tsx
-import { noindexIfMissing } from "../../../../../lib/seo/confirmed-missing";
+import { notFound, unstable_rethrow } from "next/navigation";
+import { isConfirmedMissing, noindexIfMissing } from "../../../../../lib/seo/confirmed-missing";
 import { Suspense } from "react";
 import SideBar from "@/components/shared/sidebar/SideBar";
 import BreadCrumb from "@/components/shared/BreadCrumb";
-import NotFoundPage from "@/components/error/NotFoundPage";
 import DynamicFooter from "@/components/shared/footer/DynamicFooter";
 import InviteBox from "@/components/templates/referral/invite-box";
 
@@ -62,20 +62,8 @@ export default async function CitizenReferral({
 
     /* ---------------------------- not found -------------------------- */
     if (!profileData?.data) {
-      const [mainData, langArray] = await Promise.all([
-        getMainFile(langData),
-        getLangArray(),
-      ]);
-
-      return (
-        <NotFoundPage
-          lang={lang}
-          params={resolvedParams}
-          langData={langData}
-          langArray={langArray}
-          mainData={mainData}
-        />
-      );
+      if (await isConfirmedMissing("citizen", id.toLowerCase())) notFound();
+      throw new Error("Citizen data is temporarily unavailable.");
     }
 
     /* ------------------------- page data ----------------------------- */
@@ -175,6 +163,7 @@ export default async function CitizenReferral({
       </>
     );
   } catch (error) {
+    unstable_rethrow(error);
     const serializedError = {
       message:
         error instanceof Error ? error.message : "Unknown error",

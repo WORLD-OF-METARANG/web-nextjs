@@ -28,6 +28,7 @@ import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
 
 import { isLanguageListUnverified } from "../../lib/seo/language-availability";
+import { requestLang } from "../../lib/seo/request-lang";
 
 // Language routes are resolved on demand so the production build does not
 // depend on the translation API or attempt to prerender every active language.
@@ -78,6 +79,8 @@ export default async function LangLayout({
     }
     notFound();
   }
+
+  requestLang().value = lang;
 
   try {
 
@@ -175,35 +178,17 @@ export default async function LangLayout({
               id="page-scroll"
               className="flex flex-col w-full h-screen overflow-y-auto light-scrollbar dark:dark-scrollbar"
             >
-              <Suspense
-                fallback={
-                  <div className="fixed top-0 left-0 bottom-0 w-full h-screen z-70! flex items-center justify-center bg-black/60 backdrop-blur-xs">
-                    <div className="container flex w-full h-screen items-center justify-center md:ms-[25vw] lg:ms-[17vw] xl:ms-[15vw] 3xl:ms-[16vw]">
-                      <div className="holder">
-                        <div className="box"></div>
-                      </div>
+              {/* No Suspense here on purpose: it would send a 200 status before
+                  the page can call notFound(). */}
+              {children}
 
-                      <div className="holder">
-                        <div className="box"></div>
-                      </div>
-
-                      <div className="holder">
-                        <div className="box"></div>
-                      </div>
-                    </div>
-                  </div>
-                }
-              >
-                {children}
-
-                <div className="w-full mb-2 px-5 bg-bg-primary ">
-                  <FooterClient
-                    footerSections={footerSections}
-                    brandLabel={footerBrand}
-                    params={resolvedParams}
-                  />
-                </div>
-              </Suspense>
+              <div className="w-full mb-2 px-5 bg-bg-primary ">
+                <FooterClient
+                  footerSections={footerSections}
+                  brandLabel={footerBrand}
+                  params={resolvedParams}
+                />
+              </div>
             </div>
 
             <a

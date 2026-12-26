@@ -1,4 +1,5 @@
 // src/app/[lang]/articles/categories/[category]/page.tsx
+import { notFound, unstable_rethrow } from "next/navigation";
 import { isDataUnavailable } from "../../../../../lib/seo/data-unavailable";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -113,21 +114,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
     const categoryArticles = articlesData || [];
 
-    if (categoryArticles.length === 0) {
-      return (
-        <div className="text-center py-20 text-matn-2-500">
-          <h2 className="text-2xl font-semibold mb-4 dark:text-white">
-            دسته‌ای با نام «{categorySlug}» پیدا نشد 😕
-          </h2>
-          <Link
-            href={`/${lang}/articles`}
-            className="text-blue-600 hover:underline"
-          >
-            بازگشت به لیست مقالات
-          </Link>
-        </div>
-      );
-    }
+    if (categoryArticles.length === 0) notFound();
 
     const { category: catName, subCategory, categoryImage, categoryDec } =
       categoryArticles[0];
@@ -211,6 +198,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       </section>
     );
   } catch (error) {
+    unstable_rethrow(error);
     const serializedError = {
       message:
         error instanceof Error ? error.message : "Unknown error",

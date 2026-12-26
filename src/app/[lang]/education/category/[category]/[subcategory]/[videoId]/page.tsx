@@ -1,5 +1,7 @@
 // import dynamic from "next/dynamic";
 // import { Suspense } from "react";
+import { notFound, unstable_rethrow } from "next/navigation";
+import { isConfirmedMissing } from "../../../../../../../lib/seo/confirmed-missing";
 import { cache } from "react"; // اضافه کردن cache از React
 import {
   getTranslation,
@@ -15,7 +17,6 @@ import VideoSection from "@/components/templates/PageTemplate/VideoSection";
 import ListVideos from "@/components/features/video/listVideos/ListVideos";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
-import NotFoundPage from "@/components/error/NotFoundPage"; // فرض کردم صفحه 404 اینجاست
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
 
@@ -48,12 +49,8 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
 
     // اگر ویدئو پیدا نشد، 404 نمایش بده
     if (!DataVideo) {
-      return <NotFoundPage
-        lang={lang}
-        params={resolvedParams}
-        langData={langData}
-        langArray={langArray}
-        mainData={mainData} />;
+      if (await isConfirmedMissing("tutorials", resolvedParams.videoId)) notFound();
+      throw new Error("Video data is temporarily unavailable.");
     }
 
     const newEducationsVideos = await getAllCategoryVideos();
@@ -181,6 +178,7 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
       </>
     );
   } catch (error) {
+    unstable_rethrow(error);
     const serializedError = {
       message:
         error instanceof Error ? error.message : "Unknown error",

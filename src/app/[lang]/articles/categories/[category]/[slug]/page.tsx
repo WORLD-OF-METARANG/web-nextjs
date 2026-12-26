@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
+import { notFound, unstable_rethrow } from "next/navigation";
 import { isDataUnavailable } from "../../../../../../lib/seo/data-unavailable";
-import NotFoundPage from "@/components/error/NotFoundPage";
 import { supabase } from "@/utils/lib/supabaseClient";
 
 import {
@@ -209,42 +209,12 @@ export default async function ArticlePage({ params } :ArticlePageProps) {
     }
 
     if (articleError || !article) {
-      const [langData, langArray, mainData] = await Promise.all([
-        getTranslation(lang),
-        getLangArray(),
-        getMainFile(await getTranslation(lang)),
-      ]);
-
-      return (
-        <NotFoundPage
-          lang={lang}
-          params={resolvedParams}
-          langData={langData}
-          langArray={langArray}
-          // footerTabs={[]}
-          mainData={mainData}
-        />
-      );
+      notFound();
     }
 
     // چک کردن category
     if (category !== article.categorySlug) {
-      const [langData, langArray, mainData] = await Promise.all([
-        getTranslation(lang),
-        getLangArray(),
-        getMainFile(await getTranslation(lang)),
-      ]);
-
-      return (
-        <NotFoundPage
-          lang={lang}
-          params={resolvedParams}
-          langData={langData}
-          langArray={langArray}
-          // footerTabs={[]}
-          mainData={mainData}
-        />
-      );
+      notFound();
     }
 
     const canonicalUrl = `https://metarang.com/${lang}/articles/categories/${article.categorySlug}/${article.slug}`;
@@ -361,6 +331,7 @@ export default async function ArticlePage({ params } :ArticlePageProps) {
     );
   }
   catch (error) {
+    unstable_rethrow(error);
     const serializedError = {
       message:
         error instanceof Error ? error.message : "Unknown error",

@@ -1,4 +1,5 @@
-import { noindexIfMissing } from "../../../../lib/seo/confirmed-missing";
+import { notFound, unstable_rethrow } from "next/navigation";
+import { isConfirmedMissing, noindexIfMissing } from "../../../../lib/seo/confirmed-missing";
 import dynamic from "next/dynamic";
 import { Suspense } from "react";
 
@@ -58,6 +59,10 @@ export default async function CitizenSinglePage({
       getLangArray(),
       getUserData(id),
     ]);
+
+    if (!profileData?.data && (await isConfirmedMissing("citizen", id.toLowerCase()))) {
+      notFound();
+    }
 
     /* -------------------------------------------------------------- */
     /*                           MAIN DATA                             */
@@ -159,6 +164,7 @@ export default async function CitizenSinglePage({
       </>
     );
   } catch (error) {
+    unstable_rethrow(error);
     const serializedError = {
       message:
         error instanceof Error

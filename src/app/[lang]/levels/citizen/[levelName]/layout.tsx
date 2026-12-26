@@ -1,3 +1,4 @@
+import { isConfirmedMissing } from "../../../../../lib/seo/confirmed-missing";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
 import { notFound } from "next/navigation";
 import SideBar from "@/components/shared/sidebar/SideBar";
@@ -56,7 +57,13 @@ export default async function LevelLayout({
     getAllLevels(),
   ]);
 
-  if (!singleLevel?.data) notFound();
+  if (!singleLevel?.data) {
+    // null also means the request failed; only a confirmed 404 may become one.
+    if (singleLevel === null && !(await isConfirmedMissing("levels", String(levelMeta.id)))) {
+      throw new Error("Level data is temporarily unavailable.");
+    }
+    notFound();
+  }
 
   // ImageBox needs every tab's media data, so preserve the existing behavior.
   // Start tab requests after the essential level data has resolved.

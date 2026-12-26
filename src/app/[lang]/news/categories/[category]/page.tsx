@@ -13,7 +13,7 @@ import NewsSubCategoryContent from "@/components/features/NewsSubCategoryContent
 import fallbackNewsData from "@/components/utils/news.json";
 import { Suspense } from "react";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
-import { notFound } from "next/navigation";
+import { notFound, unstable_rethrow } from "next/navigation";
 import { getNewsArticlePath, getNewsCategoryPath } from "@/components/utils/newsUrl";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
 
@@ -215,21 +215,7 @@ export default async function NewsCategoryPage({ params }: NewsCategoryPageProps
       console.log(`ℹ️ [Category:${categorySlug}] News data is currently being served from fallback JSON file`);
     }
 
-    if (!newsData || newsData.length === 0) {
-      return (
-        <div className="text-center py-20 matn-2-500">
-          <h2 className="text-2xl font-semibold dark:text-white">
-            خبری در این دسته پیدا نشد 😕
-          </h2>
-          <Link
-            href={`/${lang}/news`}
-            className="text-blue-600 hover:underline"
-          >
-            بازگشت به اخبار
-          </Link>
-        </div>
-      );
-    }
+    if (!newsData || newsData.length === 0) notFound();
 
     const {
       category,
@@ -355,6 +341,7 @@ export default async function NewsCategoryPage({ params }: NewsCategoryPageProps
       </section>
     );
   } catch (error) {
+    unstable_rethrow(error);
     console.error("❌ NewsCategoryPage Error:", error);
     return <CustomErrorPage />;
   }

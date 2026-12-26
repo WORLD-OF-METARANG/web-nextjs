@@ -1,7 +1,7 @@
-import { noindexIfMissing } from "../../../../../../lib/seo/confirmed-missing";
+import { notFound, unstable_rethrow } from "next/navigation";
+import { isConfirmedMissing, noindexIfMissing } from "../../../../../../lib/seo/confirmed-missing";
 import dynamic from "next/dynamic";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
-import NotFoundPage from "@/components/error/NotFoundPage";
 import {
   getTranslation,
   getMainFile,
@@ -56,29 +56,14 @@ export default async function EducationSubcategory({ params }:EducationSubcatego
       subCategoryData = await getSubcategoryData(resolvedParams.category, resolvedParams.subcategory);
     } catch (error: any) {
       if (error.message?.startsWith("404")) {
-        return (
-          <NotFoundPage
-            lang={lang}
-            params={resolvedParams}
-            langData={langData}
-            langArray={langArray}
-            mainData={mainData}
-          />
-        );
+        notFound();
       }
       throw error;
     }
 
     if (!subCategoryData) {
-      return (
-        <NotFoundPage
-          lang={lang}
-          params={resolvedParams}
-          langData={langData}
-          langArray={langArray}
-          mainData={mainData}
-        />
-      );
+      if (await isConfirmedMissing("tutorials", "categories", resolvedParams.category, resolvedParams.subcategory)) notFound();
+      throw new Error("Subcategory data is temporarily unavailable.");
     }
 
     const subcategoryCanonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}`;
@@ -164,6 +149,7 @@ export default async function EducationSubcategory({ params }:EducationSubcatego
       </>
     );
   } catch (error) {
+    unstable_rethrow(error);
   const serializedError = {
     message:
       error instanceof Error ? error.message : "Unknown error",

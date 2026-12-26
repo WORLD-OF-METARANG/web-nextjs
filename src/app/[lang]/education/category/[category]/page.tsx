@@ -1,7 +1,7 @@
-import { noindexIfMissing } from "../../../../../lib/seo/confirmed-missing";
+import { notFound, unstable_rethrow } from "next/navigation";
+import { isConfirmedMissing, noindexIfMissing } from "../../../../../lib/seo/confirmed-missing";
 import dynamic from "next/dynamic";
 // import { Suspense } from "react";
-import NotFoundPage from "@/components/error/NotFoundPage";
 
 const BreadCrumb = dynamic(() => import("@/components/shared/BreadCrumb"),);
 
@@ -48,29 +48,14 @@ export default async function EducationCategory({ params }: EducationCategoryPro
       CategoryData = await getEducationSingleCategory(resolvedParams.category);
     } catch (error: any) {
       if (error.message?.startsWith("404")) {
-        return (
-          <NotFoundPage
-            lang={lang}
-            params={resolvedParams}
-            langData={langData}
-            langArray={langArray}
-            mainData={mainData}
-          />
-        );
+        notFound();
       }
       throw error;
     }
 
     if (!CategoryData) {
-      return (
-        <NotFoundPage
-          lang={lang}
-          params={resolvedParams}
-          langData={langData}
-          langArray={langArray}
-          mainData={mainData}
-        />
-      );
+      if (await isConfirmedMissing("tutorials", "categories", resolvedParams.category)) notFound();
+      throw new Error("Category data is temporarily unavailable.");
     }
 
     const categoryPageUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}`;
@@ -115,6 +100,7 @@ export default async function EducationCategory({ params }: EducationCategoryPro
       </>
     );
   } catch (error) {
+    unstable_rethrow(error);
     const serializedError = {
       message:
         error instanceof Error ? error.message : "Unknown error",

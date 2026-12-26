@@ -1,7 +1,7 @@
-import { noindexIfMissing } from "../../../../../lib/seo/confirmed-missing";
+import { notFound, unstable_rethrow } from "next/navigation";
+import { isConfirmedMissing, noindexIfMissing } from "../../../../../lib/seo/confirmed-missing";
 import SideBar from "@/components/shared/sidebar/SideBar";
 import BreadCrumb from "@/components/shared/BreadCrumb";
-import NotFoundPage from "@/components/error/NotFoundPage";
 import DynamicFooter from "@/components/shared/footer/DynamicFooter";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
@@ -56,20 +56,8 @@ export default async function CitizenWalletHistory({
 
     /* ---------------------------- not found -------------------------- */
     if (!profileData?.data) {
-      const [mainData, langArray] = await Promise.all([
-        getMainFile(langData),
-        getLangArray(),
-      ]);
-
-      return (
-        <NotFoundPage
-          lang={lang}
-          params={resolvedParams}
-          langData={langData}
-          langArray={langArray}
-          mainData={mainData}
-        />
-      );
+      if (await isConfirmedMissing("citizen", id.toLowerCase())) notFound();
+      throw new Error("Citizen data is temporarily unavailable.");
     }
 
     /* ------------------------- page data ----------------------------- */
@@ -157,6 +145,7 @@ export default async function CitizenWalletHistory({
       </>
     );
   } catch (error) {
+    unstable_rethrow(error);
     const serializedError = {
       message: error instanceof Error ? error.message : "Unknown error",
       stack: error instanceof Error ? error.stack : null,
