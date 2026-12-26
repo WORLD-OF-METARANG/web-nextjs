@@ -204,19 +204,43 @@ export async function generateMetadata({
     const titlePrefix = findByUniqueId(mainData, 58);
     const siteTitle = findByUniqueId(mainData, 148);
 
+    const canonicalUrl = `https://metarang.com/${lang}/citizens/${id}/summary`;
+    const description =
+      lang === "fa"
+        ? "خلاصه ویژگی‌های کاربری املاک شهروندان بر اساس نوع"
+        : "Citizen property feature (karbari) summary by type";
+    const profileImage = profileData.data?.profilePhotos?.[0]?.url;
+    const ogImage =
+      typeof profileImage === "string" && /^https?:\\/\\//i.test(profileImage)
+        ? profileImage
+        : "https://s3.metarang.com/metarang/logo/metarang-logo-512.png";
+    const title = `${titlePrefix} ${fullName} | ${siteTitle}`;
+
     return {
-      title: `${titlePrefix} ${fullName} | ${siteTitle}`,
-      description:
-        lang === "fa"
-          ? "خلاصه ویژگی‌های کاربری املاک شهروندان بر اساس نوع"
-          : "Citizen property feature (karbari) summary by type",
+      title,
+      description,
       alternates: {
-        canonical: `https://metarang.com/${lang}/citizens/${id}/summary`,
+        canonical: canonicalUrl,
         languages: {
           "fa-IR": `https://metarang.com/fa/citizens/${id}/summary`,
           "en-US": `https://metarang.com/en/citizens/${id}/summary`,
           "x-default": `https://metarang.com/fa/citizens/${id}/summary`,
         },
+      },
+      openGraph: {
+        type: "website",
+        title,
+        description,
+        locale: lang === "fa" ? "fa_IR" : "en_US",
+        url: canonicalUrl,
+        siteName: "Metarang",
+        images: [
+          {
+            url: ogImage,
+            width: 800,
+            height: 600,
+          },
+        ],
       },
     };
   } catch (error) {
