@@ -211,7 +211,7 @@ export async function generateMetadata({
         : "Citizen property feature (karbari) summary by type";
     const profileImage = profileData.data?.profilePhotos?.[0]?.url;
     const ogImage =
-      typeof profileImage === "string" && /^https?:\\/\\//i.test(profileImage)
+      typeof profileImage === "string" && (profileImage.startsWith("https://") || profileImage.startsWith("http://"))
         ? profileImage
         : "https://s3.metarang.com/metarang/logo/metarang-logo-512.png";
     const title = `${titlePrefix} ${fullName} | ${siteTitle}`;
