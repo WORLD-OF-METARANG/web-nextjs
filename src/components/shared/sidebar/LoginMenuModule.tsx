@@ -39,13 +39,14 @@ export default function LoginMenuModule({ isClosed, tabsMenu, params, sidebarLab
         params += `&realExpireTime=${realExpireTime}`;
         setCookie("auth", params);
 
-        // ✅ پاک کردن localStorage بعد از بازگشت از بک URL
+        // پاک کردن localStorage بعد از بازگشت از بک URL
         localStorage.removeItem("referral");
         localStorage.removeItem("isDirectReferral");
-      }
 
-      const urlToUse = `${window.location.origin}${pathname.toString()}`;
-      router.push(urlToUse);
+        // فقط پس از بازگشت از SSO، query string را پاک می‌کنیم.
+        // از navigation غیرضروری در بارگذاری عادی صفحه جلوگیری می‌شود.
+        router.replace(pathname);
+      }
     }
   }, [isMounted]);
 
