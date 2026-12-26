@@ -11,9 +11,9 @@ export default function EducationCategories({
   return (
     <>
       <div className="w-[95%] mx-auto h-fit mt-36 flex flex-col justify-center items-center ">
-        <h1 className="w-full font-azarMehr font-medium text-[16px] md:text-[20px] lg:text-[28px] xl:text-[32px] dark:text-white">
+        <h2 className="w-full font-azarMehr font-medium text-[16px] md:text-[20px] lg:text-[28px] xl:text-[32px] dark:text-white">
           {findByUniqueId(mainData, 270)}
-        </h1>
+        </h2>
 
         <div className="mt-10 grid 2xl:grid-cols-5 xl:grid-cols-5 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-2 xs:grid-cols-2 sm:place-items-center xs:place-items-center xs:gap-x-3 w-full gap-3">
           {categoriesData &&

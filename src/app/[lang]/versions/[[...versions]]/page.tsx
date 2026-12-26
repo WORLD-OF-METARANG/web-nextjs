@@ -295,6 +295,9 @@ export default async function VersionPage({ params }: VersionPageProps) {
             <div className="px-12">
               <BreadCrumb params={normalizedParams} />
             </div>
+            <h1 className="px-5 mt-4 mb-5 text-xl font-bold text-black dark:text-white">
+              {versionSlug && matchedVersion?.title ? matchedVersion.title : findByUniqueId(mainData, 1458)}
+            </h1>
 
             <div className="mainContainer w-full lg:h-auto  flex flex-col gap-[10px] lg:flex-row lg:items-start lg:justify-between px-2 lg:px-0">
               <div className="centerItem w-full   lg:px-7">
