@@ -1,4 +1,5 @@
 // src/app/[lang]/articles/categories/[category]/page.tsx
+import { isDataUnavailable } from "../../../../../lib/seo/data-unavailable";
 import { Suspense } from "react";
 import Link from "next/link";
 import BreadCrumb from "@/components/shared/BreadCrumb";
@@ -29,11 +30,13 @@ export async function generateMetadata({ params  }: CategoryPageProps) {
     const categorySlug = decodeURIComponent(resolvedParams.category);
     const siteUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://metarang.com";
 
-    const { data: articlesData } = await supabase
+    const { data: articlesData, error } = await supabase
       .from("articles")
       .select("*")
       .eq("categorySlug", categorySlug)
       .order("date", { ascending: false });
+
+    if (isDataUnavailable(error)) return {};
 
     const categoryArticles = articlesData || [];
 
@@ -98,11 +101,15 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     // CategoryHeader (تصویرش LCP هست) بهش نیاز داره. فقط برای ساخت
     // schema/notFound/header استفاده می‌شه؛ دیگه به CategorySorted پاس
     // داده نمی‌شه (اون خودش فچ مستقل خودش رو داره، پایین‌تر).
-    const { data: articlesData } = await supabase
+    const { data: articlesData, error } = await supabase
       .from("articles")
       .select("*")
       .eq("categorySlug", categorySlug)
       .order("date", { ascending: false });
+
+    if (isDataUnavailable(error)) {
+      throw new Error("Article data is temporarily unavailable.");
+    }
 
     const categoryArticles = articlesData || [];
 

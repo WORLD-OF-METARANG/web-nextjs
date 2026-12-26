@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import { isDataUnavailable } from "../../../../../../lib/seo/data-unavailable";
 import NotFoundPage from "@/components/error/NotFoundPage";
 import { supabase } from "@/utils/lib/supabaseClient";
 
@@ -120,7 +121,7 @@ async function fetchNewsBySlugWithFallback(slug: string) {
         return { data: normalizeNewsItem(fallbackItem), fromFallback: true };
       }
 
-      return { data: null, fromFallback: true };
+      return { data: null, fromFallback: true, unavailable: isDataUnavailable(error) };
     }
 
     // نرمالایز کردن دیتای دریافتی از Supabase
@@ -136,7 +137,7 @@ async function fetchNewsBySlugWithFallback(slug: string) {
       return { data: normalizeNewsItem(fallbackItem), fromFallback: true };
     }
 
-    return { data: null, fromFallback: true };
+    return { data: null, fromFallback: true, unavailable: true };
   }
 }
 
@@ -227,7 +228,10 @@ export async function generateMetadata({ params }: NewsPageProps) {
     const { slug, category } = resolvedParams;
 
     // دریافت خبر با fallback
-    const { data: news } = await fetchNewsBySlugWithFallback(slug);
+    const { data: news, unavailable } = await fetchNewsBySlugWithFallback(slug);
+
+    // An outage is not proof that the article is gone: no noindex.
+    if (unavailable) return {};
 
     if (!news) {
       return {
@@ -274,7 +278,6 @@ export async function generateMetadata({ params }: NewsPageProps) {
     return {
       title: "خطا",
       description: "مشکلی در بارگذاری صفحه رخ داده است",
-      robots: { index: false, follow: false },
     };
   }
 }
@@ -315,7 +318,9 @@ export default async function NewsPage({ params }: NewsPageProps) {
     const { slug, category } = resolvedParams;
 
     // دریافت خبر اصلی با fallback
-    const { data: news, fromFallback: newsFromFallback } = await fetchNewsBySlugWithFallback(slug);
+    const { data: news, fromFallback: newsFromFallback, unavailable } = await fetchNewsBySlugWithFallback(slug);
+
+    if (unavailable) throw new Error("News data is temporarily unavailable.");
 
     if (!news) {
       const [langData, langArray, mainData] = await Promise.all([

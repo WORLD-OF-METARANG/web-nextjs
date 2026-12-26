@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import { isDataUnavailable } from "../../../../../../lib/seo/data-unavailable";
 import NotFoundPage from "@/components/error/NotFoundPage";
 import { supabase } from "@/utils/lib/supabaseClient";
 
@@ -106,11 +107,13 @@ export async function generateMetadata({ params  }: ArticlePageProps) {
 
     const { slug, category, lang } = resolvedParams;
 
-    const { data: article } = await supabase
+    const { data: article, error } = await supabase
       .from("articles")
       .select("*")
       .eq("slug", slug)
       .single();
+
+    if (isDataUnavailable(error)) return {};
 
     if (!article) {
       return {
@@ -200,6 +203,10 @@ export default async function ArticlePage({ params } :ArticlePageProps) {
       .select("*")
       .eq("slug", slug)
       .single();
+
+    if (isDataUnavailable(articleError)) {
+      throw new Error("Article data is temporarily unavailable.");
+    }
 
     if (articleError || !article) {
       const [langData, langArray, mainData] = await Promise.all([

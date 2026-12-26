@@ -88,7 +88,7 @@ async function fetchNewsByCategoryWithFallback(categorySlug: string) {
         .map((item: any) => normalizeNewsItem(item))
         .filter((item: NormalizedNews) => item.categorySlug === categorySlug);
       
-      return { data: fallbackData, fromFallback: true };
+      return { data: fallbackData, fromFallback: true, unavailable: Boolean(error) };
     }
 
     // نرمالایز کردن دیتای دریافتی از Supabase
@@ -102,7 +102,7 @@ async function fetchNewsByCategoryWithFallback(categorySlug: string) {
       .map((item: any) => normalizeNewsItem(item))
       .filter((item: NormalizedNews) => item.categorySlug === categorySlug);
     
-    return { data: fallbackData, fromFallback: true };
+    return { data: fallbackData, fromFallback: true, unavailable: true };
   }
 }
 
@@ -135,6 +135,9 @@ export async function generateMetadata({ params }: NewsCategoryPageProps) {
 
     const mainData = await getMainFile(langData);
     const { data } = newsResult;
+
+    // An outage is not proof that the category is empty: no noindex.
+    if (newsResult.unavailable && data.length === 0) return {};
 
     if (!data || data.length === 0) {
       return {
@@ -184,7 +187,6 @@ export async function generateMetadata({ params }: NewsCategoryPageProps) {
       alternates: {
         canonical: `${siteUrl}${categoryPath}`,
       },
-      robots: { index: false, follow: false },
     };
   }
 }
@@ -202,7 +204,11 @@ export default async function NewsCategoryPage({ params }: NewsCategoryPageProps
     const mainData = await getMainFile(langData);
 
     // ─── دریافت اخبار با قابلیت fallback ───
-    const { data: newsData, fromFallback } = await fetchNewsByCategoryWithFallback(categorySlug);
+    const { data: newsData, fromFallback, unavailable } = await fetchNewsByCategoryWithFallback(categorySlug);
+
+    if (unavailable && newsData.length === 0) {
+      throw new Error("News data is temporarily unavailable.");
+    }
 
     // هشدار در صورت استفاده از fallback (اختیاری)
     if (fromFallback && newsData && newsData.length > 0) {
