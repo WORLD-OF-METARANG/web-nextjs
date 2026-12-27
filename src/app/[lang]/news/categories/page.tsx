@@ -28,9 +28,9 @@ export async function generateMetadata({
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
 
-    const title = `${findByUniqueId(mainData, 1516)} | ${findByUniqueId(mainData, 148)}`.slice(0, 70);
+    const title = findByUniqueId(mainData, 1957).slice(0, 70);
 
-    const description = (findByUniqueId(mainData, 1592) ||
+    const description = (findByUniqueId(mainData, 1958) ||
       (lang === "fa"
         ? "دسته‌بندی اخبار متاورس رنگ درباره فناوری، متاورس، بلاک‌چین و هوش مصنوعی."
         : "Browse MetaRang news categories covering technology, the metaverse, blockchain, and artificial intelligence.")).slice(0, 155);
@@ -89,10 +89,10 @@ export default async function NewsCategoriesPage({
     const pageUrl = `${baseUrl}/${lang}/news/categories`;
 
     const pageTitle =
-      `${findByUniqueId(mainData, 1516)} | ${findByUniqueId(mainData, 148)}`;
+      findByUniqueId(mainData, 1957);
 
     const pageDescription =
-      findByUniqueId(mainData, 1592) ||
+      findByUniqueId(mainData, 1958) ||
       "دسته‌بندی اخبار متاورس رنگ، فناوری، متاورس، بلاک‌چین و هوش مصنوعی.";
 
 
