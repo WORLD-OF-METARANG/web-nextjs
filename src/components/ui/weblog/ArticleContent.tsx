@@ -68,7 +68,6 @@ export default function ArticleContent({
           dark:prose-h4:text-white
 
           dark:prose-a:text-primary
-          dark:[&_.text-blueLink]:text-accent-2
 
           prose-img:max-w-full
           prose-img:h-auto

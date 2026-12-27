@@ -57,7 +57,7 @@ module.exports = {
 
       colors: {
         // Legacy
-        blueLink: "#0066ff",
+        blueLink: "rgb(var(--color-blue-link) / <alpha-value>)",
 
         // -------------------------
         // Design System
