@@ -23,8 +23,8 @@ export async function generateMetadata({ params }: CategoriesPageProps) {
     const fullPageUrl = `${baseUrl}${langPrefix}/articles/categories`;
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
-    const title = `${findByUniqueId(mainData, 1516)} | ${findByUniqueId(mainData, 148)}`.slice(0, 70);
-    const description = (findByUniqueId(mainData, 1592) ||
+    const title = `${findByUniqueId(mainData, 1955)} | ${findByUniqueId(mainData, 148)}`.slice(0, 70);
+    const description = (findByUniqueId(mainData, 1956) ||
       (lang === "fa"
         ? "دسته‌بندی مقالات متاورس رنگ درباره فناوری متاورس، هوش مصنوعی، بلاک‌چین و دنیای دیجیتال."
         : "Browse MetaRang articles about the metaverse, artificial intelligence, blockchain, and digital technology.")).slice(0, 155);
@@ -71,7 +71,7 @@ export default async function CategoriesPage({ params }: CategoriesPageProps) {
     // می‌کرد. الان رفته داخل ArticleCategoriesContent زیر <Suspense>.
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
-    const pageDescription = findByUniqueId(mainData, 1592) ||
+    const pageDescription = findByUniqueId(mainData, 1956) ||
       (lang === "fa"
         ? "دسته‌بندی مقالات متاورس رنگ درباره فناوری متاورس، هوش مصنوعی، بلاک‌چین و دنیای دیجیتال."
         : "Browse MetaRang articles about the metaverse, artificial intelligence, blockchain, and digital technology.");
@@ -85,7 +85,7 @@ export default async function CategoriesPage({ params }: CategoriesPageProps) {
           { "@type": "ListItem", position: 3, name: getBreadcrumbLabel(lang, "articleCategories"), item: `https://metarang.com/${lang}/articles/categories` },
         ] }} />
         <JsonLdScript schemaId="collection-page" values={{
-          name: findByUniqueId(mainData, 1516),
+          name: findByUniqueId(mainData, 1955),
           canonicalUrl: `https://metarang.com/${lang}/articles/categories`,
           description: pageDescription,
           lang: getSchemaLanguage(lang),
@@ -95,7 +95,7 @@ export default async function CategoriesPage({ params }: CategoriesPageProps) {
         </div>
 
         <div className="text-center mt-5">
-          <h1 className="font-rokh font-bold text-[30px] dark:text-white">{findByUniqueId(mainData, 1516)} </h1>
+          <h1 className="font-rokh font-bold text-[30px] dark:text-white">{findByUniqueId(mainData, 1955)} </h1>
           <p className="text-matn-2 dark:text-matn-2 text-lg mt-2">
             {pageDescription}
           </p>
