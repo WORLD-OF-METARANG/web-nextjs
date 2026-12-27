@@ -477,9 +477,14 @@ const server = http.createServer(async (request, response) => {
     const requestedCategory = categoryFilter?.startsWith("eq.")
       ? categoryFilter.slice(3)
       : categoryFilter;
-    const records = requestedCategory
+    const filteredRecords = requestedCategory
       ? allRecords.filter((record) => record.categorySlug === requestedCategory)
       : allRecords;
+    const requestedLimit = Number.parseInt(url.searchParams.get("limit") ?? "", 10);
+    const records =
+      Number.isFinite(requestedLimit) && requestedLimit >= 0
+        ? filteredRecords.slice(0, requestedLimit)
+        : filteredRecords;
     const singleRecord = request.headers.accept?.includes("application/vnd.pgrst.object+json");
     return json(response, 200, singleRecord ? records[0] ?? null : records, {
       "content-range": `0-${records.length - 1}/${records.length}`,
