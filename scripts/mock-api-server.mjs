@@ -592,7 +592,22 @@ const server = http.createServer(async (request, response) => {
   }
 
   if (/^\/api\/citizen\/[^/]+$/.test(url.pathname)) {
-    return json(response, 200, { data: citizenFixture });
+    // Keep profile and referral metadata fixtures distinct in E2E only.
+    // The query discriminator is emitted only when PLAYWRIGHT_E2E=true.
+    const isReferralContext =
+      url.searchParams.get("__mock_context") === "referral";
+    const fixture = isReferralContext
+      ? {
+          ...citizenFixture,
+          customs: {
+            ...citizenFixture.customs,
+            about:
+              "داده آزمایشی صفحه دعوت شهروند برای بررسی مستقل فراداده و مسیرهای معرفی.",
+          },
+        }
+      : citizenFixture;
+
+    return json(response, 200, { data: fixture });
   }
 
   if (url.pathname === "/api/tutorials") {

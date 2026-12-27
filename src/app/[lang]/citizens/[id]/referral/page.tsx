@@ -51,7 +51,7 @@ export default async function CitizenReferral({
     /* --------------------------- base data --------------------------- */
     const [langData, profileData] = await Promise.all([
       getTranslation(lang),
-      getUserData(id),
+      getUserData(id, 0, "referral"),
     ]);
 
     /* ------------------------ build sidebar -------------------------- */
@@ -201,7 +201,7 @@ export async function generateMetadata({
   ]);
   const mainData = await getMainFile(langData);
   try {
-    const profileData = await getUserData(id);
+    const profileData = await getUserData(id, 0, "referral");
 
     if (!profileData?.data) {
       return {
