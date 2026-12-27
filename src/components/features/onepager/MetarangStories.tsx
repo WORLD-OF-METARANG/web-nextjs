@@ -490,6 +490,9 @@ export default function AvalancheStories({ params, mainData }: AvalancheStoriesP
                 {/* SLIDER */}
                 <div
                     ref={scrollRef}
+                    role="region"
+                    tabIndex={0}
+                    aria-label={findByUniqueId(mainData, 1708)}
                     className={`hide-scrollbar mt-10 flex gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-4`}
 
                 >
