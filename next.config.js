@@ -72,15 +72,6 @@ const nextConfig = {
         destination: "/ru/versions",
         permanent: true,
       },
-      // Pages of the retired static site that have a same-content successor.
-      // Exact matches only: nested paths under these names never existed as
-      // content and must stay 404.
-      ...[
-        ["/about.html", "/fa/about"],
-        ["/contact.html", "/fa/contact"],
-        ["/home-news.html", "/fa/news"],
-        ["/home-blogs.html", "/fa/articles"],
-      ].map(([source, destination]) => ({ source, destination, permanent: true })),
       // Singular /version was renamed to /versions.
       {
         source: "/:lang(fa|en|ar|ru|zh|ja|tr)/version",
