@@ -174,7 +174,7 @@ export default function ArticleCard({
       {/* نویسنده و آمار */}
       <div className="relative w-[95%] pb-2 flex flex-row justify-between items-center z-1 pointer-events-none">
         <Link
-          href={`/${params.lang}/citizens/${item.author.citizenId}`}
+          href={`/${params.lang}/citizens/${String(item.author.citizenId).toLowerCase()}`}
           aria-label="Author profile"
           className="pointer-events-auto"
         >

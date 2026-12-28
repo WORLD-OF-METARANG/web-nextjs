@@ -113,7 +113,7 @@ export default function NewsMeta({
             </span>
             {parsedAuthor.citizenId && (
               <Link 
-                href={`/${lang}/citizens/${parsedAuthor.citizenId}`} 
+                href={`/${lang}/citizens/${String(parsedAuthor.citizenId).toLowerCase()}`} 
                 className="text-xs md:text-base text-primary dark:text-blue-500 uppercase"
               >
                 {parsedAuthor.citizenId}

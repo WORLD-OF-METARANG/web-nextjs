@@ -76,7 +76,7 @@ const SingleEducationItem = ({ item, mainData, params, theme }: any) => {
           {" : "}
           <span className="mb-[-2px] text-primary uppercase">
             <Link onClickCapture={() => setLinkLoading(true)}
-              href={`https://metarang.com/${params.lang}/citizens/${item.creator.code}`}
+              href={`https://metarang.com/${params.lang}/citizens/${item.creator.code?.toLowerCase()}`}
             >
               {checkData(item.creator.code)}
             </Link>

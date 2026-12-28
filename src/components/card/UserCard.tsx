@@ -123,7 +123,7 @@ function UserCard({
     event.preventDefault();
     if (linkLoading) return;
     setLinkLoading(true);
-    router.push("/" + params.lang + "/citizens/" + item.code);
+    router.push("/" + params.lang + "/citizens/" + item.code?.toLowerCase());
   };
 
   return (
@@ -177,7 +177,7 @@ function UserCard({
               "min-h-[30px] uppercase text-blueLink accumulating font-azarMehr text-[16px] cursor-pointer " +
               (linkLoading ? "cursor-not-allowed!" : "")
             }
-            href={"/" + params.lang + "/citizens/" + item.code}
+            href={"/" + params.lang + "/citizens/" + item.code?.toLowerCase()}
             title={"Go to citizen " + item.code}
             aria-label={"Go to citizen " + item.code}
           >
