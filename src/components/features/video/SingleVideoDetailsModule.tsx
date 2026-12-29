@@ -134,7 +134,7 @@ useEffect(() => {
 
       {!isComplete ? (
         <SafeHtml
-          as="p"
+          as="div"
           className="prose max-w-none prose-p:leading-9 space-y-5 text-sm prose-h1:text-sm prose-h2:text-sm prose-h3:text-sm prose-h4:text-sm lg:text-xl md:prose-h1:text-2xl md:prose-h2:text-2xl md:prose-h3:text-2xl md:prose-h-4:text-2xl dark:text-[#868B90] md:prose-p:text-[#484950] dark:prose-p:text-[#868B90] dark:prose-h1:text-white  dark:prose-h2:text-white  dark:prose-h3:text-white prose-a:text-primary dark:prose-a:text-primary dark:prose-strong:text-white mt-5 [&_ul]:list-disc [&_ul]:pl-5
          [&_ol]:list-decimal [&_ol]:pl-5
          [&_li>p]:inline [&_li>p]:m-0"
@@ -142,7 +142,7 @@ useEffect(() => {
         />
       ) : (
         <SafeHtml
-          as="p"
+          as="div"
           className="prose max-w-none prose-p:leading-9 space-y-5 text-sm prose-h1:text-sm prose-h2:text-sm prose-h3:text-sm prose-h4:text-sm lg:text-xl md:prose-h1:text-2xl md:prose-h2:text-2xl md:prose-h3:text-2xl md:prose-h-4:text-2xl dark:text-[#868B90] [&_span]:text-[#868B90] md:prose-p:text-[#484950] dark:prose-p:text-[#868B90] dark:prose-h1:text-white  dark:prose-h2:text-white  dark:prose-h3:text-white prose-a:text-primary dark:prose-a:text-primary dark:prose-strong:text-white  transition-all duration-300 ease-in-out mt-5 [&_ul]:list-disc [&_ul]:pl-5
          [&_ol]:list-decimal [&_ol]:pl-5
          [&_li>p]:inline [&_li>p]:m-0"
@@ -150,7 +150,7 @@ useEffect(() => {
         />
       )}
 
-      {!isComplete && DataVideo?.description.length > 500 && (
+      {!isComplete && DataVideo?.description?.length > 500 && (
         <>
           <span className="font-azarMehr font-medium xl:text-[12px] text-singleVideo-gray dark:text-white">
             ...
