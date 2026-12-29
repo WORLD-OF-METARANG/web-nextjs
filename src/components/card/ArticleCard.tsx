@@ -116,15 +116,15 @@ export default function ArticleCard({
           <>
             <span className="font-azarMehr text-matn-2">/</span>
 
-            <Link
-              href={`/${params.lang}/articles/categories/${item.categorySlug}/${item.subCategory}`}
+            {/* Sub-categories have no route of their own, so this is not a link. */}
+            <span
               className="pointer-events-auto text-start text-matn-2 whitespace-nowrap font-medium font-azarMehr text-[13px] 3xl:text-[16px] truncate"
               data-tooltip-id={subCategoryTooltipId}
             >
               {item.subCategory.length > 30
                 ? item.subCategory.slice(0, 25) + "..."
                 : item.subCategory}
-            </Link>
+            </span>
 
             <ReactTooltip
               id={subCategoryTooltipId}
