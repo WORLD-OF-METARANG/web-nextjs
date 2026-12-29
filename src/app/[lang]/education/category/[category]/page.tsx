@@ -1,3 +1,4 @@
+import { isContentMissing, notFoundMetadata, unavailableMetadata } from "../../../../../lib/seo/content-availability";
 import dynamic from "next/dynamic";
 // import { Suspense } from "react";
 import NotFoundPage from "@/components/error/NotFoundPage";
@@ -61,6 +62,9 @@ export default async function EducationCategory({ params }: EducationCategoryPro
     }
 
     if (!CategoryData) {
+      if (!(await isContentMissing("tutorials", "categories", resolvedParams.category))) {
+        throw new Error("Content is temporarily unavailable.");
+      }
       return (
         <NotFoundPage
           lang={lang}
@@ -136,6 +140,11 @@ export async function generateMetadata({ params }: EducationCategoryProps) {
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
     const CategoryData = await getEducationSingleCategory(resolvedParams.category);
+    if (!CategoryData) {
+      return (await isContentMissing("tutorials", "categories", resolvedParams.category))
+        ? notFoundMetadata(lang)
+        : unavailableMetadata(lang);
+    }
 
     const canonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}`;
 
@@ -159,9 +168,6 @@ export async function generateMetadata({ params }: EducationCategoryProps) {
       },
     };
   } catch {
-    return {
-      title: "خطایی رخ داده است صفحه یافت نشد",
-      description: "دسته بندی یافت نشد",
-    };
+    return unavailableMetadata(lang);
   }
 }

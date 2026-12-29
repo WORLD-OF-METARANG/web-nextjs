@@ -1,7 +1,9 @@
 export const dynamic = "force-dynamic";
+import { notFoundMetadata } from "../../../../lib/seo/content-availability";
+import NotFoundPage from "@/components/error/NotFoundPage";
 import {
   getTranslation,
-  getMainFile,
+  getMainFile, getLangArray,
 } from "@/components/utils/actions";
 import Version from "@/components/templates/verion/version";
 import BreadCrumb from "@/components/shared/BreadCrumb";
@@ -165,8 +167,11 @@ export async function generateMetadata({
         image: item.image,
       }));
 
-      const currentVersion =
-        findBySlug(versions, versionSlug) || versions[0];
+      const matched = findBySlug(versions, versionSlug);
+      if (versionSlug && !matched && versions.length > 0) {
+        return notFoundMetadata(lang);
+      }
+      const currentVersion = matched || versions[0];
 
       if (!currentVersion) {
         return {
@@ -265,6 +270,20 @@ export default async function VersionPage({ params }: VersionPageProps) {
     }
 
     const matchedVersion = findBySlug(versions, versionSlug);
+
+    // Only a successfully loaded list can prove that a version does not exist.
+    if (versionSlug && !matchedVersion && versions.length > 0) {
+      const langArray = await getLangArray();
+      return (
+        <NotFoundPage
+          lang={lang}
+          params={normalizedParams}
+          langData={langData}
+          langArray={langArray}
+          mainData={mainData}
+        />
+      );
+    }
     const currentVersion = matchedVersion || versions[0];
 
     // مقدار دقیقی که در لیست هست (نه رشته‌ی خام URL) به کلاینت داده میشه

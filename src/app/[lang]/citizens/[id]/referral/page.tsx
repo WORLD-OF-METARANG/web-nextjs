@@ -1,4 +1,5 @@
 // app/[lang]/citizens/[id]/referral/page.tsx
+import { isContentMissing, notFoundMetadata, unavailableMetadata } from "../../../../../lib/seo/content-availability";
 import { Suspense } from "react";
 import SideBar from "@/components/shared/sidebar/SideBar";
 import BreadCrumb from "@/components/shared/BreadCrumb";
@@ -61,6 +62,9 @@ export default async function CitizenReferral({
 
     /* ---------------------------- not found -------------------------- */
     if (!profileData?.data) {
+      if (!(await isContentMissing("citizen", id.toLowerCase()))) {
+        throw new Error("Content is temporarily unavailable.");
+      }
       const [mainData, langArray] = await Promise.all([
         getMainFile(langData),
         getLangArray(),
@@ -204,10 +208,9 @@ export async function generateMetadata({
     const profileData = await getUserData(id, 0, "referral");
 
     if (!profileData?.data) {
-      return {
-        title: "404 - پیدا نشد",
-        description: "صفحه مورد نظر یافت نشد",
-      };
+      return (await isContentMissing("citizen", id.toLowerCase()))
+        ? notFoundMetadata(lang)
+        : unavailableMetadata(lang);
     }
 
     const fullName =

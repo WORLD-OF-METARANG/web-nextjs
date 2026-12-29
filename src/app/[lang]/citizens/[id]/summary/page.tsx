@@ -1,3 +1,4 @@
+import { isContentMissing, notFoundMetadata, unavailableMetadata } from "../../../../../lib/seo/content-availability";
 import SideBar from "@/components/shared/sidebar/SideBar";
 import BreadCrumb from "@/components/shared/BreadCrumb";
 import NotFoundPage from "@/components/error/NotFoundPage";
@@ -54,6 +55,9 @@ export default async function CitizenFeaturesSummary({
 
     /* ---------------------------- not found -------------------------- */
     if (!profileData?.data) {
+      if (!(await isContentMissing("citizen", id.toLowerCase()))) {
+        throw new Error("Content is temporarily unavailable.");
+      }
       const [mainData, langArray] = await Promise.all([
         getMainFile(langData),
         getLangArray(),
@@ -189,12 +193,9 @@ export async function generateMetadata({
     const mainData = await getMainFile(langData);
 
     if (!profileData?.data) {
-      return {
-        title: lang === "fa" ? "شهروند پیدا نشد | متارنگ" : "Citizen not found | MetaRang",
-        description: lang === "fa"
-          ? "اطلاعات شهروند مورد نظر یافت نشد."
-          : "The requested citizen could not be found.",
-      };
+      return (await isContentMissing("citizen", id.toLowerCase()))
+        ? notFoundMetadata(lang)
+        : unavailableMetadata(lang);
     }
 
     const fullName = profileData.data?.kyc?.fname

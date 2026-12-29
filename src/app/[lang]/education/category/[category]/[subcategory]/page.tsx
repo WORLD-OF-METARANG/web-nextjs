@@ -1,3 +1,4 @@
+import { isContentMissing, notFoundMetadata, unavailableMetadata } from "../../../../../../lib/seo/content-availability";
 import dynamic from "next/dynamic";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import NotFoundPage from "@/components/error/NotFoundPage";
@@ -69,6 +70,9 @@ export default async function EducationSubcategory({ params }:EducationSubcatego
     }
 
     if (!subCategoryData) {
+      if (!(await isContentMissing("tutorials", "categories", resolvedParams.category, resolvedParams.subcategory))) {
+        throw new Error("Content is temporarily unavailable.");
+      }
       return (
         <NotFoundPage
           lang={lang}
@@ -185,6 +189,11 @@ export async function generateMetadata({ params }:EducationSubcategoryProps) {
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
     const subCategoryData = await getSubcategoryData(resolvedParams.category, resolvedParams.subcategory);
+    if (!subCategoryData) {
+      return (await isContentMissing("tutorials", "categories", resolvedParams.category, resolvedParams.subcategory))
+        ? notFoundMetadata(lang)
+        : unavailableMetadata(lang);
+    }
 
     const canonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}`;
     const metaDescription = (await makeLessCharacter(subCategoryData.description)) ||
@@ -217,7 +226,6 @@ export async function generateMetadata({ params }:EducationSubcategoryProps) {
       title: lang === "fa" ? decodeURIComponent(resolvedParams.subcategory) + " | آموزش متاورس رنگ" : decodeURIComponent(resolvedParams.subcategory) + " | MetaRang Education",
       description: lang === "fa" ? "اطلاعات و آموزش‌های این زیر‌دسته در متاورس رنگ." : "Educational content and resources in this MetaRang subcategory.",
       alternates: { canonical: "https://metarang.com/" + lang + "/education/category/" + encodeURIComponent(resolvedParams.category) + "/" + encodeURIComponent(resolvedParams.subcategory) },
-      robots: { index: false, follow: false },
     };
   }
 }

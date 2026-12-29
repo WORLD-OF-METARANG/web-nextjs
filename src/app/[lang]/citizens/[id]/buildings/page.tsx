@@ -1,3 +1,4 @@
+import { isContentMissing, notFoundMetadata, unavailableMetadata } from "../../../../../lib/seo/content-availability";
 import SideBar from "@/components/shared/sidebar/SideBar";
 import BreadCrumb from "@/components/shared/BreadCrumb";
 import NotFoundPage from "@/components/error/NotFoundPage";
@@ -48,6 +49,9 @@ export default async function CitizenBuildings({ params }: CitizenBuildingsProps
     }
 
     if (!profileData?.data) {
+      if (!(await isContentMissing("citizen", id.toLowerCase()))) {
+        throw new Error("Content is temporarily unavailable.");
+      }
       const [mainData, langArray] = await Promise.all([
         getMainFile(langData),
         getLangArray(),
@@ -173,11 +177,9 @@ export async function generateMetadata({
     const profileData = await getUserData(id);
 
     if (!profileData?.data) {
-      return {
-        title: isFa ? "404 - پیدا نشد" : "404 - Not found",
-        description: isFa ? "صفحه مورد نظر یافت نشد" : "The requested page could not be found",
-        robots: { index: false, follow: false },
-      };
+      return (await isContentMissing("citizen", id.toLowerCase()))
+        ? notFoundMetadata(lang)
+        : unavailableMetadata(lang);
     }
 
     const fullName = profileData.data?.kyc?.fname

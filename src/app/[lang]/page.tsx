@@ -54,6 +54,10 @@ const MOBILE_POSTER = "/lighthouse/hero-mobile.svg";
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
 
+  // Not a language segment (for example /about.html): the layout returns 404.
+  if (!/^[a-z]{2}$/.test(lang)) {
+    return { title: "404 - Page not found | MetaRang", robots: { index: false, follow: false } };
+  }
   try {
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);

@@ -1,5 +1,6 @@
 // import dynamic from "next/dynamic";
 // import { Suspense } from "react";
+import { isContentMissing, notFoundMetadata, unavailableMetadata } from "../../../../../../../lib/seo/content-availability";
 import { cache } from "react"; // اضافه کردن cache از React
 import {
   getTranslation,
@@ -45,6 +46,9 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
 
     // اگر ویدئو پیدا نشد، 404 نمایش بده
     if (!DataVideo) {
+      if (!(await isContentMissing("tutorials", resolvedParams.videoId))) {
+        throw new Error("Content is temporarily unavailable.");
+      }
       return <NotFoundPage
         lang={lang}
         params={resolvedParams}
@@ -228,18 +232,9 @@ export async function generateMetadata({ params }:EducationVideoProps) {
 
 
     if (!DataVideo) {
-      return {
-        title: "ویدئو یافت نشد",
-        robots: { index: false, follow: false },
-        description: "ویدئو مورد نظر یافت نشد",
-        openGraph: {
-          type: "website",
-          title: "ویدئو یافت نشد",
-          description: "ویدئو مورد نظر یافت نشد",
-          locale: lang.toLowerCase() === "fa" ? "fa_IR" : "en_US",
-          url: canonicalUrl,
-        },
-      };
+      return (await isContentMissing("tutorials", resolvedParams.videoId))
+        ? notFoundMetadata(lang)
+        : unavailableMetadata(lang);
     }
 
     return {

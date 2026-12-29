@@ -1,7 +1,8 @@
+import { isContentMissing, notFoundMetadata, unavailableMetadata } from "../../../../lib/seo/content-availability";
 import dynamic from "next/dynamic";
 import { Suspense } from "react";
 
-// import NotFoundPage from "@/components/error/NotFoundPage";
+import NotFoundPage from "@/components/error/NotFoundPage";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
 
@@ -63,6 +64,21 @@ export default async function CitizenSinglePage({
     /* -------------------------------------------------------------- */
 
     const mainData = await getMainFile(langData);
+
+    if (!profileData?.data) {
+      if (!(await isContentMissing("citizen", id.toLowerCase()))) {
+        throw new Error("Content is temporarily unavailable.");
+      }
+      return (
+        <NotFoundPage
+          lang={lang}
+          params={resolvedParams}
+          langData={langData}
+          langArray={langArray}
+          mainData={mainData}
+        />
+      );
+    }
     const sidebarLabels = buildSidebarLabels(mainData);
 
     /* -------------------------------------------------------------- */
@@ -222,10 +238,9 @@ export async function generateMetadata({
     const profileData = await getUserData(id);
 
     if (!profileData?.data) {
-      return {
-        title: "صفحه یافت نشد",
-        description: "شهروند مورد نظر پیدا نشد",
-      };
+      return (await isContentMissing("citizen", id.toLowerCase()))
+        ? notFoundMetadata(lang)
+        : unavailableMetadata(lang);
     }
 
     const description =
