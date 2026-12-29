@@ -1,6 +1,6 @@
 "use client";
 import { usePathname } from "next/navigation";
-import { getNewsCategoryPath } from "@/components/utils/newsUrl";
+import { getNewsArticlePath, getNewsCategoryPath } from "@/components/utils/newsUrl";
 import { ArrowMenu } from "@/svgs/index";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -58,7 +58,61 @@ export default function BreadCrumb({ params, eventTitle, title, articleCat }: { 
     fetchUserData();
   }, [params.id, lang]);
 
+  // News, articles and education share segment names ("categories", the category
+  // slug), so only the current section's entries may be matched.
+  const section = pathname.split("/").filter(Boolean)[1];
+  const category = params?.category ? String(params.category) : "";
+  const slug = params?.slug ? String(params.slug) : "";
+  const subcategory = params?.subcategory ? String(params.subcategory) : "";
+  const crumb = (name: string, en: string, fa: string, link: string) => ({
+    name,
+    en,
+    fa,
+    font: "font-normal",
+    link,
+  });
+  const categoryLabel = decodeURIComponent(articleCat || "");
+
+  let sectionData: ReturnType<typeof crumb>[] = [];
+  if (section === "news") {
+    sectionData = [
+      crumb("news", "news", "اخبار", `/${lang}/news`),
+      crumb("categories", "news categories", "دسته بندی اخبار", `/${lang}/news/categories`),
+    ];
+    if (category) {
+      sectionData.push(
+        crumb(category, category, categoryLabel, newsCategoryHref || `/${lang}/news/categories`),
+      );
+    }
+    const articlePath = slug ? getNewsArticlePath(lang, category, slug) : null;
+    if (articlePath) sectionData.push(crumb(slug, `${title}`, `${title}`, articlePath));
+  } else if (section === "articles") {
+    sectionData = [
+      crumb("articles", "articles", "مقالات", `/${lang}/articles`),
+      crumb("categories", "articles categories", "دسته بندی مقالات", `/${lang}/articles/categories`),
+    ];
+    if (category) {
+      sectionData.push(
+        crumb(category, categoryLabel || category, categoryLabel, `/${lang}/articles/categories/${category}`),
+      );
+    }
+    if (category && slug) {
+      sectionData.push(
+        crumb(slug, `${title}`, `${title}`, `/${lang}/articles/categories/${category}/${slug}`),
+      );
+    }
+  } else if (section === "education" && category) {
+    const categoryPath = `/${lang}/education/category/${category}`;
+    const name = decodeURIComponent(category);
+    sectionData = [crumb(category, name, name, categoryPath)];
+    if (subcategory) {
+      const subName = decodeURIComponent(subcategory);
+      sectionData.push(crumb(subcategory, subName, subName, `${categoryPath}/${subcategory}`));
+    }
+  }
+
   const staticData = [
+    ...sectionData,
     {
       name: "home",
       en: "Home",
@@ -403,56 +457,6 @@ export default function BreadCrumb({ params, eventTitle, title, articleCat }: { 
       font: "font-normal",
       link: `/${lang}/levels/citizen/${params.levelName || "citizen-baguette"}/prize`,
     },
-     {
-      name: "news",
-      en: "news",
-      fa: "اخبار",
-      font: "font-normal",
-      link: `/${lang}/news`,
-    },
-     {
-      name: "categories",
-      en: "news categories",
-      fa: "دسته بندی اخبار",
-      font: "font-normal",
-      link: `/${lang}/news/categories`,
-    },
-         {
-      name: `${params.category}`,
-      en: `${params.category}`,
-      fa: decodeURIComponent(articleCat || ""),
-      font: "font-normal",
-      link: newsCategoryHref || `/${lang}/news/categories`,
-    },
-    {
-      name: "articles",
-      en: "articles",
-      fa: "مقالات",
-      font: "font-normal",
-      link: `/${lang}/articles`,
-    },
-    {
-      name: "categories",
-      en: "articles categories",
-      fa: "دسته بندی مقالات",
-      font: "font-normal",
-      link: `/${lang}/articles/categories`,
-    },
-    {
-      name: `${params.category}`,
-      en: decodeURIComponent(articleCat || ""),
-      fa: decodeURIComponent(articleCat || ""),
-      font: "font-normal",
-      link: `/${lang}/articles/categories/${params.category}`,
-    },
-    {
-      name: `${params.slug}`,
-      en: `${title}`,
-      fa: `${title}`,
-      font: "font-normal",
-      link: `/${lang}/articles/categories/${params.category}/${params.slug}`,
-    },
-       
   ];
 
   const temp = pathname.split("/").filter((x) => x);
