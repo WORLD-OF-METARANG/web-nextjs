@@ -2,7 +2,6 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { getAllCitizen, getApiBaseUrl } from "@/components/utils/actions";
 import { supabase } from "@/components/utils/lib/supabaseClient";
-import { articles as localArticles } from "@/components/utils/articles";
 import type { News } from "@/components/templates/firstpage/LastNews";
 
 export type HomeVersionItem = {
@@ -224,7 +223,7 @@ const getCachedArticles = unstable_cache(fetchArticles, ["home-articles"], {
 
 /**
  * آخرین مقاله‌های صفحه‌ی اصلی (پیش‌فرض ۳ تا).
- * اگر Supabase خالی یا خطا بود، همان fallback محلی قبلی استفاده می‌شود.
+ * اگر Supabase خالی یا خطا بود فهرست خالی برمی‌گردد؛ مقاله‌ی نمونه صفحه‌ای ندارد.
  */
 export const getHomeArticles = cache(async function getHomeArticles(
   count = 3
@@ -236,7 +235,5 @@ export const getHomeArticles = cache(async function getHomeArticles(
     console.error("[getHomeArticles]", error);
   }
 
-  return [...(localArticles as unknown as HomeArticle[])]
-    .sort(byDateDesc)
-    .slice(0, count);
+  return [];
 });
