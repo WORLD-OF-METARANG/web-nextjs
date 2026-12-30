@@ -18,7 +18,7 @@ vi.mock("../../components/utils/lib/supabaseClient", () => {
   return { supabase: { from: () => query } };
 });
 
-import { resolveRouteStatus } from "./route-status";
+import { clearRouteStatusCache, resolveRouteStatus } from "./route-status";
 
 const stubFetch = (handler: (url: string) => Response | Promise<Response>) => {
   const spy = vi.fn(async (url: string) => handler(url));
@@ -28,6 +28,7 @@ const stubFetch = (handler: (url: string) => Response | Promise<Response>) => {
 const reply = (status: number, body: unknown = {}) => new Response(JSON.stringify(body), { status });
 
 beforeEach(() => {
+  clearRouteStatusCache();
   vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "https://api.test");
   db.result = { data: null, error: null };
   db.filters = [];
@@ -50,7 +51,7 @@ const API_PAGES = [
 
 describe("API backed pages", () => {
   it.each(API_PAGES)("%s: a failing API is unavailable, never missing", async (path) => {
-    for (const status of [500, 502, 503, 429]) {
+    for (const status of [500, 502, 503]) {
       stubFetch(() => reply(status));
       await expect(resolveRouteStatus(path)).resolves.toBe("unavailable");
     }
@@ -68,6 +69,25 @@ describe("API backed pages", () => {
       stubFetch(() => reply(status));
       await expect(resolveRouteStatus(path)).resolves.toBe("ok");
     }
+  });
+
+  it.each(API_PAGES)("%s: rate limiting never turns a page into 503 or 404", async (path) => {
+    stubFetch(() => reply(429));
+    await expect(resolveRouteStatus(path)).resolves.toBe("ok");
+  });
+
+  it("asks the API once for repeated requests to the same content", async () => {
+    const spy = stubFetch(() => reply(200));
+    await resolveRouteStatus("/fa/citizens/hm-1");
+    await resolveRouteStatus("/en/citizens/hm-1/wallet");
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not remember a failure", async () => {
+    stubFetch(() => reply(503));
+    await expect(resolveRouteStatus("/fa/citizens/hm-1")).resolves.toBe("unavailable");
+    stubFetch(() => reply(200));
+    await expect(resolveRouteStatus("/fa/citizens/hm-1")).resolves.toBe("ok");
   });
 
   it("does not interfere on a timeout", async () => {

@@ -11,8 +11,9 @@ import { matchesVersion } from "./version-match";
  * page makes.
  *
  * - "missing": only when the backend positively says the content does not exist.
- * - "unavailable": the backend failed (5xx, 429, unreachable).
- * - "ok": everything else, including timeouts. When in doubt, do not interfere.
+ * - "unavailable": the backend failed (5xx, unreachable).
+ * - "ok": everything else, including timeouts and rate limiting (429). When in
+ *   doubt, do not interfere.
  */
 export type RouteStatus = "ok" | "missing" | "unavailable";
 
@@ -25,7 +26,7 @@ async function lookup(url: string): Promise<Lookup> {
   try {
     const response = await fetch(url, { cache: "no-store", signal });
     if (response.status === 404) return { status: "missing" };
-    if (response.status >= 500 || response.status === 429) return { status: "unavailable" };
+    if (response.status >= 500) return { status: "unavailable" };
     return { status: "ok", response };
   } catch {
     return { status: signal.aborted ? "ok" : "unavailable" };
@@ -34,11 +35,35 @@ async function lookup(url: string): Promise<Lookup> {
 
 const apiBase = () => process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
 
+/*
+ * The check shares the server's rate limit with the pages (the gateway allows
+ * 60 citizen requests a minute per IP), so answers are reused for a short time.
+ * Failures are not kept: recovery shows immediately.
+ */
+const CACHE_MS = 60_000;
+const CACHE_LIMIT = 5000;
+const cache = new Map<string, { status: RouteStatus; expires: number }>();
+
+export const clearRouteStatusCache = () => cache.clear();
+
+async function remember(key: string, check: () => Promise<RouteStatus>): Promise<RouteStatus> {
+  const hit = cache.get(key);
+  if (hit && hit.expires > Date.now()) return hit.status;
+
+  const status = await check();
+  if (status !== "unavailable") {
+    if (cache.size >= CACHE_LIMIT) cache.delete(cache.keys().next().value as string);
+    cache.set(key, { status, expires: Date.now() + CACHE_MS });
+  }
+  return status;
+}
+
 async function apiStatus(...segments: string[]): Promise<RouteStatus> {
   const base = apiBase();
   if (!base) return "ok";
   if (segments.some((segment) => segment === "." || segment === "..")) return "missing";
-  return (await lookup(`${base}/api/${segments.map(encodeURIComponent).join("/")}`)).status;
+  const url = `${base}/api/${segments.map(encodeURIComponent).join("/")}`;
+  return remember(url, async () => (await lookup(url)).status);
 }
 
 type Row = { slug?: string; categorySlug?: string };
@@ -147,7 +172,9 @@ export async function resolveRouteStatus(pathname: string): Promise<RouteStatus>
       return slug ? articleStatus(section, category, slug) : categoryStatus(section, category);
     }
     case "versions":
-      return rest.length > 1 ? "ok" : versionStatus(rest[0]?.trim());
+      return rest.length > 1
+        ? "ok"
+        : remember(`version:${rest[0] ?? ""}`, () => versionStatus(rest[0]?.trim()));
     default:
       return "ok";
   }
