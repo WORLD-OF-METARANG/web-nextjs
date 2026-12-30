@@ -1,7 +1,8 @@
+import ServiceUnavailable from "@/components/error/ServiceUnavailable";
+import { notFound, unstable_rethrow } from "next/navigation";
 import { isContentMissing, notFoundMetadata, unavailableMetadata } from "../../../../../lib/seo/content-availability";
 import SideBar from "@/components/shared/sidebar/SideBar";
 import BreadCrumb from "@/components/shared/BreadCrumb";
-import NotFoundPage from "@/components/error/NotFoundPage";
 import DynamicFooter from "@/components/shared/footer/DynamicFooter";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
@@ -50,22 +51,9 @@ export default async function CitizenBuildings({ params }: CitizenBuildingsProps
 
     if (!profileData?.data) {
       if (!(await isContentMissing("citizen", id.toLowerCase()))) {
-        throw new Error("Content is temporarily unavailable.");
+        return <ServiceUnavailable lang={lang} />;
       }
-      const [mainData, langArray] = await Promise.all([
-        getMainFile(langData),
-        getLangArray(),
-      ]);
-
-      return (
-        <NotFoundPage
-          lang={lang}
-          params={resolvedParams}
-          langData={langData}
-          langArray={langArray}
-          mainData={mainData}
-        />
-      );
+notFound();
     }
 
     const [mainData, langArray] = await Promise.all([
@@ -148,6 +136,7 @@ export default async function CitizenBuildings({ params }: CitizenBuildingsProps
       </>
     );
   } catch (error) {
+    unstable_rethrow(error);
     const serializedError = {
       message: error instanceof Error ? error.message : "Unknown error",
       stack: error instanceof Error ? error.stack : null,

@@ -1,7 +1,8 @@
+import ServiceUnavailable from "@/components/error/ServiceUnavailable";
+import { notFound, unstable_rethrow } from "next/navigation";
 import { isContentMissing, notFoundMetadata, unavailableMetadata } from "../../../../../lib/seo/content-availability";
 import dynamic from "next/dynamic";
 // import { Suspense } from "react";
-import NotFoundPage from "@/components/error/NotFoundPage";
 
 const BreadCrumb = dynamic(() => import("@/components/shared/BreadCrumb"),);
 
@@ -47,33 +48,18 @@ export default async function EducationCategory({ params }: EducationCategoryPro
     try {
       CategoryData = await getEducationSingleCategory(resolvedParams.category);
     } catch (error: any) {
+      unstable_rethrow(error);
       if (error.message?.startsWith("404")) {
-        return (
-          <NotFoundPage
-            lang={lang}
-            params={resolvedParams}
-            langData={langData}
-            langArray={langArray}
-            mainData={mainData}
-          />
-        );
+        notFound();
       }
       throw error;
     }
 
     if (!CategoryData) {
       if (!(await isContentMissing("tutorials", "categories", resolvedParams.category))) {
-        throw new Error("Content is temporarily unavailable.");
+        return <ServiceUnavailable lang={lang} />;
       }
-      return (
-        <NotFoundPage
-          lang={lang}
-          params={resolvedParams}
-          langData={langData}
-          langArray={langArray}
-          mainData={mainData}
-        />
-      );
+      notFound();
     }
 
     const categoryPageUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}`;
@@ -118,6 +104,7 @@ export default async function EducationCategory({ params }: EducationCategoryPro
       </>
     );
   } catch (error) {
+    unstable_rethrow(error);
     const serializedError = {
       message:
         error instanceof Error ? error.message : "Unknown error",

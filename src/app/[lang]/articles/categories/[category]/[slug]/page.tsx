@@ -1,6 +1,9 @@
 export const dynamic = "force-dynamic";
 
-import NotFoundPage from "@/components/error/NotFoundPage";
+import ServiceUnavailable from "@/components/error/ServiceUnavailable";
+import { unavailableMetadata } from "../../../../../../lib/seo/content-availability";
+import { safeDecode } from "../../../../../../lib/seo/safe-decode";
+import { notFound, unstable_rethrow } from "next/navigation";
 import { supabase } from "@/utils/lib/supabaseClient";
 
 import {
@@ -104,13 +107,17 @@ export async function generateMetadata({ params  }: ArticlePageProps) {
         : text;
     }
 
-    const { slug, category, lang } = resolvedParams;
+    const { lang } = resolvedParams;
+    const slug = safeDecode(resolvedParams.slug);
+    const category = safeDecode(resolvedParams.category);
 
-    const { data: article } = await supabase
+    const { data: article, error: articleError } = await supabase
       .from("articles")
       .select("*")
       .eq("slug", slug)
       .single();
+
+    if (articleError && articleError.code !== "PGRST116") return unavailableMetadata(lang);
 
     if (!article) {
       return {
@@ -150,6 +157,7 @@ export async function generateMetadata({ params  }: ArticlePageProps) {
       robots: { index: true, follow: true },
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("❌ Metadata error (LevelsPage):", error);
 
     return {
@@ -192,7 +200,9 @@ export default async function ArticlePage({ params } :ArticlePageProps) {
 
 
 
-    const { slug, category, lang } = resolvedParams;
+    const { lang } = resolvedParams;
+    const slug = safeDecode(resolvedParams.slug);
+    const category = safeDecode(resolvedParams.category);
 
     // مقاله اصلی
     const { data: article, error: articleError } = await supabase
@@ -201,43 +211,17 @@ export default async function ArticlePage({ params } :ArticlePageProps) {
       .eq("slug", slug)
       .single();
 
-    if (articleError || !article) {
-      const [langData, langArray, mainData] = await Promise.all([
-        getTranslation(lang),
-        getLangArray(),
-        getMainFile(await getTranslation(lang)),
-      ]);
+    if (articleError && articleError.code !== "PGRST116") {
+      return <ServiceUnavailable lang={lang} />;
+    }
 
-      return (
-        <NotFoundPage
-          lang={lang}
-          params={resolvedParams}
-          langData={langData}
-          langArray={langArray}
-          // footerTabs={[]}
-          mainData={mainData}
-        />
-      );
+    if (!article) {
+notFound();
     }
 
     // چک کردن category
     if (category !== article.categorySlug) {
-      const [langData, langArray, mainData] = await Promise.all([
-        getTranslation(lang),
-        getLangArray(),
-        getMainFile(await getTranslation(lang)),
-      ]);
-
-      return (
-        <NotFoundPage
-          lang={lang}
-          params={resolvedParams}
-          langData={langData}
-          langArray={langArray}
-          // footerTabs={[]}
-          mainData={mainData}
-        />
-      );
+notFound();
     }
 
     const canonicalUrl = `https://metarang.com/${lang}/articles/categories/${article.categorySlug}/${article.slug}`;
@@ -354,6 +338,7 @@ export default async function ArticlePage({ params } :ArticlePageProps) {
     );
   }
   catch (error) {
+    unstable_rethrow(error);
     const serializedError = {
       message:
         error instanceof Error ? error.message : "Unknown error",

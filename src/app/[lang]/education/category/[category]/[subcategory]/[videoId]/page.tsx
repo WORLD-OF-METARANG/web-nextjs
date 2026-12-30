@@ -1,4 +1,6 @@
-// import dynamic from "next/dynamic";
+import ServiceUnavailable from "@/components/error/ServiceUnavailable";
+import { notFound, unstable_rethrow } from "next/navigation";
+import dynamic from "next/dynamic";
 // import { Suspense } from "react";
 import { isContentMissing, notFoundMetadata, unavailableMetadata } from "../../../../../../../lib/seo/content-availability";
 import { cache } from "react"; // اضافه کردن cache از React
@@ -15,8 +17,7 @@ import {
 import VideoSection from "@/components/templates/PageTemplate/VideoSection";
 import ListVideos from "@/components/features/video/listVideos/ListVideos";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
-import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
-import NotFoundPage from "@/components/error/NotFoundPage"; // فرض کردم صفحه 404 اینجاست
+import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam"; // فرض کردم صفحه 404 اینجاست
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
 
@@ -47,14 +48,9 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
     // اگر ویدئو پیدا نشد، 404 نمایش بده
     if (!DataVideo) {
       if (!(await isContentMissing("tutorials", resolvedParams.videoId))) {
-        throw new Error("Content is temporarily unavailable.");
+        return <ServiceUnavailable lang={lang} />;
       }
-      return <NotFoundPage
-        lang={lang}
-        params={resolvedParams}
-        langData={langData}
-        langArray={langArray}
-        mainData={mainData} />;
+      notFound();
     }
 
     const newEducationsVideos = await getAllCategoryVideos();
@@ -182,6 +178,7 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
       </>
     );
   } catch (error) {
+    unstable_rethrow(error);
     const serializedError = {
       message:
         error instanceof Error ? error.message : "Unknown error",
@@ -257,6 +254,7 @@ export async function generateMetadata({ params }:EducationVideoProps) {
       },
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("❌ Metadata error (LevelsPage):", error);
 
     return {
