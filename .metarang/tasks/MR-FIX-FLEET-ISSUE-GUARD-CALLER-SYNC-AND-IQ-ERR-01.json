@@ -1,0 +1,12 @@
+{
+  "task_uid": "MR-FIX-FLEET-ISSUE-GUARD-CALLER-SYNC-AND-IQ-ERR-01",
+  "hub_issue_number": 325,
+  "hub_issue_url": "https://github.com/WORLD-OF-METARANG/task-hub/issues/325",
+  "repo": "web-nextjs",
+  "branch": "task/MR-FIX-FLEET-ISSUE-GUARD-CALLER-SYNC-AND-IQ-ERR-01",
+  "target_directory": "src/features/mr-fix-fleet-issue-guard-caller-sync-and-iq-err-01",
+  "readme_path": "src/features/mr-fix-fleet-issue-guard-caller-sync-and-iq-err-01/README.md",
+  "readme_existed_before": false,
+  "readme_sha256": "eaa2ef0ac0bed3f1f0feb4a68e9b05e85199e13dafa2a9f401ea38b8f06c735a",
+  "provisioned_at": "2026-12-31T11:06:15Z"
+}
