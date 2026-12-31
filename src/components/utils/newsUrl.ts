@@ -4,28 +4,33 @@
  */
 
 function encodeRouteSegment(value: unknown): string | null {
-  if (typeof value !== "string" || value.length === 0 || value !== value.trim()) {
+  if (typeof value !== "string") {
     return null;
   }
 
-  let decoded = value;
+  const trimmed = value.replace(/[\r\n]+/g, "").trim();
+  if (trimmed.length === 0) {
+    return null;
+  }
+
+  let decoded = trimmed;
   try {
-    decoded = decodeURIComponent(value);
+    decoded = decodeURIComponent(trimmed);
   } catch {
     return null;
   }
 
+  const normalized = decoded.replace(/[\r\n]+/g, "").trim();
   if (
-    !decoded ||
-    decoded !== decoded.trim() ||
-    decoded === "." ||
-    decoded === ".." ||
-    /[\/\\?#]/u.test(decoded) || /[\u0000-\u001f\u007f]/u.test(decoded)
+    !normalized ||
+    normalized === "." ||
+    normalized === ".." ||
+    /[\/\\?#]/u.test(normalized) || /[\u0000-\u001f\u007f]/u.test(normalized)
   ) {
     return null;
   }
 
-  return encodeURIComponent(decoded);
+  return encodeURIComponent(normalized);
 }
 
 function encodeLanguage(lang: unknown): string | null {

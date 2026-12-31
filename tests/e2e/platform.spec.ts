@@ -86,7 +86,10 @@ test.describe("platform entry points", () => {
 
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"]).toContain("text/plain");
-    expect(await response.text()).toContain("User-agent:");
+    const body = await response.text();
+    // Next.js metadata routes emit `User-Agent:`; robots directives are case-insensitive (RFC 9309).
+    expect(body).toMatch(/^user-agent:/im);
+    expect(body).toMatch(/^disallow: \/metaverse$/im);
   });
 });
 

@@ -15,6 +15,11 @@ const TABS = [
 
 export default function TabSelector({ params, mainData }: any) {
   const { lang, levelName } = params;
+  const rawLevelName = typeof levelName === "string" ? levelName.trim() : "";
+  const isSafeLevelName =
+    rawLevelName.length > 0 &&
+    !rawLevelName.startsWith("{") &&
+    !rawLevelName.toLowerCase().includes("%7b");
 
   // این کامپوننت داخل layout سگمنت [levelName] است، پس segment فعال همان تب است
   const activeTab = useSelectedLayoutSegment();
@@ -33,12 +38,15 @@ export default function TabSelector({ params, mainData }: any) {
       <ul className="flex justify-between text-sm font-medium list-none px-5 2xl:px-[40px] 2xl:text-base">
         {TABS.map((tab) => {
           const isActive = tab.slug === activeTab;
+          const href = isSafeLevelName
+            ? `/${lang}/levels/citizen/${encodeURIComponent(rawLevelName)}/${tab.slug}`
+            : `/${lang}/levels/citizen`;
 
           return (
             <li key={tab.slug} className="me-2 w-100 sm:w-auto whitespace-nowrap">
               <Link
                 ref={isActive ? selectedTabRef : null}
-                href={`/${lang}/levels/citizen/${levelName}/${tab.slug}`}
+                href={href}
                 prefetch
                 scroll={false}
                 aria-current={isActive ? "page" : undefined}

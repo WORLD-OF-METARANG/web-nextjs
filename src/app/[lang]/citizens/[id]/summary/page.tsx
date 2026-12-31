@@ -194,6 +194,7 @@ export async function generateMetadata({
         description: lang === "fa"
           ? "اطلاعات شهروند مورد نظر یافت نشد."
           : "The requested citizen could not be found.",
+        robots: { index: false, follow: false },
       };
     }
 
@@ -203,6 +204,7 @@ export async function generateMetadata({
 
     const titlePrefix = findByUniqueId(mainData, 58);
     const siteTitle = findByUniqueId(mainData, 148);
+    const indexCitizenSubtabs = process.env.NEXT_PUBLIC_INDEX_CITIZEN_SUBTABS === "true";
 
     const canonicalUrl = `https://metarang.com/${lang}/citizens/${id}/summary`;
     const description =

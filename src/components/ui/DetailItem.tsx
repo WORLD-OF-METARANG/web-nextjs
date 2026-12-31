@@ -64,7 +64,7 @@ export default function DetailItem({
     const externalHref = isLink ? getLinkHref(value) : null;
 
     const lang =
-      params?.lang && ["fa", "en"].includes(params.lang)
+      params?.lang && ["fa", "en", "ar", "ru", "zh", "tr", "ja"].includes(params.lang)
         ? params.lang
         : "fa";
 
