@@ -19,8 +19,29 @@ describe("proxy redirects and rejects", () => {
     expect(resolveRouteStatus).not.toHaveBeenCalled();
   });
 
+  it.each([
+    "/about.html",
+    "/contact.html/calendar/753",
+    "/home-news.html",
+    "/home-blogs.html/news/categories/rang",
+  ])("answers 410 for the removed page %s", async (path) => {
+    const response = await proxy(request(path));
+    expect(response.status).toBe(410);
+    expect(response.headers.get("content-type")).toContain("text/html");
+    expect(await response.text()).toContain('content="noindex"');
+    expect(resolveRouteStatus).not.toHaveBeenCalled();
+  });
+
+  it.each(["/fa/about", "/fa/contact", "/about", "/en/about.html.bak"])(
+    "does not treat %s as removed",
+    async (path) => {
+      resolveRouteStatus.mockResolvedValue("ok");
+      await expect(proxy(request(path))).resolves.toMatchObject({ status: 200 });
+    },
+  );
+
   it("answers 404 for a junk prefix before /news", async () => {
-    const response = await proxy(request("/home-blogs.html/news/categories/rang"));
+    const response = await proxy(request("/undefined/news/categories/rang"));
     expect(response.status).toBe(404);
   });
 });

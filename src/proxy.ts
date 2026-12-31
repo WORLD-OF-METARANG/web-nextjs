@@ -1,10 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
+import { GONE_PAGE, isRemovedLegacyUrl } from "./lib/seo/legacy-urls";
 import { resolveRouteStatus } from "./lib/seo/route-status";
 
 const RETRY_AFTER_SECONDS = 300;
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Removed pages of the previous site.
+  if (isRemovedLegacyUrl(pathname)) {
+    return new NextResponse(GONE_PAGE, {
+      status: 410,
+      headers: { "Content-Type": "text/html; charset=utf-8" },
+    });
+  }
 
   // News routes are localized under a two-letter language segment.
   // Reject legacy/malformed prefixes (for example /home-blogs.html/news/...) as real HTTP 404s.
@@ -55,6 +64,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
+    "/:removed(about\\.html|contact\\.html|home-blogs\\.html|home-news\\.html)/:path*",
     "/:lang/news/:path*",
     "/:lang/citizens/:id*",
     "/:lang/articles/categories/:path*",
