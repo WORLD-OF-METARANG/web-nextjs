@@ -71,5 +71,6 @@ export const config = {
     "/:lang/education/category/:path*",
     "/:lang/levels/citizen/:path*",
     "/:lang/versions/:path*",
+    "/:lang/calendar/:id+",
   ],
 };

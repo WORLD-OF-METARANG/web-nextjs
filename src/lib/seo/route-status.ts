@@ -150,6 +150,12 @@ export async function resolveRouteStatus(pathname: string): Promise<RouteStatus>
       const known = !tab || ["summary", "buildings", "wallet", "referral"].includes(tab);
       return id && known && extra.length === 0 ? apiStatus("citizen", id.toLowerCase()) : "ok";
     }
+    case "calendar": {
+      const [id, ...extra] = rest;
+      if (!id || extra.length > 0) return "ok";
+      // The API only knows numeric event ids (anything else is HTTP 400).
+      return /^\d+$/.test(id) ? apiStatus("calendar", id) : "missing";
+    }
     case "education": {
       const [marker, category, subcategory, video, ...extra] = rest;
       if (marker !== "category" || !category || extra.length > 0) return "ok";

@@ -47,6 +47,7 @@ const API_PAGES = [
   "/fa/levels/citizen/citizen-baguette/gem",
   "/fa/versions/V1.0.1",
   "/fa/versions",
+  "/fa/calendar/753",
 ];
 
 describe("API backed pages", () => {
@@ -109,6 +110,13 @@ describe("API backed pages", () => {
       "https://api.test/api/citizen/hm-1",
       "https://api.test/api/tutorials/v",
     ]);
+  });
+
+  it("checks calendar events by numeric id only", async () => {
+    const spy = stubFetch(() => reply(404));
+    await expect(resolveRouteStatus("/fa/calendar/753")).resolves.toBe("missing");
+    await expect(resolveRouteStatus("/fa/calendar/abc")).resolves.toBe("missing");
+    expect(spy.mock.calls.map(([url]) => url)).toEqual(["https://api.test/api/calendar/753"]);
   });
 
   it("rejects unknown level names and tabs without calling the API", async () => {
