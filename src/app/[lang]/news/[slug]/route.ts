@@ -1,9 +1,9 @@
-import { legacyResponse, resolveLegacyNews } from "../../../../lib/seo/legacy-content";
+import { resolveFlatNewsRedirect } from "../../../../lib/seo/news-resolver";
 
 export async function GET(
   _request: Request,
-  { params }: { params: Promise<{ lang: string; slug: string }> },
+  context: { params: Promise<{ lang: string; slug: string }> },
 ) {
-  const { lang, slug } = await params;
-  return legacyResponse(await resolveLegacyNews(lang, slug));
+  const { lang, slug } = await context.params;
+  return resolveFlatNewsRedirect(lang, slug);
 }

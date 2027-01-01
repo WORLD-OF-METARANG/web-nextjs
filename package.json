@@ -15,6 +15,7 @@
     "test:unit:report": "vitest run --reporter=./scripts/vitest-checklist-reporter.mjs",
     "test:coverage": "vitest run --coverage --reporter=./scripts/vitest-checklist-reporter.mjs",
     "test:integration": "vitest run src/app src/components src/test --reporter=./scripts/vitest-checklist-reporter.mjs",
+    "test:http": "vitest run -c vitest.http.config.ts",
     "test:e2e": "playwright test",
     "test:e2e:core": "playwright test --grep-invert \"@(ui|forms|seo|security)\"",
     "test:seo": "playwright test -c playwright.translation.config.ts --grep @seo",
@@ -35,9 +36,11 @@
   },
   "overrides": {
     "css-what": ">=8.0.1",
+    "domutils": ">=4.1.2",
     "minimatch": "^11.0.8",
+    "parse5": ">=8.1.1",
     "postcss": "^8.5.10",
-    "postcss-selector-parser": "7.1.6",
+    "postcss-selector-parser": ">=7.1.8",
     "quill": "2.0.2",
     "semver": ">=7.8.6",
     "react-player": {

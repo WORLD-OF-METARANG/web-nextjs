@@ -193,6 +193,7 @@ export async function generateMetadata({
 
     const titlePrefix = findByUniqueId(mainData, 58);
     const siteTitle = findByUniqueId(mainData, 148);
+    const indexCitizenSubtabs = process.env.NEXT_PUBLIC_INDEX_CITIZEN_SUBTABS === "true";
 
     const canonicalUrl = `https://metarang.com/${lang}/citizens/${id}/summary`;
     const description =
@@ -207,8 +208,11 @@ export async function generateMetadata({
     const title = `${titlePrefix} ${fullName} | ${siteTitle}`;
 
     return {
-      title,
+      title: `${titlePrefix} ${fullName} | ${siteTitle}`,
       description,
+      robots: indexCitizenSubtabs
+        ? { index: true, follow: true }
+        : { index: false, follow: true },
       alternates: {
         canonical: canonicalUrl,
         languages: {

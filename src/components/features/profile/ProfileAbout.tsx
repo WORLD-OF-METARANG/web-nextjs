@@ -213,7 +213,7 @@ export default function ProfileAbout({
           </div>
 
           <div className="dark:bg-dark-background h-[60vh] overflow-hidden shadow-md bg-white transition-all duration-300 ease-linear items-center flex flex-col justify-center w-full rounded-[10px] p-2 md:p-0">
-            {userId && userId === "hm-2000003" ? (
+            {userId && userId.toUpperCase() === "HM-2000003" ? (
               <motion.div
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}

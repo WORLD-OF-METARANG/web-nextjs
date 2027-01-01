@@ -1,10 +1,11 @@
+import { readdirSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 const resolveRouteStatus = vi.hoisted(() => vi.fn());
 vi.mock("./lib/seo/route-status", () => ({ resolveRouteStatus }));
 
-import { proxy } from "./proxy";
+import { config, proxy } from "./proxy";
 
 const request = (path: string, headers: Record<string, string> = {}) =>
   new NextRequest(`https://metarang.com${path}`, { headers });
@@ -32,7 +33,7 @@ describe("proxy redirects and rejects", () => {
     expect(resolveRouteStatus).not.toHaveBeenCalled();
   });
 
-  it.each(["/fa/about", "/fa/contact", "/about", "/en/about.html.bak"])(
+  it.each(["/fa/about", "/fa/contact", "/en/about.html.bak"])(
     "does not treat %s as removed",
     async (path) => {
       resolveRouteStatus.mockResolvedValue("ok");
@@ -40,9 +41,25 @@ describe("proxy redirects and rejects", () => {
     },
   );
 
-  it("answers 404 for a junk prefix before /news", async () => {
-    const response = await proxy(request("/undefined/news/categories/rang"));
-    expect(response.status).toBe(404);
+  it.each([
+    ["/undefined/news/categories/rang", 410],
+    ["/xx/news/categories/rang", 404],
+  ])("rejects the junk prefix in %s", async (path, status) => {
+    await expect(proxy(request(path))).resolves.toMatchObject({ status });
+  });
+
+  it("redirects a known section without a language in one hop", async () => {
+    const response = await proxy(request("/about"));
+    expect(response.status).toBe(301);
+    expect(response.headers.get("location")).toBe("https://metarang.com/fa/about");
+  });
+
+  it("never runs on any file shipped in public/", () => {
+    const matcher = new RegExp(`^${config.matcher[0]}$`);
+    const files = readdirSync("public", { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => `${entry.parentPath.replace(/^public/, "")}/${entry.name}`);
+    expect(files.filter((file) => matcher.test(file))).toEqual([]);
   });
 });
 

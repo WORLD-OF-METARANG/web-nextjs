@@ -1,9 +1,9 @@
-import { legacyResponse, resolveLegacyVideo } from "../../../../../lib/seo/legacy-content";
+import { resolveEducationVideoRedirect } from "../../../../../lib/seo/education-redirect";
 
 export async function GET(
   _request: Request,
-  { params }: { params: Promise<{ lang: string; videoId: string }> },
+  context: { params: Promise<{ lang: string; videoId: string }> },
 ) {
-  const { lang, videoId } = await params;
-  return legacyResponse(await resolveLegacyVideo(lang, videoId));
+  const { lang, videoId } = await context.params;
+  return resolveEducationVideoRedirect(lang, videoId);
 }
