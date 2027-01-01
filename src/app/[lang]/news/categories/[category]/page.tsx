@@ -1,3 +1,5 @@
+import ServiceUnavailable from "@/components/error/ServiceUnavailable";
+import { unavailableMetadata } from "../../../../../lib/seo/content-availability";
 import Link from "next/link";
 import BreadCrumb from "@/components/shared/BreadCrumb";
 import CategoryHeader from "../../../../../components/ui/header/ArticleCategoryHeader";
@@ -13,7 +15,7 @@ import NewsSubCategoryContent from "@/components/features/NewsSubCategoryContent
 import fallbackNewsData from "@/components/utils/news.json";
 import { Suspense } from "react";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
-import { notFound } from "next/navigation";
+import { notFound, unstable_rethrow } from "next/navigation";
 import { getNewsArticlePath, getNewsCategoryPath } from "@/components/utils/newsUrl";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
 
@@ -88,7 +90,7 @@ async function fetchNewsByCategoryWithFallback(categorySlug: string) {
         .map((item: any) => normalizeNewsItem(item))
         .filter((item: NormalizedNews) => item.categorySlug === categorySlug);
       
-      return { data: fallbackData, fromFallback: true };
+      return { data: fallbackData, fromFallback: true, unavailable: Boolean(error) };
     }
 
     // نرمالایز کردن دیتای دریافتی از Supabase
@@ -96,13 +98,14 @@ async function fetchNewsByCategoryWithFallback(categorySlug: string) {
     
     return { data: normalizedData, fromFallback: false };
   } catch (err) {
+    unstable_rethrow(err);
     // در صورت بروز هرگونه خطای غیرمنتظره، از fallback استفاده کن
     console.error(`❌ [Category:${categorySlug}] Unexpected error fetching news, using fallback:`, err);
     const fallbackData = fallbackNewsData
       .map((item: any) => normalizeNewsItem(item))
       .filter((item: NormalizedNews) => item.categorySlug === categorySlug);
     
-    return { data: fallbackData, fromFallback: true };
+    return { data: fallbackData, fromFallback: true, unavailable: true };
   }
 }
 
@@ -135,6 +138,8 @@ export async function generateMetadata({ params }: NewsCategoryPageProps) {
 
     const mainData = await getMainFile(langData);
     const { data } = newsResult;
+
+    if ((!data || data.length === 0) && newsResult.unavailable) return unavailableMetadata(lang);
 
     if (!data || data.length === 0) {
       return {
@@ -175,6 +180,7 @@ export async function generateMetadata({ params }: NewsCategoryPageProps) {
       },
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("[NewsCategory generateMetadata] Failed:", error);
     return {
       title: `${categorySlug} | ${lang === "fa" ? "اخبار متارنگ" : "MetaRang News"}`,
@@ -202,7 +208,7 @@ export default async function NewsCategoryPage({ params }: NewsCategoryPageProps
     const mainData = await getMainFile(langData);
 
     // ─── دریافت اخبار با قابلیت fallback ───
-    const { data: newsData, fromFallback } = await fetchNewsByCategoryWithFallback(categorySlug);
+    const { data: newsData, fromFallback, unavailable } = await fetchNewsByCategoryWithFallback(categorySlug);
 
     // هشدار در صورت استفاده از fallback (اختیاری)
     if (fromFallback && newsData && newsData.length > 0) {
@@ -210,19 +216,10 @@ export default async function NewsCategoryPage({ params }: NewsCategoryPageProps
     }
 
     if (!newsData || newsData.length === 0) {
-      return (
-        <div className="text-center py-20 matn-2-500">
-          <h2 className="text-2xl font-semibold dark:text-white">
-            خبری در این دسته پیدا نشد 😕
-          </h2>
-          <Link
-            href={`/${lang}/news`}
-            className="text-blue-600 hover:underline"
-          >
-            بازگشت به اخبار
-          </Link>
-        </div>
-      );
+      if (unavailable) {
+        return <ServiceUnavailable lang={lang} />;
+      }
+      notFound();
     }
 
     const {
@@ -349,6 +346,7 @@ export default async function NewsCategoryPage({ params }: NewsCategoryPageProps
       </section>
     );
   } catch (error) {
+    unstable_rethrow(error);
     console.error("❌ NewsCategoryPage Error:", error);
     return <CustomErrorPage />;
   }

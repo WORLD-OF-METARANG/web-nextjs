@@ -157,7 +157,7 @@ export default function ArticleCard({ item, params, theme, activeLoadingId, setA
       {/* نویسنده و آمار */}
       <div className="w-[95%] pb-2 flex flex-row justify-between items-center z-1">
         {item.author?.citizenId ? (
-          <Link href={`/${params.lang}/citizens/${encodeURIComponent(item.author.citizenId)}`} aria-label="Author profile">
+          <Link href={`/${params.lang}/citizens/${encodeURIComponent(String(item.author.citizenId).toLowerCase())}`} aria-label="Author profile">
           <div className="flex flex-row justify-start items-center gap-2">
             <Image
               src={item.author.avatar || "https://s3.metarang.com/metarang/logo/metarang-logo-512.png"}

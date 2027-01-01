@@ -27,6 +27,14 @@
     border-color: var(--color-gray-200, currentcolor);
   }
 }
+@layer utilities {
+  html.dark .text-blueLink > a,
+  html.dark a.text-blueLink {
+    text-decoration-line: underline;
+    text-underline-offset: 2px;
+  }
+}
+
 @custom-variant tall0 (@media (max-height: 500px));
 @custom-variant tall (@media (min-height: 1000px));
 @custom-variant tall2 (@media (min-height: 1200px));

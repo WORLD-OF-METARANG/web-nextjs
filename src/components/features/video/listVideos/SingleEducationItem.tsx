@@ -74,9 +74,9 @@ const SingleEducationItem = ({ item, mainData, params, theme }: any) => {
         <p className="w-full font-azarMehr dark:text-white font-medium text-singleVideo_medium flex items-center gap-1 text-sm md:text-base">
           <span>{findByUniqueId(mainData, 563)}</span>
           {" : "}
-          <span className="mb-[-2px] text-primary dark:text-blue-500 uppercase">
+          <span className="mb-[-2px] text-primary uppercase">
             <Link onClickCapture={() => setLinkLoading(true)}
-              href={`https://metarang.com/${params.lang}/citizens/${item.creator.code}`}
+              href={`https://metarang.com/${params.lang}/citizens/${item.creator.code?.toLowerCase()}`}
             >
               {checkData(item.creator.code)}
             </Link>

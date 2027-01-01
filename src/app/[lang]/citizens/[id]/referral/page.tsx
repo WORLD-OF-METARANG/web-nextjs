@@ -1,8 +1,10 @@
 // app/[lang]/citizens/[id]/referral/page.tsx
+import ServiceUnavailable from "@/components/error/ServiceUnavailable";
+import { notFound, unstable_rethrow } from "next/navigation";
+import { isContentMissing, notFoundMetadata, unavailableMetadata } from "../../../../../lib/seo/content-availability";
 import { Suspense } from "react";
 import SideBar from "@/components/shared/sidebar/SideBar";
 import BreadCrumb from "@/components/shared/BreadCrumb";
-import NotFoundPage from "@/components/error/NotFoundPage";
 import DynamicFooter from "@/components/shared/footer/DynamicFooter";
 import InviteBox from "@/components/templates/referral/invite-box";
 
@@ -51,7 +53,7 @@ export default async function CitizenReferral({
     /* --------------------------- base data --------------------------- */
     const [langData, profileData] = await Promise.all([
       getTranslation(lang),
-      getUserData(id),
+      getUserData(id, 0, "referral"),
     ]);
 
     /* ------------------------ build sidebar -------------------------- */
@@ -61,20 +63,10 @@ export default async function CitizenReferral({
 
     /* ---------------------------- not found -------------------------- */
     if (!profileData?.data) {
-      const [mainData, langArray] = await Promise.all([
-        getMainFile(langData),
-        getLangArray(),
-      ]);
-
-      return (
-        <NotFoundPage
-          lang={lang}
-          params={resolvedParams}
-          langData={langData}
-          langArray={langArray}
-          mainData={mainData}
-        />
-      );
+      if (!(await isContentMissing("citizen", id.toLowerCase()))) {
+        return <ServiceUnavailable lang={lang} />;
+      }
+notFound();
     }
 
     /* ------------------------- page data ----------------------------- */
@@ -130,6 +122,9 @@ export default async function CitizenReferral({
             <div className="px-12">
               <BreadCrumb params={resolvedParams} />
             </div>
+            <h1 className="px-5 mt-4 mb-5 text-xl font-bold text-black dark:text-white">
+              {lang === "fa" ? `دعوتی‌های ${citizenName}` : `Invites of ${citizenName}`}
+            </h1>
 
             <div className="xl:px-8 lg:px-8 md:px-5 sm:px-5 xs:px-1">
               <InviteBox
@@ -171,6 +166,7 @@ export default async function CitizenReferral({
       </>
     );
   } catch (error) {
+    unstable_rethrow(error);
     const serializedError = {
       message:
         error instanceof Error ? error.message : "Unknown error",
@@ -198,13 +194,12 @@ export async function generateMetadata({
   ]);
   const mainData = await getMainFile(langData);
   try {
-    const profileData = await getUserData(id);
+    const profileData = await getUserData(id, 0, "referral");
 
     if (!profileData?.data) {
-      return {
-        title: "404 - پیدا نشد",
-        description: "صفحه مورد نظر یافت نشد",
-      };
+      return (await isContentMissing("citizen", id.toLowerCase()))
+        ? notFoundMetadata(lang)
+        : unavailableMetadata(lang);
     }
 
     const fullName =

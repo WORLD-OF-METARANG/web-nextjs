@@ -12,7 +12,6 @@ import ArticleCard from "../../card/ArticleCard";
 import ArticlesSliderSkeleton from "@/components/skeleton/ArticlesSliderSkeleton";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import { supabase } from "@/utils/lib/supabaseClient";
-import { articles as localArticles } from "@/components/utils/articles";
 
 const Swiper = dynamic(async () => (await import("swiper/react")).Swiper, { ssr: false });
 
@@ -115,22 +114,14 @@ const LatestArticlesSlider: React.FC<LatestArticlesSliderProps> = ({
         }
 
         if (mounted) {
-          setArticles(
-            [...localArticles]
-              .sort((a, b) => new Date(b.date || "").getTime() - new Date(a.date || "").getTime())
-              .slice(0, limit)
-          );
+          setArticles([]);
           setLoading(false);
         }
       } catch (err: any) {
         console.error("LatestArticlesSlider fetch error:", err);
         setError(String(err?.message || err));
         if (mounted) {
-          setArticles(
-            [...localArticles]
-              .sort((a, b) => new Date(b.date || "").getTime() - new Date(a.date || "").getTime())
-              .slice(0, limit)
-          );
+          setArticles([]);
           setLoading(false);
         }
       }

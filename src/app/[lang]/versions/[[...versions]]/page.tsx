@@ -1,12 +1,16 @@
 export const dynamic = "force-dynamic";
+import { notFound, unstable_rethrow } from "next/navigation";
+import { matchesVersion } from "../../../../lib/seo/version-match";
+import { notFoundMetadata } from "../../../../lib/seo/content-availability";
 import {
   getTranslation,
-  getMainFile,
+  getMainFile, getLangArray,
 } from "@/components/utils/actions";
 import Version from "@/components/templates/verion/version";
 import BreadCrumb from "@/components/shared/BreadCrumb";
 import { Metadata } from "next";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
+import ServiceUnavailable from "@/components/error/ServiceUnavailable";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
@@ -62,22 +66,7 @@ function findBySlug<T extends { version: string }>(
   slug: string | null
 ): T | undefined {
   if (!slug) return undefined;
-  const s = slug.trim();
-  return list.find((v) => {
-    const ver = String(v.version).trim();
-    const normalize = (value: string) =>
-      value
-        .trim()
-        .toLowerCase()
-        .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
-        .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
-        .replace(/^v\s*/, "");
-    return (
-      ver === s ||
-      encodeURIComponent(ver) === s ||
-      normalize(ver) === normalize(s)
-    );
-  });
+  return list.find((v) => matchesVersion(v.version, slug));
 }
 
 /** گرفتن یک صفحه از API؛ offset برای شماره‌گذاری درست customName در صفحه‌های بعدی */
@@ -165,8 +154,11 @@ export async function generateMetadata({
         image: item.image,
       }));
 
-      const currentVersion =
-        findBySlug(versions, versionSlug) || versions[0];
+      const matched = findBySlug(versions, versionSlug);
+      if (versionSlug && !matched && versions.length > 0) {
+        return notFoundMetadata(lang);
+      }
+      const currentVersion = matched || versions[0];
 
       if (!currentVersion) {
         return {
@@ -227,6 +219,7 @@ export async function generateMetadata({
         },
       };
     } catch (error) {
+      unstable_rethrow(error);
       console.error("generateMetadata Error:", error);
       return {
         title: "خطا در بارگذاری صفحه",
@@ -235,6 +228,7 @@ export async function generateMetadata({
       };
     }
   } catch (error) {
+    unstable_rethrow(error);
     console.error("❌ Metadata error (VersionPage):", error);
     return {
       title: "خطا",
@@ -260,11 +254,17 @@ export default async function VersionPage({ params }: VersionPageProps) {
     try {
       versions = await fetchVersions(versionSlug);
     } catch (error) {
+      unstable_rethrow(error);
       console.error("خطا در دریافت داده از API:", error);
-      versions = [];
+      return <ServiceUnavailable lang={lang} />;
     }
 
     const matchedVersion = findBySlug(versions, versionSlug);
+
+    // Only a successfully loaded list can prove that a version does not exist.
+    if (versionSlug && !matchedVersion && versions.length > 0) {
+      notFound();
+    }
     const currentVersion = matchedVersion || versions[0];
 
     // مقدار دقیقی که در لیست هست (نه رشته‌ی خام URL) به کلاینت داده میشه
@@ -295,6 +295,9 @@ export default async function VersionPage({ params }: VersionPageProps) {
             <div className="px-12">
               <BreadCrumb params={normalizedParams} />
             </div>
+            <h1 className="px-5 mt-4 mb-5 text-xl font-bold text-black dark:text-white">
+              {versionSlug && matchedVersion?.title ? matchedVersion.title : findByUniqueId(mainData, 1458)}
+            </h1>
 
             <div className="mainContainer w-full lg:h-auto  flex flex-col gap-[10px] lg:flex-row lg:items-start lg:justify-between px-2 lg:px-0">
               <div className="centerItem w-full   lg:px-7">
@@ -314,6 +317,7 @@ export default async function VersionPage({ params }: VersionPageProps) {
       </>
     );
   } catch (error) {
+    unstable_rethrow(error);
     const serializedError = {
       message: error instanceof Error ? error.message : "Unknown error",
       stack: error instanceof Error ? error.stack : null,

@@ -1,5 +1,7 @@
+import ServiceUnavailable from "@/components/error/ServiceUnavailable";
+import { isContentMissing, notFoundMetadata, unavailableMetadata } from "../../../../../../lib/seo/content-availability";
 import { type ComponentType } from "react";
-import { notFound } from "next/navigation";
+import { notFound, unstable_rethrow } from "next/navigation";
 import ReactDOM from "react-dom";
 
 import GeneralInfo from "@/components/features/levels/GeneralInfo";
@@ -38,16 +40,26 @@ async function loadPageData({ lang, levelName, tabs }: Params) {
     getTabData(lang, levelName, tabs, levelMeta.id),
   ]);
 
-  if (!singleLevel?.data || !levelTabs?.data) notFound();
+  if (!singleLevel?.data || !levelTabs?.data) {
+    const missing = !singleLevel?.data
+      ? await isContentMissing("levels", String(levelMeta.id))
+      : await isContentMissing("levels", String(levelMeta.id), tabs);
+    if (missing) notFound();
+    return { unavailable: true as const };
+  }
 
-  return { levelMeta, mainData, singleLevel, levelTabs };
+  return { unavailable: false as const, levelMeta, mainData, singleLevel, levelTabs };
 }
 
 export default async function LevelTabPage({ params }: Props) {
   const resolvedParams = await params;
   const { tabs } = resolvedParams;
 
-  const { levelMeta, mainData, singleLevel, levelTabs } = await loadPageData(resolvedParams);
+  const data = await loadPageData(resolvedParams);
+  if (data.unavailable) {
+    return <ServiceUnavailable lang={resolvedParams.lang} />;
+  }
+  const { levelMeta, mainData, singleLevel, levelTabs } = data;
 
   [singleLevel.data.general_info?.png_file, levelTabs.data?.png_file]
     .filter((href): href is string => typeof href === "string" && !!href)
@@ -103,7 +115,10 @@ export async function generateMetadata({ params }: Props) {
     ]);
 
     if (!singleLevel?.data || !levelTabs?.data) {
-      return { title: "صفحه یافت نشد", description: "" };
+      const missing = !singleLevel?.data
+        ? await isContentMissing("levels", String(levelMeta.id))
+        : await isContentMissing("levels", String(levelMeta.id), tabs);
+      return missing ? notFoundMetadata(lang) : unavailableMetadata(lang);
     }
 
     const levelTitle = findByUniqueId(mainData, levelMeta.unique_id);
@@ -134,6 +149,7 @@ export async function generateMetadata({ params }: Props) {
       },
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("❌ Metadata error (LevelTabPage):", error);
     return {
       title: "سطوح متاورس رنگ",

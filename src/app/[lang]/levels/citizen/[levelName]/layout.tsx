@@ -1,3 +1,5 @@
+import ServiceUnavailable from "@/components/error/ServiceUnavailable";
+import { isContentMissing } from "../../../../../lib/seo/content-availability";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
 import { notFound } from "next/navigation";
 import SideBar from "@/components/shared/sidebar/SideBar";
@@ -56,7 +58,10 @@ export default async function LevelLayout({
     getAllLevels(),
   ]);
 
-  if (!singleLevel?.data) notFound();
+  if (!singleLevel?.data) {
+    if (await isContentMissing("levels", String(levelMeta.id))) notFound();
+    return <ServiceUnavailable lang={lang} />;
+  }
 
   // ImageBox needs every tab's media data, so preserve the existing behavior.
   // Start tab requests after the essential level data has resolved.

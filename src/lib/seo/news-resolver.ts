@@ -122,11 +122,10 @@ export async function resolveFlatNewsOutcome(
 export async function resolveFlatNewsRedirect(
   lang: string,
   slug: string,
-  origin: string,
   lookup: (s: string) => Promise<NewsLookupResult> = lookupNewsCategoryBySlug,
 ): Promise<NextResponse> {
   const outcome = await resolveFlatNewsOutcome(lang, slug, lookup);
-  if (outcome.kind === "RESOLVED") return NextResponse.redirect(new URL(outcome.destination, origin), 301);
+  if (outcome.kind === "RESOLVED") return new NextResponse(null, { status: 301, headers: { Location: outcome.destination } });
   if (outcome.kind === "UPSTREAM_TEMPORARY_ERROR") {
     return new NextResponse("Service Unavailable", {
       status: 503,

@@ -39,13 +39,14 @@ export default function LoginMenuModule({ isClosed, tabsMenu, params, sidebarLab
         params += `&realExpireTime=${realExpireTime}`;
         setCookie("auth", params, { path: "/" });
 
-        // ✅ پاک کردن localStorage بعد از بازگشت از بک URL
+        // پاک کردن localStorage بعد از بازگشت از بک URL
         localStorage.removeItem("referral");
         localStorage.removeItem("isDirectReferral");
-      }
 
-      const urlToUse = `${window.location.origin}${pathname.toString()}`;
-      router.push(urlToUse);
+        // فقط پس از بازگشت از SSO، query string را پاک می‌کنیم.
+        // از navigation غیرضروری در بارگذاری عادی صفحه جلوگیری می‌شود.
+        router.replace(pathname);
+      }
     }
   }, [isMounted]);
 
@@ -255,10 +256,10 @@ export default function LoginMenuModule({ isClosed, tabsMenu, params, sidebarLab
               : ""
               } base-transition-1 overflow-hidden bg-primary  rounded-t-[15px] px-4 list-none`}
           >
-            {pathname != `/${params.lang}/citizen/${loggedInUserData?.code}` ? (
+            {pathname != `/${params.lang}/citizens/${loggedInUserData?.code?.toLowerCase()}` ? (
               <li className="border-b border-white dark:border-divider">
                 <Link
-                  href={`/${params.lang}/citizen/${loggedInUserData?.code}`}
+                  href={`/${params.lang}/citizens/${loggedInUserData?.code?.toLowerCase()}`}
                 >
                   <p className="h-[30px] w-full block font-medium">
                     {sidebarLabels?.citizenProfilePage}

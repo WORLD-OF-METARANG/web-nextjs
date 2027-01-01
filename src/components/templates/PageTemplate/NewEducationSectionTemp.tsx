@@ -48,9 +48,9 @@ const NewEducationSectionTemp = ({
 
   return (
     <div className="flex flex-col gap-5 px-3 lg:px-5 justify-center items-center relative">
-      <h1 className="w-full text-center xs:text-start mt-5 text-[18px] text-singleVideo-gray dark:text-white font-azarMehr font-bold">
+      <h2 className="w-full text-center xs:text-start mt-5 text-[18px] text-singleVideo-gray dark:text-white font-azarMehr font-bold">
         {findByUniqueId(mainData, 190)}
-      </h1>
+      </h2>
       <hr className="h-[2px] w-[90%] text-singleVideo-backgroundInput dark:text-dark-background mt-5" />
 
       {videos.length > 0 && (

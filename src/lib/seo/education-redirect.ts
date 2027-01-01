@@ -84,12 +84,11 @@ export async function resolveEducationVideoOutcome(
 export async function resolveEducationVideoRedirect(
   lang: string,
   videoId: string,
-  origin: string,
   lookup: (slug: string) => Promise<VideoLookupResult> = defaultVideoLookup,
 ): Promise<NextResponse> {
   const outcome = await resolveEducationVideoOutcome(lang, videoId, lookup);
   if (outcome.kind === "RESOLVED") {
-    return NextResponse.redirect(new URL(outcome.destination, origin), 301);
+    return new NextResponse(null, { status: 301, headers: { Location: outcome.destination } });
   }
   if (outcome.kind === "UPSTREAM_TEMPORARY_ERROR") {
     return new NextResponse("Service Unavailable", {

@@ -1,6 +1,8 @@
+import ServiceUnavailable from "@/components/error/ServiceUnavailable";
+import { notFound, unstable_rethrow } from "next/navigation";
+import { isContentMissing, notFoundMetadata, unavailableMetadata } from "../../../../../lib/seo/content-availability";
 import SideBar from "@/components/shared/sidebar/SideBar";
 import BreadCrumb from "@/components/shared/BreadCrumb";
-import NotFoundPage from "@/components/error/NotFoundPage";
 import DynamicFooter from "@/components/shared/footer/DynamicFooter";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
@@ -48,20 +50,10 @@ export default async function CitizenBuildings({ params }: CitizenBuildingsProps
     }
 
     if (!profileData?.data) {
-      const [mainData, langArray] = await Promise.all([
-        getMainFile(langData),
-        getLangArray(),
-      ]);
-
-      return (
-        <NotFoundPage
-          lang={lang}
-          params={resolvedParams}
-          langData={langData}
-          langArray={langArray}
-          mainData={mainData}
-        />
-      );
+      if (!(await isContentMissing("citizen", id.toLowerCase()))) {
+        return <ServiceUnavailable lang={lang} />;
+      }
+notFound();
     }
 
     const [mainData, langArray] = await Promise.all([
@@ -120,6 +112,9 @@ export default async function CitizenBuildings({ params }: CitizenBuildingsProps
             <div className="px-12">
               <BreadCrumb params={resolvedParams} />
             </div>
+            <h1 className="px-5 mt-4 mb-5 text-xl font-bold text-black dark:text-white">
+              {isFa ? `بناهای ${fullName}` : `Buildings of ${fullName}`}
+            </h1>
 
             <div className="xl:px-8 lg:px-8 md:px-5 sm:px-5 xs:px-1">
               <InviteBox
@@ -141,6 +136,7 @@ export default async function CitizenBuildings({ params }: CitizenBuildingsProps
       </>
     );
   } catch (error) {
+    unstable_rethrow(error);
     const serializedError = {
       message: error instanceof Error ? error.message : "Unknown error",
       stack: error instanceof Error ? error.stack : null,
@@ -170,11 +166,9 @@ export async function generateMetadata({
     const profileData = await getUserData(id);
 
     if (!profileData?.data) {
-      return {
-        title: isFa ? "404 - پیدا نشد" : "404 - Not found",
-        description: isFa ? "صفحه مورد نظر یافت نشد" : "The requested page could not be found",
-        robots: { index: false, follow: false },
-      };
+      return (await isContentMissing("citizen", id.toLowerCase()))
+        ? notFoundMetadata(lang)
+        : unavailableMetadata(lang);
     }
 
     const fullName = profileData.data?.kyc?.fname

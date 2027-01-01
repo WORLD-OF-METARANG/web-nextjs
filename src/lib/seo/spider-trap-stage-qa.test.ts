@@ -13,10 +13,8 @@ describe("Stage-QA 5226: no unverified prefix stripping, admin final-hop noindex
   it("8. Multi-segment spider-trap concatenations are NOT stripped: clean 404 (corrupted-prefix traps 410)", () => {
     for (const path of [
       "/forgot-password/about",
-      "/about.html/news",
       "/about.html/levels/citizen/undefined/gem",
       "/home-blogs.html/articles/foo/bar/news_10006",
-      "/home-news.html/news/categories/tech",
       "/home-blogs.html/citizens/HM-2000001/wallet-history",
       "/version/a/b/c",
       "/levels/citizen/undefined/gem",
@@ -25,7 +23,11 @@ describe("Stage-QA 5226: no unverified prefix stripping, admin final-hop noindex
       expect(dec.action, path).toBe("not_found");
       if (dec.action === "not_found") expect(dec.headers["X-Robots-Tag"]).toBe("noindex, nofollow");
     }
-    for (const path of ["/undefined/citizens/HM-2000007", "/undefined/news"]) {
+    // News and article addresses behind these prefixes go to the category index.
+    for (const path of ["/undefined/news", "/home-news.html/news/categories/tech"]) {
+      expect(evaluateSeoGuard(path, "metarang.com").action, path).toBe("redirect");
+    }
+    for (const path of ["/undefined/citizens/HM-2000007", "/undefined/education"]) {
       expect(evaluateSeoGuard(path, "metarang.com").action, path).toBe("gone");
     }
     expect(matchVerifiedRedirect("/forgot-password/about")).toBeNull();

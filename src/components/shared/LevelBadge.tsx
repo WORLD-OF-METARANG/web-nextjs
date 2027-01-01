@@ -59,6 +59,12 @@ export default function LevelBadge({
     13: 77,
   };
 
+  // A citizen without a level yet has no level page: link to the level list
+  // instead of producing /levels/citizen/undefined/general-info.
+  const levelHref = urlForGem
+    ? `/${lang}/levels/citizen/${urlForGem}/general-info`
+    : `/${lang}/levels/citizen`;
+
   const uniqueId = levelNumber ? levelUniqueId[levelNumber] : undefined;
   const translatedLabel = uniqueId ? findByUniqueId(mainData, uniqueId) : "";
   const hasTranslation =
@@ -118,7 +124,7 @@ export default function LevelBadge({
         <foreignObject x="0" y="0" width="100" height="29">
           <Link
             onClickCapture={() => setLinkLoading(true)}
-            href={`/${lang}/levels/citizen/${urlForGem}/general-info`}
+            href={levelHref}
            
             className="w-full h-full flex items-center justify-center text-xs font-azarMehr rtl:ms-1 ltr:me-1 mt-px text-black text-center px-1 overflow-hidden wrap-break-word"
           >
@@ -175,7 +181,7 @@ export default function LevelBadge({
         <foreignObject x="0" y="0" width="100" height="29">
           <Link
             onClickCapture={() => setLinkLoading(true)}
-            href={`/${lang}/levels/citizen/${urlForGem}/general-info`}
+            href={levelHref}
             
             className="w-full h-full flex items-center justify-center text-xs font-azarMehr rtl:ms-1 ltr:me-1 mt-px text-white text-center px-1 overflow-hidden wrap-break-word"
           >
@@ -232,7 +238,7 @@ export default function LevelBadge({
         <foreignObject x="0" y="0" width="100" height="29">
           <Link
             onClickCapture={() => setLinkLoading(true)}
-            href={`/${lang}/levels/citizen/${urlForGem}/general-info`}
+            href={levelHref}
             
             className="w-full h-full flex items-center justify-center text-xs font-azarMehr text-white rtl:ms-1 ltr:me-1 mt-px text-center px-1 overflow-hidden wrap-break-word"
           >
@@ -289,7 +295,7 @@ export default function LevelBadge({
         <foreignObject x="0" y="0" width="100" height="29">
           <Link
             onClickCapture={() => setLinkLoading(true)}
-            href={`/${lang}/levels/citizen/${urlForGem}/general-info`}
+            href={levelHref}
             
             className="w-full h-full flex items-center justify-center text-xs font-azarMehr text-white dark:text-black text-center rtl:ms-1 ltr:me-1 mt-px overflow-hidden wrap-break-word"
           >

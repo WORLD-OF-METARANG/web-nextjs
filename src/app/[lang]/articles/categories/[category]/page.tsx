@@ -1,4 +1,7 @@
 // src/app/[lang]/articles/categories/[category]/page.tsx
+import ServiceUnavailable from "@/components/error/ServiceUnavailable";
+import { unavailableMetadata } from "../../../../../lib/seo/content-availability";
+import { notFound, unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 import Link from "next/link";
 import BreadCrumb from "@/components/shared/BreadCrumb";
@@ -29,11 +32,13 @@ export async function generateMetadata({ params  }: CategoryPageProps) {
     const categorySlug = decodeURIComponent(resolvedParams.category);
     const siteUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://metarang.com";
 
-    const { data: articlesData } = await supabase
+    const { data: articlesData, error: articlesError } = await supabase
       .from("articles")
       .select("*")
       .eq("categorySlug", categorySlug)
       .order("date", { ascending: false });
+
+    if (articlesError) return unavailableMetadata(lang);
 
     const categoryArticles = articlesData || [];
 
@@ -76,6 +81,7 @@ export async function generateMetadata({ params  }: CategoryPageProps) {
       },
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("❌ Metadata error (LevelsPage):", error);
 
     return {
@@ -98,29 +104,19 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     // CategoryHeader (تصویرش LCP هست) بهش نیاز داره. فقط برای ساخت
     // schema/notFound/header استفاده می‌شه؛ دیگه به CategorySorted پاس
     // داده نمی‌شه (اون خودش فچ مستقل خودش رو داره، پایین‌تر).
-    const { data: articlesData } = await supabase
+    const { data: articlesData, error: articlesError } = await supabase
       .from("articles")
       .select("*")
       .eq("categorySlug", categorySlug)
       .order("date", { ascending: false });
 
+    if (articlesError) {
+      return <ServiceUnavailable lang={lang} />;
+    }
+
     const categoryArticles = articlesData || [];
 
-    if (categoryArticles.length === 0) {
-      return (
-        <div className="text-center py-20 text-matn-2-500">
-          <h2 className="text-2xl font-semibold mb-4 dark:text-white">
-            دسته‌ای با نام «{categorySlug}» پیدا نشد 😕
-          </h2>
-          <Link
-            href={`/${lang}/articles`}
-            className="text-blue-600 hover:underline"
-          >
-            بازگشت به لیست مقالات
-          </Link>
-        </div>
-      );
-    }
+    if (categoryArticles.length === 0) notFound();
 
     const { category: catName, subCategory, categoryImage, categoryDec } =
       categoryArticles[0];
@@ -204,6 +200,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       </section>
     );
   } catch (error) {
+    unstable_rethrow(error);
     const serializedError = {
       message:
         error instanceof Error ? error.message : "Unknown error",

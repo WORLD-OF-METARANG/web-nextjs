@@ -116,15 +116,15 @@ export default function ArticleCard({
           <>
             <span className="font-azarMehr text-matn-2">/</span>
 
-            <Link
-              href={`/${params.lang}/articles/categories/${item.categorySlug}/${item.subCategory}`}
+            {/* Sub-categories have no route of their own, so this is not a link. */}
+            <span
               className="pointer-events-auto text-start text-matn-2 whitespace-nowrap font-medium font-azarMehr text-[13px] 3xl:text-[16px] truncate"
               data-tooltip-id={subCategoryTooltipId}
             >
               {item.subCategory.length > 30
                 ? item.subCategory.slice(0, 25) + "..."
                 : item.subCategory}
-            </Link>
+            </span>
 
             <ReactTooltip
               id={subCategoryTooltipId}
@@ -174,7 +174,7 @@ export default function ArticleCard({
       {/* نویسنده و آمار */}
       <div className="relative w-[95%] pb-2 flex flex-row justify-between items-center z-1 pointer-events-none">
         <Link
-          href={`/${params.lang}/citizens/${item.author.citizenId}`}
+          href={`/${params.lang}/citizens/${String(item.author.citizenId).toLowerCase()}`}
           aria-label="Author profile"
           className="pointer-events-auto"
         >

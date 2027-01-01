@@ -38,7 +38,7 @@ export default function InviteListCard({
         <Link
           target="_blank"
           className="min-h-[30px] uppercase text-primary font-medium font-azarMehr text-[10px] lg:text-[16px] cursor-pointer"
-          href={`/${params.lang}/citizens/${item.code}`}
+          href={`/${params.lang}/citizens/${item.code?.toLowerCase()}`}
           title={`Go to citizen ${item.code}`} // Optional
           aria-label={`Go to citizen ${item.code}`}
         >

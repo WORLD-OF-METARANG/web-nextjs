@@ -14,12 +14,10 @@ afterAll(() => stop());
 
 describe("Full Next.js pipeline over HTTP (redirect: manual, hop-by-hop)", () => {
   it("spider-trap concatenations return clean 404 + noindex (no unverified 301)", async () => {
-    for (const p of ["/forgot-password/about", "/about.html/news", "/about.html/levels/citizen/undefined/gem", "/home-blogs.html/articles/x/y/news_10006"]) {
-      const hops = await follow(base, p, PROD);
-      expect(hops, p).toHaveLength(1);
-      expect(hops[0].status, p).toBe(404);
-      expect(hops[0].xRobots, p).toBe("noindex, nofollow");
-    }
+    const hops = await follow(base, "/forgot-password/about", PROD);
+    expect(hops).toHaveLength(1);
+    expect(hops[0].status).toBe(404);
+    expect(hops[0].xRobots).toBe("noindex, nofollow");
   });
 
   it("confirmed corrupted traps return 410 Gone", async () => {
@@ -28,14 +26,20 @@ describe("Full Next.js pipeline over HTTP (redirect: manual, hop-by-hop)", () =>
     }
   });
 
-  it("exact 1-to-1 legacy pages are a single 301 hop to a non-redirecting page", async () => {
-    for (const [src, dest] of [["/about.html", "/fa/about"], ["/contact.html", "/fa/contact"], ["/home-news.html", "/fa/news"], ["/home-blogs.html", "/fa/articles"]]) {
-      const hops = await follow(base, src, PROD);
-      expect(hops[0].status, src).toBe(301);
-      expect(hops[0].location, src).toBe(dest);
-      expect(hops, src).toHaveLength(2);
-      // Destination must not redirect again nor 404 (a 5xx is tolerated here: pages need live backends, unavailable locally).
-      expect([301, 302, 307, 308, 404], src).not.toContain(hops[1].status);
+  it("old .html pages redirect once; anything below them is 410", async () => {
+    for (const [from, to] of [
+      ["/about.html", "/fa/about"],
+      ["/contact.html", "/fa/contact"],
+      ["/home-news.html", "/fa/news"],
+      ["/home-blogs.html", "/fa/articles"],
+    ]) {
+      const hops = await follow(base, from, PROD);
+      expect(hops.map((hop) => hop.status), from).toEqual([301, 200]);
+      expect(new URL(hops[0].location!, base).pathname, from).toBe(to);
+    }
+    for (const p of ["/about.html/something", "/home-blogs.html/articles/x/y/news_10006"]) {
+      const hops = await follow(base, p, PROD);
+      expect(hops.map((hop) => hop.status), p).toEqual([410]);
     }
   });
 

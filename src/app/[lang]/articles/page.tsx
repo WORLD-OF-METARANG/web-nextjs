@@ -13,7 +13,8 @@ import {
 } from "@/components/utils/actions";
 
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
-import { articles } from "@/components/utils/articles";
+import { supabase } from "@/utils/lib/supabaseClient";
+import { buildArticleListItems } from "../../../lib/seo/article-list";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
 const baseUrl = "https://metarang.com";
 const imageUrl = "https://metarang.com/_next/image?url=%2Flogo.png&w=128&q=75";
@@ -91,17 +92,16 @@ export default async function ArticlesPage({ params }: ArticlesPageProps) {
     // می‌شه؛ بقیه‌ی صفحه فوراً میاد و فقط همین بخش تا رسیدن دیتا اسکلت
     // نشون می‌ده.
 
-    const articleListItems = articles
-      .filter((article) => Boolean(article?.title && article?.slug && article?.category))
-      .map((article, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        item: {
-          "@type": "WebPage",
-          name: article.title,
-          url: `${baseUrl}${langPrefix}/articles/categories/${encodeURIComponent(article.category)}/${encodeURIComponent(article.slug)}`,
-        },
-      }));
+    // Same source as the article cards. On failure the list is simply omitted.
+    const { data: latestArticles } = await supabase
+      .from("articles")
+      .select("title,slug,categorySlug")
+      .order("date", { ascending: false })
+      .limit(10);
+    const articleListItems = buildArticleListItems(
+      latestArticles ?? [],
+      `${baseUrl}${langPrefix}`,
+    );
 
     return (
       <section

@@ -1,10 +1,9 @@
-import { NextRequest } from "next/server";
 import { resolveEducationVideoRedirect } from "../../../../../lib/seo/education-redirect";
 
 export async function GET(
-  request: NextRequest,
+  _request: Request,
   context: { params: Promise<{ lang: string; videoId: string }> },
 ) {
   const { lang, videoId } = await context.params;
-  return resolveEducationVideoRedirect(lang, videoId, request.nextUrl.origin);
+  return resolveEducationVideoRedirect(lang, videoId);
 }

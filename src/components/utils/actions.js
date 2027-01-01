@@ -672,7 +672,8 @@ export async function getSingleLevel(levelId) {
 
 export const getUserData = cache(async function getUserData(
   _userId,
-  timeoutMs = 0
+  timeoutMs = 0,
+  dataContext = "profile"
 ) {
   const sanitizedId =
     sanitizePathSegment(_userId);
@@ -706,8 +707,15 @@ export const getUserData = cache(async function getUserData(
         : {}),
     };
 
+    // The context discriminator is strictly test-only. Production keeps
+    // the exact existing citizen API URL and response contract.
+    const contextQuery =
+      process.env.PLAYWRIGHT_E2E === "true" && dataContext === "referral"
+        ? "?__mock_context=referral"
+        : "";
+
     const res = await fetch(
-      `${apiBaseUrl}/api/citizen/${encodeURIComponent(id)}`,
+      `${apiBaseUrl}/api/citizen/${encodeURIComponent(id)}${contextQuery}`,
       requestOptions
     );
 

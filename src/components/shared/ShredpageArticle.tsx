@@ -2,6 +2,7 @@
 
 import { useState, useRef } from "react";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { CLoseIcon } from "@/svgs/index";
 import { Arrow } from "@/svgs/SvgEducation";
 
@@ -35,9 +36,9 @@ export default function ShareArticlePage({
     { id: 5, img: "/shared/linkedin.png", title: "Linkedin" },
   ];
 
-  // لینک کامل با categorySlug
-const categorySlug = article?.categorySlug ?? "all"; // fallback امن
-const fullUrl = `https://metarang.com/${params.lang}/articles/categories/${categorySlug}/${params.slug}`;
+  // The dialog is used by both article and news pages, so share the current
+  // page instead of assuming the articles section.
+  const fullUrl = `https://metarang.com${usePathname()}`;
 
 
   // کپی لینک

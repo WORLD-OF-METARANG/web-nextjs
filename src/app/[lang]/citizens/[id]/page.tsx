@@ -1,7 +1,9 @@
+import ServiceUnavailable from "@/components/error/ServiceUnavailable";
+import { notFound, unstable_rethrow } from "next/navigation";
+import { isContentMissing, notFoundMetadata, unavailableMetadata } from "../../../../lib/seo/content-availability";
 import dynamic from "next/dynamic";
 import { Suspense } from "react";
 
-// import NotFoundPage from "@/components/error/NotFoundPage";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
 
@@ -63,6 +65,13 @@ export default async function CitizenSinglePage({
     /* -------------------------------------------------------------- */
 
     const mainData = await getMainFile(langData);
+
+    if (!profileData?.data) {
+      if (!(await isContentMissing("citizen", id.toLowerCase()))) {
+        return <ServiceUnavailable lang={lang} />;
+      }
+      notFound();
+    }
     const sidebarLabels = buildSidebarLabels(mainData);
 
     /* -------------------------------------------------------------- */
@@ -158,6 +167,7 @@ export default async function CitizenSinglePage({
       </>
     );
   } catch (error) {
+    unstable_rethrow(error);
     const serializedError = {
       message:
         error instanceof Error
@@ -222,10 +232,9 @@ export async function generateMetadata({
     const profileData = await getUserData(id);
 
     if (!profileData?.data) {
-      return {
-        title: "صفحه یافت نشد",
-        description: "شهروند مورد نظر پیدا نشد",
-      };
+      return (await isContentMissing("citizen", id.toLowerCase()))
+        ? notFoundMetadata(lang)
+        : unavailableMetadata(lang);
     }
 
     const description =

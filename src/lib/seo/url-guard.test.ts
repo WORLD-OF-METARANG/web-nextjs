@@ -1,12 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
-import { middleware } from "../../middleware";
+import { proxy } from "../../proxy";
 import { evaluateSeoGuard, VALID_LOCALES } from "./url-guard";
 import {
   matchesPhysicalWebNextjsRoute,
   validateRedirectCandidate,
 } from "./destination-validator";
 import { VERIFIED_EXACT_REDIRECT_RULES } from "./redirect-registry";
+
+vi.mock("./route-status", () => ({ resolveRouteStatus: async () => "ok" }));
 
 describe("SEO URL Guard, Verified RedirectRegistry & Middleware Integration (Stage 6)", () => {
   it("1. Returns 410 Gone ONLY for explicitly confirmed permanently corrupted crawler-trap patterns", () => {
@@ -55,8 +57,6 @@ describe("SEO URL Guard, Verified RedirectRegistry & Middleware Integration (Sta
       ["/news/categories/tech", "/fa/news/categories/tech"],
       ["/fa/citizens/HM-2000001/wallet-history", "/fa/citizens/hm-2000001/wallet"],
       ["/fa/levels/citizen//general-info", "/fa/levels/citizen"],
-      ["/about.html", "/fa/about"],
-      ["/contact.html", "/fa/contact"],
       ["/rand-id/hm", "/fa/rand-id/hm"],
     ];
 
@@ -97,24 +97,24 @@ describe("SEO URL Guard, Verified RedirectRegistry & Middleware Integration (Sta
     expect(invalidLoc.action).toBe("not_found");
   });
 
-  it("7. Enforces X-Robots-Tag: noindex, nofollow on dev-nextjs.metarang.com and runs real NextRequest middleware", () => {
+  it("7. Enforces X-Robots-Tag: noindex, nofollow on dev-nextjs.metarang.com and runs real NextRequest proxy", async () => {
     const devReq = new NextRequest("https://dev-nextjs.metarang.com/fa/about", {
       headers: { host: "dev-nextjs.metarang.com" },
     });
-    const devRes = middleware(devReq);
+    const devRes = await proxy(devReq);
     expect(devRes.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
 
     const notFoundReq = new NextRequest("https://metarang.com/unknown-path-xyz", {
       headers: { host: "metarang.com" },
     });
-    const notFoundRes = middleware(notFoundReq);
+    const notFoundRes = await proxy(notFoundReq);
     expect(notFoundRes.status).toBe(404);
     expect(notFoundRes.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
 
     const goneReq = new NextRequest("https://metarang.com/undefined", {
       headers: { host: "metarang.com" },
     });
-    const goneRes = middleware(goneReq);
+    const goneRes = await proxy(goneReq);
     expect(goneRes.status).toBe(410);
   });
 });

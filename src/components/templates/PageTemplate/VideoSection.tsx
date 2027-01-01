@@ -10,7 +10,7 @@ import NewEducationSectionTemp from "./NewEducationSectionTemp";
 import SingleVideoSlugModule from "@/components/features/video/SingleVideoSlugModule";
 import { useEffect, useState } from "react";
 import axios from "axios";
-import DynamicDetails from "@/components/features/video/DynamicDetails";
+import SingleVideoDetailsModule from "@/components/features/video/SingleVideoDetailsModule";
 import { AnimatePresence } from "motion/react";
 import SharedPageVideos from "@/components/features/video/SharedPageVideos";
 
@@ -73,7 +73,7 @@ useEffect(() => {
             mainData={mainData}
           />
           {/* DESC / send comment */}
-          <DynamicDetails
+          <SingleVideoDetailsModule
             DataVideo={DataVideo}
             // translateSingleVideo={translateSingleVideo}
             mainData={mainData}

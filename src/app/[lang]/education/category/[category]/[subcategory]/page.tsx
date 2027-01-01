@@ -1,6 +1,8 @@
+import ServiceUnavailable from "@/components/error/ServiceUnavailable";
+import { notFound, unstable_rethrow } from "next/navigation";
+import { isContentMissing, notFoundMetadata, unavailableMetadata } from "../../../../../../lib/seo/content-availability";
 import dynamic from "next/dynamic";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
-import NotFoundPage from "@/components/error/NotFoundPage";
 import {
   getTranslation,
   getMainFile,
@@ -54,30 +56,18 @@ export default async function EducationSubcategory({ params }:EducationSubcatego
     try {
       subCategoryData = await getSubcategoryData(resolvedParams.category, resolvedParams.subcategory);
     } catch (error: any) {
+      unstable_rethrow(error);
       if (error.message?.startsWith("404")) {
-        return (
-          <NotFoundPage
-            lang={lang}
-            params={resolvedParams}
-            langData={langData}
-            langArray={langArray}
-            mainData={mainData}
-          />
-        );
+        notFound();
       }
       throw error;
     }
 
     if (!subCategoryData) {
-      return (
-        <NotFoundPage
-          lang={lang}
-          params={resolvedParams}
-          langData={langData}
-          langArray={langArray}
-          mainData={mainData}
-        />
-      );
+      if (!(await isContentMissing("tutorials", "categories", resolvedParams.category, resolvedParams.subcategory))) {
+        return <ServiceUnavailable lang={lang} />;
+      }
+      notFound();
     }
 
     const subcategoryCanonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}`;
@@ -163,6 +153,7 @@ export default async function EducationSubcategory({ params }:EducationSubcatego
       </>
     );
   } catch (error) {
+    unstable_rethrow(error);
   const serializedError = {
     message:
       error instanceof Error ? error.message : "Unknown error",
@@ -185,6 +176,11 @@ export async function generateMetadata({ params }:EducationSubcategoryProps) {
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
     const subCategoryData = await getSubcategoryData(resolvedParams.category, resolvedParams.subcategory);
+    if (!subCategoryData) {
+      return (await isContentMissing("tutorials", "categories", resolvedParams.category, resolvedParams.subcategory))
+        ? notFoundMetadata(lang)
+        : unavailableMetadata(lang);
+    }
 
     const canonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}`;
     const metaDescription = (await makeLessCharacter(subCategoryData.description)) ||
@@ -212,12 +208,12 @@ export async function generateMetadata({ params }:EducationSubcategoryProps) {
       },
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("[Education subcategory metadata] Failed:", error);
     return {
       title: lang === "fa" ? decodeURIComponent(resolvedParams.subcategory) + " | آموزش متاورس رنگ" : decodeURIComponent(resolvedParams.subcategory) + " | MetaRang Education",
       description: lang === "fa" ? "اطلاعات و آموزش‌های این زیر‌دسته در متاورس رنگ." : "Educational content and resources in this MetaRang subcategory.",
       alternates: { canonical: "https://metarang.com/" + lang + "/education/category/" + encodeURIComponent(resolvedParams.category) + "/" + encodeURIComponent(resolvedParams.subcategory) },
-      robots: { index: false, follow: false },
     };
   }
 }

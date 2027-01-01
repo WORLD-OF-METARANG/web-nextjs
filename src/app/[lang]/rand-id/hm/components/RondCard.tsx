@@ -148,7 +148,7 @@ const RondCard: React.FC<RondCardProps> = ({ item, mainData, params }) => {
                             </div>
 
                             {/* icons */}
-                            <div className="flex flex-row-reverse items-center justify-start gap-2 w-[90%] overflow-x-hidden ">
+                            <div tabIndex={0} className="flex flex-row-reverse items-center justify-start gap-2 w-[90%] overflow-x-hidden ">
 
                                 {/* آیکون‌های اصلی */}
                                 {topKeys.map((key) => {
@@ -158,16 +158,19 @@ const RondCard: React.FC<RondCardProps> = ({ item, mainData, params }) => {
                                     const isActive = selectedCurrency.key === currency.key;
 
                                     return (
-                                        <div
+                                        <button
+                                            type="button"
                                             key={currency.key}
+                                            aria-label={currency.label}
+                                            aria-pressed={isActive}
                                             onClick={() => setSelectedCurrency(currency)}
-                                            className={`w-[40px] h-[40px] px-1 pt-6 pb-6 flex items-center justify-center  border-solid border-t-0 border-x-0
+                                            className={`appearance-none bg-transparent text-inherit w-[40px] h-[40px] px-1 pt-6 pb-6 flex items-center justify-center border-solid border-t-0 border-x-0
                 border-b-2 cursor-pointer
                 ${isActive ? "border-primary " : "border-transparent"}
             `}
                                         >
                                             <SafeHtml as="div" allowSvg html={currency.icon} />
-                                        </div>
+                                        </button>
                                     );
                                 })}
 
@@ -201,7 +204,7 @@ const RondCard: React.FC<RondCardProps> = ({ item, mainData, params }) => {
                     <div className="flex justify-center">
                         <button
                             onClick={() => setModalOpen(true)}
-                            className="bg-primary-tint-1/15  w-max font-semibold text-sm px-5 md:px-10 border dark:hover:border-primary hover:border-primary text-primary dark:border-transparent  py-3 rounded-xl transition"
+                            className="bg-primary-tint-1/15 dark:bg-primary-shade-1/25 w-max font-semibold text-sm px-5 md:px-10 border dark:hover:border-primary hover:border-primary text-primary dark:border-transparent py-3 rounded-xl transition"
                         >
                             {findByUniqueId(mainData, 1488)}
                         </button>

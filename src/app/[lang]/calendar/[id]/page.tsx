@@ -8,7 +8,9 @@ import BreadCrumb from "@/components/shared/BreadCrumb";
 import { mapEvents, MappedEventItem, EventItem } from "@/utils/mapEvents";
 import SingleEventCalendarClient from "@/components/templates/envent/SingleEventCalendarClient";
 // import htmlTruncate from "html-truncate";
-import CustomErrorPage from "@/components/error/CustomErrorPage";
+import { notFound } from "next/navigation";
+import ServiceUnavailable from "@/components/error/ServiceUnavailable";
+import { isContentMissing, notFoundMetadata, unavailableMetadata } from "../../../../lib/seo/content-availability";
 import CleanAutoRetryParam  from "@/components/system/CleanAutoRetryParam";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
@@ -118,14 +120,12 @@ const mainData = await getMainFile(langData);
   };
 }
 catch (error) {
-    console.error("❌ Metadata error (LevelsPage):", error);
+    console.error("❌ Metadata error (EventPage):", error);
 
-    return {
-      title: lang === "fa" ? "رویداد تقویم | متاورس رنگ" : "Calendar Event | MetaRang",
-      description: lang === "fa" ? "جزئیات رویداد در تقویم رویدادهای متاورس رنگ." : "Event details in the MetaRang events calendar.",
-      alternates: { canonical: "https://metarang.com/" + lang + "/calendar/" + encodeURIComponent(resolvedParams.id) },
-      robots: { index: false, follow: false },
-    };
+    // Only a confirmed API 404 is noindex; an outage must not drop a real event.
+    return (await isContentMissing("calendar", resolvedParams.id))
+      ? notFoundMetadata(lang)
+      : unavailableMetadata(lang);
   }
 }
 
@@ -167,6 +167,7 @@ export default async function EventPage({ params }: EventPageProps ) {
           <CleanAutoRetryParam />
           <div className="px-12">
             <BreadCrumb params={resolvedParams} eventTitle={cleanTitle} />
+            <h1 className="mt-4 mb-2 text-xl font-bold text-black dark:text-white">{cleanTitle}</h1>
           </div>
 
           <div className=" w-full h-auto flex flex-col items-center lg:gap-0 font-['AzarMehr'] lg:flex-row lg:items-start">
@@ -185,17 +186,9 @@ export default async function EventPage({ params }: EventPageProps ) {
     </>
   );
 } catch (error) {
-  const serializedError = {
-    message:
-      error instanceof Error ? error.message : "Unknown error",
-    stack:
-      error instanceof Error ? error.stack : null,
-    name:
-      error instanceof Error ? error.name : "Error",
-  };
+  console.error("❌ Error in EventPage:", error);
 
-  console.error("❌ Error in EvenntPage:", serializedError);
-
-  return <CustomErrorPage error={serializedError} />;
+  if (await isContentMissing("calendar", resolvedParams.id)) notFound();
+  return <ServiceUnavailable lang={lang} />;
 }
 }

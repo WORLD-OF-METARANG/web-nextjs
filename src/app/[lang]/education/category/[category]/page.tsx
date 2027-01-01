@@ -1,6 +1,8 @@
+import ServiceUnavailable from "@/components/error/ServiceUnavailable";
+import { notFound, unstable_rethrow } from "next/navigation";
+import { isContentMissing, notFoundMetadata, unavailableMetadata } from "../../../../../lib/seo/content-availability";
 import dynamic from "next/dynamic";
 // import { Suspense } from "react";
-import NotFoundPage from "@/components/error/NotFoundPage";
 
 const BreadCrumb = dynamic(() => import("@/components/shared/BreadCrumb"),);
 
@@ -46,30 +48,18 @@ export default async function EducationCategory({ params }: EducationCategoryPro
     try {
       CategoryData = await getEducationSingleCategory(resolvedParams.category);
     } catch (error: any) {
+      unstable_rethrow(error);
       if (error.message?.startsWith("404")) {
-        return (
-          <NotFoundPage
-            lang={lang}
-            params={resolvedParams}
-            langData={langData}
-            langArray={langArray}
-            mainData={mainData}
-          />
-        );
+        notFound();
       }
       throw error;
     }
 
     if (!CategoryData) {
-      return (
-        <NotFoundPage
-          lang={lang}
-          params={resolvedParams}
-          langData={langData}
-          langArray={langArray}
-          mainData={mainData}
-        />
-      );
+      if (!(await isContentMissing("tutorials", "categories", resolvedParams.category))) {
+        return <ServiceUnavailable lang={lang} />;
+      }
+      notFound();
     }
 
     const categoryPageUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}`;
@@ -114,6 +104,7 @@ export default async function EducationCategory({ params }: EducationCategoryPro
       </>
     );
   } catch (error) {
+    unstable_rethrow(error);
     const serializedError = {
       message:
         error instanceof Error ? error.message : "Unknown error",
@@ -136,6 +127,11 @@ export async function generateMetadata({ params }: EducationCategoryProps) {
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
     const CategoryData = await getEducationSingleCategory(resolvedParams.category);
+    if (!CategoryData) {
+      return (await isContentMissing("tutorials", "categories", resolvedParams.category))
+        ? notFoundMetadata(lang)
+        : unavailableMetadata(lang);
+    }
 
     const canonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}`;
 
@@ -159,9 +155,6 @@ export async function generateMetadata({ params }: EducationCategoryProps) {
       },
     };
   } catch {
-    return {
-      title: "خطایی رخ داده است صفحه یافت نشد",
-      description: "دسته بندی یافت نشد",
-    };
+    return unavailableMetadata(lang);
   }
 }
