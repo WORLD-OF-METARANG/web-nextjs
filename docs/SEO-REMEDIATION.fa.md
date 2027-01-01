@@ -27,7 +27,7 @@
 | `www` | 301 (رفتار `staging`) |
 | `middleware.ts` و `proxy.ts` | یکی شدند در `src/proxy.ts` |
 | محتوای ناموجود یا قطعی بک‌اند | 404 یا 503 واقعی |
-| noindex زیرتب‌های شهروند | رفتار `staging` حفظ شد؛ **نیازمند تأیید** |
+| noindex زیرتب‌های شهروند | رفتار `staging` حفظ شد (تأیید شده) |
 
 ایرادهای کد `staging` که در همین merge اصلاح شد:
 
@@ -35,7 +35,7 @@
 2. matcher فایل‌های `.mjs`، `.avif`، `.JPEG` و `.zip` را استثنا نمی‌کرد و فایل‌های `maplibre` و `nevisande.avif` به 404 می‌رسیدند (از کد؛ تست تازه همه‌ی فایل‌های `public/` را کنترل می‌کند).
 3. ریدایرکت خبر و ویدیو آدرس مطلق بر پایه‌ی host داخلی سرور می‌ساخت؛ اکنون نسبی است.
 
-**نکته‌ی مهم noindex:** ۶۵۴ آدرس `wallet-history` و `features-summary` به صفحه‌ی `wallet` و `summary` می‌روند و این صفحه‌ها به‌صورت پیش‌فرض noindex هستند. اگر باید ایندکس شوند: `NEXT_PUBLIC_INDEX_CITIZEN_SUBTABS=true`. این تنظیم با قانون ۱۴ سند مادر هم مرتبط است.
+**noindex تأیید شد (۲۰۲۷-۰۱-۰۱):** صفحه‌های `wallet`، `summary` و `buildings` شهروند noindex می‌مانند. ۶۵۴ آدرس `wallet-history` و `features-summary` به این صفحه‌ها ریدایرکت می‌شوند و در گوگل ایندکس نمی‌شوند؛ این رفتار مورد انتظار است. `NEXT_PUBLIC_INDEX_CITIZEN_SUBTABS` نباید `true` شود.
 
 ## ۳. مشکلات اصلاح‌شده
 
@@ -54,7 +54,7 @@
 
 بازپخش ۱۰۹۹ آدرس پس از merge: ۸۲۹ به 200 می‌رسند، ۱۷۳ کد 410 و ۹۷ کد 404 می‌دهند و 503 صفر است. سه مورد دو پرش ریدایرکت دارند. مقصد خبر و ویدیو به وجود همان محتوا در داده‌ی واقعی وابسته است.
 
-Unit و Integration: ‏۴۳۰ از ۴۳۰. HTTP: ‏۶ از ۶. تست مرورگری اصلی: ۷ از ۷. build موفق.
+Unit و Integration: ‏۴۳۳ از ۴۳۳. HTTP: ‏۶ از ۶. تست مرورگری اصلی: ۷ از ۷. build موفق.
 
 ## ۴. وضعیت W-001 تا W-024
 
@@ -94,13 +94,14 @@ Unit و Integration: ‏۴۳۰ از ۴۳۰. HTTP: ‏۶ از ۶. تست مرور
 | sitemap ویدیو آدرس قدیمی می‌سازد | `sitemap-generator-service/internal/sitemap/builder.go`، تابع `VideoURLs` | هر ویدیو در sitemap یک ریدایرکت است | ساخت آدرس نهایی با اسلاگ دسته و زیردسته |
 | `<loc>` رمزگذاری URL ندارد | همان فایل: فقط `html.EscapeString` | اسلاگ یا عنوان دارای فاصله یا حرف غیرلاتین خلاف استاندارد sitemap است؛ وجود چنین داده‌ای تأییدنشده | `url.PathEscape` روی هر بخش |
 | هر GET یک بازدید ثبت می‌کند | `training-service`: `GetVideoBySlug`؛ `calendar-service`: `GetEvent` | بررسی کد پاسخ در فرانت می‌تواند آمار بازدید را بالا ببرد (حداکثر یک بار در دقیقه برای هر محتوا در هر پردازه) | endpoint بررسی وجود بدون ثبت بازدید، یا عدم ثبت برای درخواست سرور |
+| sitemap صفحه‌های noindex | `sitemap_service.go`: ‏`user-wallet.xml`، `user-lands.xml`، `user-buildings.xml` | در سرچ کنسول «Submitted URL marked noindex» می‌شود | حذف این سه فایل از تولید و از sitemap index |
 | ریت‌لیمیت | `k8s/kong/kong-config.yaml`: ‏`/api/citizen` ۶۰ در دقیقه و ۱۰۰۰ در ساعت | اگر سرور سایت از Kong بگذرد، 429 می‌گیرد | استثنای IP سرور. فرانت با 429 دخالتی نمی‌کند و نتیجه را ۶۰ ثانیه نگه می‌دارد |
 
 ## ۶. کارهای لازم به ترتیب
 
 1. PR به `staging` و بازبینی آن.
 2. روی staging: ‏`scripts/seo/replay-gsc-urls.py`، چند ریدایرکت خبر و ویدیو، چند محتوای واقعی که باید 200 بدهند، و نقشه‌ها.
-3. تصمیم درباره‌ی noindex زیرتب‌های شهروند.
+3. حذف sitemapهای `wallet`، `summary` و `buildings` در بک‌اند.
 4. رفع موارد بک‌اند و سرور.
 5. پس از production: پایش 404، 5xx و لاگ Googlebot.
 
