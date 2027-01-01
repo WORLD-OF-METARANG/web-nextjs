@@ -1,5 +1,6 @@
+import { categoryIndexFor } from "./lib/seo/legacy-urls";
 import { readdirSync } from "node:fs";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
 
 const resolveRouteStatus = vi.hoisted(() => vi.fn());
@@ -23,8 +24,8 @@ describe("proxy redirects and rejects", () => {
   it.each([
     "/about.html/something",
     "/contact.html/calendar/753",
-    "/home-news.html/news",
-    "/home-blogs.html/news/categories/rang",
+    "/home-news.html/education",
+    "/home-blogs.html/news/other",
   ])("answers 410 for the removed page %s", async (path) => {
     const response = await proxy(request(path));
     expect(response.status).toBe(410);
@@ -53,7 +54,7 @@ describe("proxy redirects and rejects", () => {
   );
 
   it.each([
-    ["/undefined/news/categories/rang", 410],
+    ["/undefined/education/category", 410],
     ["/xx/news/categories/rang", 404],
   ])("rejects the junk prefix in %s", async (path, status) => {
     await expect(proxy(request(path))).resolves.toMatchObject({ status });
@@ -98,5 +99,38 @@ describe("proxy status", () => {
   it("skips in-app navigation and prefetch requests", async () => {
     await proxy(request("/en/citizens/hm-123", { "sec-fetch-dest": "empty" }));
     expect(resolveRouteStatus).not.toHaveBeenCalled();
+  });
+});
+
+describe("news and article addresses behind a broken prefix", () => {
+  beforeEach(() => vi.stubGlobal("fetch", vi.fn()));
+
+  it.each([
+    ["/undefined/articles/categories/geometry/BL_10008", "/fa/articles/categories"],
+    ["/&/news/categories/technology/news_10026", "/fa/news/categories"],
+    ["/$/news/categories/digital-governance", "/fa/news/categories"],
+    ["/about.html/news/categories/geometry/news_10009", "/fa/news/categories"],
+    ["/home-news.html/articles", "/fa/articles/categories"],
+    ["/about/news/categories/character-and-avatar", "/fa/news/categories"],
+    ["/version/articles/categories/algorithms/BL_10041", "/fa/articles/categories"],
+    ["/forgot-password/news/categories/metaverse-rang", "/fa/news/categories"],
+  ])("redirects %s once to the section's categories", async (path, target) => {
+    const response = await proxy(new NextRequest(`https://metarang.com${path}`));
+    expect(response.status).toBe(301);
+    expect(response.headers.get("location")).toBe(`https://metarang.com${target}`);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("stays a single hop on the www host", async () => {
+    const response = await proxy(new NextRequest("https://www.metarang.com/undefined/news/categories/rang"));
+    expect(response.headers.get("location")).toBe("https://metarang.com/fa/news/categories");
+  });
+
+  it.each([
+    "/about/education/category/articles/digital-governance/L9tEW64WJP7OSSe",
+    "/fa/news/categories/rang",
+    "/unknown/news/categories/rang",
+  ])("does not redirect %s to a category index", async (path) => {
+    expect(categoryIndexFor(path)).toBeNull();
   });
 });

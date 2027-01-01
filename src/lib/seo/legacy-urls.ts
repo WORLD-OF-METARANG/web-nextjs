@@ -11,7 +11,30 @@ export const REMOVED_LEGACY_PAGES = [
   "home-news.html",
 ] as const;
 
+/*
+ * News and article addresses behind a broken first segment, exactly as Search
+ * Console reported them. No code producing these prefixes was found. Their
+ * content cannot be identified reliably, so they go to the static category
+ * index of the same section.
+ */
+const BROKEN_PREFIXES = new Set<string>([
+  ...REMOVED_LEGACY_PAGES,
+  "undefined",
+  "&",
+  "$",
+  "about",
+  "version",
+  "forgot-password",
+]);
+const CONTENT_URL_RE = /^\/([^/]+)\/(news|articles)(?:\/categories(?:\/.*)?)?\/?$/;
+
+export function categoryIndexFor(pathname: string): string | null {
+  const match = pathname.match(CONTENT_URL_RE);
+  return match && BROKEN_PREFIXES.has(match[1]) ? `/fa/${match[2]}/categories` : null;
+}
+
 export function isRemovedLegacyUrl(pathname: string): boolean {
+  if (categoryIndexFor(pathname)) return false;
   const [, first = "", ...below] = pathname.split("/");
   if (!below.some(Boolean)) return false;
   return (REMOVED_LEGACY_PAGES as readonly string[]).includes(first);

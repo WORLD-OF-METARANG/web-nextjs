@@ -3,7 +3,8 @@ import fallbackNews from "../../components/utils/news.json";
 import { getNewsCategoryPath } from "../../components/utils/newsUrl";
 import { getLevelMeta, TAB_TITLE_MAP } from "./level-routes";
 import { safeDecode } from "./safe-decode";
-import { matchesVersion } from "./version-match";
+import { apiStatus, remember, TIMEOUT_MS, type RouteStatus } from "./route-lookup";
+import { versionStatus } from "./version-status";
 
 /**
  * Decides the HTTP status of a content URL before rendering starts (the pages
@@ -15,56 +16,8 @@ import { matchesVersion } from "./version-match";
  * - "ok": everything else, including timeouts and rate limiting (429). When in
  *   doubt, do not interfere.
  */
-export type RouteStatus = "ok" | "missing" | "unavailable";
-
-const TIMEOUT_MS = 3000;
-
-type Lookup = { response?: Response; status: RouteStatus };
-
-async function lookup(url: string): Promise<Lookup> {
-  const signal = AbortSignal.timeout(TIMEOUT_MS);
-  try {
-    const response = await fetch(url, { cache: "no-store", signal });
-    if (response.status === 404) return { status: "missing" };
-    if (response.status >= 500) return { status: "unavailable" };
-    return { status: "ok", response };
-  } catch {
-    return { status: signal.aborted ? "ok" : "unavailable" };
-  }
-}
-
-const apiBase = () => process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
-
-/*
- * The check shares the server's rate limit with the pages (the gateway allows
- * 60 citizen requests a minute per IP), so answers are reused for a short time.
- * Failures are not kept: recovery shows immediately.
- */
-const CACHE_MS = 60_000;
-const CACHE_LIMIT = 5000;
-const cache = new Map<string, { status: RouteStatus; expires: number }>();
-
-export const clearRouteStatusCache = () => cache.clear();
-
-async function remember(key: string, check: () => Promise<RouteStatus>): Promise<RouteStatus> {
-  const hit = cache.get(key);
-  if (hit && hit.expires > Date.now()) return hit.status;
-
-  const status = await check();
-  if (status !== "unavailable") {
-    if (cache.size >= CACHE_LIMIT) cache.delete(cache.keys().next().value as string);
-    cache.set(key, { status, expires: Date.now() + CACHE_MS });
-  }
-  return status;
-}
-
-async function apiStatus(...segments: string[]): Promise<RouteStatus> {
-  const base = apiBase();
-  if (!base) return "ok";
-  if (segments.some((segment) => segment === "." || segment === "..")) return "missing";
-  const url = `${base}/api/${segments.map(encodeURIComponent).join("/")}`;
-  return remember(url, async () => (await lookup(url)).status);
-}
+export type { RouteStatus };
+export { clearRouteStatusCache } from "./route-lookup";
 
 type Row = { slug?: string; categorySlug?: string };
 const localNews = fallbackNews as Row[];
@@ -114,32 +67,6 @@ async function articleStatus(
   return found.failed ? "unavailable" : "missing";
 }
 
-async function versionStatus(slug: string | undefined): Promise<RouteStatus> {
-  const base = apiBase();
-  if (!base) return "ok";
-  const seen = new Set<unknown>();
-
-  for (let page = 1; page <= 20; page++) {
-    const result = await lookup(`${base}/api/calendar?type=version&page=${page}`);
-    // The calendar endpoint answering 404 is a fault, not a missing version.
-    if (!result.response?.ok) return result.status === "ok" ? "ok" : "unavailable";
-
-    const body = await result.response.json().catch(() => null);
-    if (!Array.isArray(body?.data)) return "ok";
-    const fresh = body.data.filter((item: { id: unknown }) => !seen.has(item.id));
-    if (fresh.length === 0) break;
-    if (!slug) return "ok";
-
-    for (const item of fresh) {
-      if (matchesVersion(item.version_title, slug)) return "ok";
-      seen.add(item.id);
-    }
-  }
-
-  // An empty list proves nothing; the page does not treat it as missing either.
-  return seen.size > 0 ? "missing" : "ok";
-}
-
 export async function resolveRouteStatus(pathname: string): Promise<RouteStatus> {
   const [lang, section, ...rest] = pathname.split("/").filter(Boolean).map(safeDecode);
   if (!lang || !/^[a-z]{2}$/.test(lang)) return "ok";
@@ -178,9 +105,7 @@ export async function resolveRouteStatus(pathname: string): Promise<RouteStatus>
       return slug ? articleStatus(section, category, slug) : categoryStatus(section, category);
     }
     case "versions":
-      return rest.length > 1
-        ? "ok"
-        : remember(`version:${rest[0] ?? ""}`, () => versionStatus(rest[0]?.trim()));
+      return rest.length > 1 ? "ok" : versionStatus(rest[0]?.trim());
     default:
       return "ok";
   }

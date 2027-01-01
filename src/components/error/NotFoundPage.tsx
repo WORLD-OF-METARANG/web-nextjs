@@ -36,6 +36,12 @@ const TEXT = {
       home: "Home page",
       retry: "",
     },
+    ar: {
+      title: "الصفحة غير موجودة",
+      body: "الصفحة التي تبحث عنها غير موجودة. جرّب البحث أو انتقل إلى الصفحة الرئيسية.",
+      home: "الصفحة الرئيسية",
+      retry: "",
+    },
   },
   503: {
     fa: {
@@ -49,6 +55,12 @@ const TEXT = {
       body: "This page has not been removed; its data cannot be loaded right now. Please try again shortly.",
       home: "Home page",
       retry: "Try again",
+    },
+    ar: {
+      title: "الخدمة غير متاحة مؤقتاً",
+      body: "لم يتم حذف هذه الصفحة؛ يتعذر تحميل بياناتها حالياً. يرجى المحاولة مرة أخرى بعد قليل.",
+      home: "الصفحة الرئيسية",
+      retry: "إعادة المحاولة",
     },
   },
 };
@@ -74,11 +86,10 @@ export default function NotFoundPage({
     document.documentElement.dir = match.direction || (match.code === "fa" || match.code === "ar" ? "rtl" : "ltr");
   }, [detectLangFromPath, langArray]);
 
-  const text = TEXT[code][pageLang === "fa" ? "fa" : "en"];
-  const textProps =
-    pageLang === "fa"
-      ? { lang: "fa", dir: "rtl" as const }
-      : { lang: "en", dir: "ltr" as const };
+  // Other languages have no translation of these texts yet: English.
+  const textLang = pageLang === "fa" || pageLang === "ar" ? pageLang : "en";
+  const text = TEXT[code][textLang];
+  const textProps = { lang: textLang, dir: textLang === "en" ? ("ltr" as const) : ("rtl" as const) };
 
   return (
     <div className="flex  w-full" >

@@ -11,6 +11,7 @@ import {
   validateRedirectCandidate,
   VALID_LOCALES,
 } from "./destination-validator";
+import { categoryIndexFor } from "./legacy-urls";
 import { matchVerifiedRedirect } from "./redirect-registry";
 
 export { VALID_LOCALES, isValidLocale };
@@ -48,6 +49,18 @@ export function evaluateSeoGuard(pathname: string, host: string): SeoGuardDecisi
   const cleanHost = host.split(":")[0].trim().toLowerCase();
   const nonProd = isNonProdHost(cleanHost);
   const npHeaders = nonProd ? { ...NOINDEX_HEADERS } : undefined;
+
+  // Before the www and corrupted-trap rules, so that it stays a single hop.
+  const categoryIndex = categoryIndexFor(pathname);
+  if (categoryIndex) {
+    const origin = cleanHost === "www.metarang.com" ? "https://metarang.com" : "";
+    return {
+      action: "redirect",
+      location: `${origin}${categoryIndex}`,
+      status: 301,
+      ...(npHeaders ? { headers: npHeaders } : {}),
+    };
+  }
 
   if (cleanHost === "www.metarang.com") {
     return { action: "redirect", location: `https://metarang.com${pathname}`, status: 301 };

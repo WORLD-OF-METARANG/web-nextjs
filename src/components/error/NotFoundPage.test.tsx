@@ -15,7 +15,8 @@ describe("404 page", () => {
   it.each([
     ["fa", "صفحه یافت نشد", "rtl"],
     ["en", "Page not found", "ltr"],
-    ["ar", "Page not found", "ltr"],
+    ["ar", "الصفحة غير موجودة", "rtl"],
+    ["tr", "Page not found", "ltr"],
   ])("%s: localized text and a home link", (lang, text, dir) => {
     const html = render(lang);
     expect(html).toContain(text);
