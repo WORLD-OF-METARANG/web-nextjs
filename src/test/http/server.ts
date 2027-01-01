@@ -42,7 +42,7 @@ export async function startServer(port = 5301): Promise<{ base: string; stop: ()
   const deadline = Date.now() + 240_000;
   while (Date.now() < deadline) {
     try {
-      if ((await request(base, "/about.html", "metarang.com")).status === 410) break;
+      if ((await request(base, "/about.html", "metarang.com")).status === 301) break;
     } catch {
       /* server not ready yet */
     }

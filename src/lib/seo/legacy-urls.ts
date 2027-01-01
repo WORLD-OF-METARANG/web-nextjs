@@ -1,7 +1,6 @@
 /**
- * Addresses of the previous site that were removed for good and have no
- * replacement. They answer 410 Gone, including everything below them.
- * Old addresses that moved are redirected instead; see docs/LEGACY-URLS.fa.md.
+ * Pages of the previous site. The exact address moved and is redirected (see
+ * redirect-registry.ts); anything below it never had a replacement: 410 Gone.
  *
  * Keep in step with the matcher in src/proxy.ts (Next requires literals there).
  */
@@ -13,7 +12,8 @@ export const REMOVED_LEGACY_PAGES = [
 ] as const;
 
 export function isRemovedLegacyUrl(pathname: string): boolean {
-  const first = pathname.split("/")[1] ?? "";
+  const [, first = "", ...below] = pathname.split("/");
+  if (!below.some(Boolean)) return false;
   return (REMOVED_LEGACY_PAGES as readonly string[]).includes(first);
 }
 

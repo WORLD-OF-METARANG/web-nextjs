@@ -8,10 +8,14 @@
 
 | آدرس | پاسخ |
 |---|---|
-| `/about.html` | 410 |
-| `/contact.html` | 410 |
-| `/home-blogs.html` | 410 |
-| `/home-news.html` | 410 |
+| `/about.html` | 301 به `/fa/about` |
+| `/about.html/...` (هر زیرمسیر) | 410 |
+| `/contact.html` | 301 به `/fa/contact` |
+| `/contact.html/...` (هر زیرمسیر) | 410 |
+| `/home-blogs.html` | 301 به `/fa/articles` |
+| `/home-blogs.html/...` (هر زیرمسیر) | 410 |
+| `/home-news.html` | 301 به `/fa/news` |
+| `/home-news.html/...` (هر زیرمسیر) | 410 |
 
 افزودن آدرس تازه: هم در این فهرست و هم در `matcher` فایل `src/proxy.ts`.
 

@@ -26,11 +26,19 @@ describe("Full Next.js pipeline over HTTP (redirect: manual, hop-by-hop)", () =>
     }
   });
 
-  it("removed .html pages answer 410 without a redirect", async () => {
-    for (const p of ["/about.html", "/contact.html", "/home-news.html", "/home-blogs.html/articles/x/y/news_10006"]) {
+  it("old .html pages redirect once; anything below them is 410", async () => {
+    for (const [from, to] of [
+      ["/about.html", "/fa/about"],
+      ["/contact.html", "/fa/contact"],
+      ["/home-news.html", "/fa/news"],
+      ["/home-blogs.html", "/fa/articles"],
+    ]) {
+      const hops = await follow(base, from, PROD);
+      expect(hops.map((hop) => hop.status), from).toEqual([301, 200]);
+    }
+    for (const p of ["/about.html/something", "/home-blogs.html/articles/x/y/news_10006"]) {
       const hops = await follow(base, p, PROD);
-      expect(hops, p).toHaveLength(1);
-      expect(hops[0].status, p).toBe(410);
+      expect(hops.map((hop) => hop.status), p).toEqual([410]);
     }
   });
 

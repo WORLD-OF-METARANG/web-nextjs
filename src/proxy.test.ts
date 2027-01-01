@@ -21,9 +21,9 @@ describe("proxy redirects and rejects", () => {
   });
 
   it.each([
-    "/about.html",
+    "/about.html/something",
     "/contact.html/calendar/753",
-    "/home-news.html",
+    "/home-news.html/news",
     "/home-blogs.html/news/categories/rang",
   ])("answers 410 for the removed page %s", async (path) => {
     const response = await proxy(request(path));
@@ -31,6 +31,17 @@ describe("proxy redirects and rejects", () => {
     expect(response.headers.get("content-type")).toContain("text/html");
     expect(await response.text()).toContain('content="noindex"');
     expect(resolveRouteStatus).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["/about.html", "/fa/about"],
+    ["/contact.html", "/fa/contact"],
+    ["/home-news.html", "/fa/news"],
+    ["/home-blogs.html", "/fa/articles"],
+  ])("moves %s to %s in one permanent redirect", async (from, to) => {
+    const response = await proxy(request(from));
+    expect(response.status).toBe(301);
+    expect(response.headers.get("location")).toBe(`https://metarang.com${to}`);
   });
 
   it.each(["/fa/about", "/fa/contact", "/en/about.html.bak"])(
