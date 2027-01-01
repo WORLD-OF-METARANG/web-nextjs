@@ -3,7 +3,7 @@ import fallbackNews from "../../components/utils/news.json";
 import { getNewsCategoryPath } from "../../components/utils/newsUrl";
 import { getLevelMeta, TAB_TITLE_MAP } from "./level-routes";
 import { safeDecode } from "./safe-decode";
-import { apiStatus, remember, TIMEOUT_MS, type RouteStatus } from "./route-lookup";
+import { apiStatus, TIMEOUT_MS, type RouteStatus } from "./route-lookup";
 import { versionStatus } from "./version-status";
 
 /**

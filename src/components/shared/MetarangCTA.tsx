@@ -299,7 +299,6 @@ export default function AvalancheCTA({ params, mainData }: AvalancheCTAProps) {
                                             className="w-[230px]  h-[64px] group  cursor-pointer duration-300 text-white hover:text-[#9100D9]">
                                             <button
                                                 type="button"
-                                                aria-label="btn to next"
                                                 className="bg-transparent flex items-center text-base ring-0! border-0! focus-visible:ring-0"
                                             >
                                                 <span className="text-black font-medium  group-hover:text-white pe-3">{findByUniqueId(mainData, 1725)}</span>
@@ -611,7 +610,6 @@ export default function AvalancheCTA({ params, mainData }: AvalancheCTAProps) {
                                             className="w-[230px]  h-[64px] group   cursor-pointer duration-300 text-white hover:text-[#9100D9]">
                                             <button
                                                 type="button"
-                                                aria-label="btn next"
                                                 onClick={handleNext}
                                                 disabled={status === "submitting"}
                                                 className="bg-transparent flex items-center text-base ring-0! border-0! focus-visible:ring-0"

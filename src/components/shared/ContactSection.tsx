@@ -164,7 +164,6 @@ export default function ContactSection({ params, mainData }: ContactSectionProps
                                 className="w-[230px]  h-[64px] group m-5 cursor-pointer duration-300 text-black dark:text-white hover:text-[#9100D9]!">
                                 <button
                                     type="button"
-                                    aria-label="submit btn"
                                     className="bg-transparent flex items-center text-base ring-0! border-0! focus-visible:ring-0"
                                 >
                                     <span className="text-white dark:text-black font-medium  group-hover:text-white pe-3">{findByUniqueId(mainData, 1755)}</span>

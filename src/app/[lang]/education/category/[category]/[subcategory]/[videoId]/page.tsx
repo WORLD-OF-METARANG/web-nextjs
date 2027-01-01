@@ -1,6 +1,5 @@
 import ServiceUnavailable from "@/components/error/ServiceUnavailable";
 import { notFound, unstable_rethrow } from "next/navigation";
-import dynamic from "next/dynamic";
 // import { Suspense } from "react";
 import { isContentMissing, notFoundMetadata, unavailableMetadata } from "../../../../../../../lib/seo/content-availability";
 import { cache } from "react"; // اضافه کردن cache از React

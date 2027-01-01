@@ -35,6 +35,7 @@ describe("Full Next.js pipeline over HTTP (redirect: manual, hop-by-hop)", () =>
     ]) {
       const hops = await follow(base, from, PROD);
       expect(hops.map((hop) => hop.status), from).toEqual([301, 200]);
+      expect(new URL(hops[0].location!, base).pathname, from).toBe(to);
     }
     for (const p of ["/about.html/something", "/home-blogs.html/articles/x/y/news_10006"]) {
       const hops = await follow(base, p, PROD);

@@ -293,7 +293,7 @@ export default function NewsStories({ params, mainData }: NewsStoriesProps) {
                                             </p>
                                         </div>
                                         <div >
-                                            <button className="group  text-black dark:text-white bg-transparent hover:bg-[#9100D9] hover:text-white inline-flex items-center gap-1 transition-all mt-3 py-2 px-3 rounded-2xl rounded-ee-[35px]" aria-label="read more">
+                                            <button className="group  text-black dark:text-white bg-transparent hover:bg-[#9100D9] hover:text-white inline-flex items-center gap-1 transition-all mt-3 py-2 px-3 rounded-2xl rounded-ee-[35px]">
                                                 {findByUniqueId(mainData, 195)}
                                                 <svg className="w-5 h-5 text-[#9100D9] group-hover:text-white rtl:rotate-180 transition-transform duration-300 group-hover:rtl:translate-x-[-4px] group-hover:ltr:translate-x-1" width="24" height="24" viewBox="0 0 24 24" fill="none">
                                                     <path className='stroke-[#9100D9] group-hover:stroke-white' d="M14.4297 5.92969L20.4997 11.9997L14.4297 18.0697" strokeWidth="1.5" strokeMiterlimit="10" strokeLinecap="round" strokeLinejoin="round" />
