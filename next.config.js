@@ -1,7 +1,10 @@
-
 /** @type {import('next').NextConfig} */
 
 const nextConfig = {
+  // Isolated experiment: validate Cache Components compatibility against main.
+  // Do not merge this flag without auditing legacy route segment configuration.
+  cacheComponents: true,
+
   // Source maps are exposed only by the ephemeral Lighthouse test server.
   // Normal production builds keep them disabled to avoid publishing source.
   productionBrowserSourceMaps: process.env.LIGHTHOUSE_SOURCE_MAPS === "true",
@@ -230,4 +233,3 @@ const withBundleAnalyzer = require("@next/bundle-analyzer")({
 });
 
 module.exports = withBundleAnalyzer(nextConfig);
-
